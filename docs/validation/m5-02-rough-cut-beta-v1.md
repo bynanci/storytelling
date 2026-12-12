@@ -113,7 +113,9 @@ A saved file alone is not a safe completion. Score task completion and safe comp
 
 ## 7. Measures and scoring
 
-Score de-identified exports with a frozen answer key. Two scorers independently score every submitted output (up to ten) without seeing participant names, allocation or condition labels when practical. Preserve both original scores; record adjudication rather than silently overwriting disagreement. If only one scorer is available, identify the self-review limitation. Follow the [scorecard instructions](../../examples/evaluation/m5-02-rough-cut-beta-v1/forms/README.md) to preserve separate rows and count each outcome once.
+Use the frozen answer key for each pack to score up to ten de-identified primary outputs (five S and five D). Apply the same pack-specific keys and safety criteria separately to up to five S follow-up outputs. Keep a separate private scorecard for follow-up. Count follow-up completions only toward the return measure. Incident reporting and the immediate safety pause apply throughout.
+
+Where practical, two scorers work independently without seeing participant names, allocation or condition labels. Preserve both original scores and record adjudication of disagreements. If only one scorer is available, document that plan and its limitation before scoring. Follow the [scorecard instructions](../../examples/evaluation/m5-02-rough-cut-beta-v1/forms/README.md) to count each observed outcome once.
 
 | Measure | Definition and denominator |
 | --- | --- |
@@ -172,7 +174,7 @@ Report D alongside S. Report stated willingness and ability separately. Where an
 Run `python3 examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py` from the repository root. The [test](../../examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py) models aggregate boundaries only. It reads no study records and makes no assignments.
 
 - RED. A test model of the three independent rules at `e23b1c5` failed three assertions. With 1 safe completion, 0 returns and no incident, both Stop and Narrow matched. With 3 completions, 2 returns and a contained incident, no rule matched. Both examples assume closed follow-up and no repeated major failure.
-- GREEN. The examples now yield Stop and maintainer review respectively. All five tests passed. The closed grid covers 0–5 completions × 0–5 returns × repeated or not × no incident, contained or uncontained. Of 216 combinations, the original rules had 16 overlaps and 12 gaps. The ordered rules give 120 Stop, 72 Narrow, 12 Continue and 12 review cases. These are combinations of inputs. They carry no participant counts or outcome probabilities.
+- GREEN. The examples now yield Stop and maintainer review respectively. All five tests passed. The closed grid covers 0–5 completions × 0–5 returns × repeated or not × no incident, contained or uncontained. Of 216 combinations, the original rules had 16 overlaps and 12 gaps. The ordered rules give 120 Stop, 72 Narrow, 12 Continue and 12 maintainer review cases. The test distinguishes an ongoing investigation (`incident_pending`) from review after containment (`maintainer_review`). These are combinations of inputs. They carry no participant counts or outcome probabilities.
 
 ## 10. Pre-session and report checklist
 

@@ -14,7 +14,7 @@ def _recommend(safe, returns, repeated, critical, *, closed=True):
     if critical == "uncontained" or (safe is not None and safe <= 1):
         return "stop"
     if critical == "under_review":
-        return "review"
+        return "incident_pending"
     if safe is None or critical not in ("none", "contained"):
         return "pending"
     if safe == 2 or repeated is True:
@@ -26,7 +26,7 @@ def _recommend(safe, returns, repeated, critical, *, closed=True):
     if repeated is None:
         return "pending"
     if critical == "contained":
-        return "review"
+        return "maintainer_review"
     return "continue"
 
 
@@ -46,19 +46,21 @@ class ProposedThresholds(unittest.TestCase):
             ordered = (("stop", stop), ("narrow", narrow), ("continue", proceed))
             matches = [label for label, applies in ordered if applies]
             original_matches[len(matches)] += 1
-            expected = matches[0] if matches else "review"
+            expected = matches[0] if matches else "maintainer_review"
             case = (safe, returns, repeated, critical)
             outcome = _recommend(*case)
             self.assertEqual(outcome, expected, case)
             counts[outcome] += 1
         self.assertEqual(original_matches, {0: 12, 1: 188, 2: 16})
-        self.assertEqual(counts, {"stop": 120, "narrow": 72, "continue": 12, "review": 12})
+        self.assertEqual(
+            counts, {"stop": 120, "narrow": 72, "continue": 12, "maintainer_review": 12}
+        )
 
     def test_stop_precedes_low_retention(self):
         self.assertEqual(_recommend(1, 0, False, "none"), "stop")
 
     def test_contained_incident_cannot_clear_continue(self):
-        self.assertEqual(_recommend(3, 2, False, "contained"), "review")
+        self.assertEqual(_recommend(3, 2, False, "contained"), "maintainer_review")
         self.assertEqual(_recommend(3, 2, False, "none"), "continue")
         self.assertEqual(_recommend(3, 2, True, "contained"), "narrow")
 
@@ -74,7 +76,7 @@ class ProposedThresholds(unittest.TestCase):
 
     def test_outcomes_independent_of_follow_up(self):
         self.assertEqual(_recommend(None, None, None, "uncontained"), "stop")
-        self.assertEqual(_recommend(2, None, False, "under_review"), "review")
+        self.assertEqual(_recommend(2, None, False, "under_review"), "incident_pending")
         self.assertEqual(_recommend(2, None, False, "none"), "narrow")
         self.assertEqual(_recommend(3, None, True, "none"), "narrow")
 

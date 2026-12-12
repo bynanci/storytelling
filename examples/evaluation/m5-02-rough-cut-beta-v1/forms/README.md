@@ -8,7 +8,9 @@ These files contain headers/templates only. Copy them to access-controlled priva
 - `sessions.csv`: one row per participant-condition; timeout is 2,700 seconds and incomplete.
 - `scorecard.csv` has one row per participant, condition, pack, requirement **and scorer**. Record missed, wrong, extra/collateral edits and rework separately. Use `pass`, `fail` or `not_observed`. For blind scoring, the facilitator links the condition only after saving each independent assessment.
   - Preserve each original row under its own `scorer_code`. When scores differ, link both through `adjudication_private_ref` to a private ruling with the requirement, both assessments, final ruling, rationale and reviewer code. Leave unresolved results unknown.
-  - Count the agreed or adjudicated result once per participant, arm, pack and requirement. Two scorers flagging the same failure still count as one affected participant. If only one scorer is available, record the limitation.
+  - In a planned two-scorer assessment, count each agreed or adjudicated `pass` or `fail` once. A missing second score cannot establish agreement or turn the assessment into a single-scorer one. Leave disputed results unknown until adjudication.
+  - In a documented single-scorer assessment, count an observed `pass` or `fail` once and report the limitation. Missing or `not_observed` results remain unknown. Two scorers reporting the same failure count as one affected participant.
+  - Use separate private copies for primary and follow-up assessments. Apply the same pack-specific key in both. Keep follow-up results out of the S and D primary totals.
 - `process-events.csv`: per-call tool/host timing, separate from author time.
 - `ratings.csv`: one row per question and arm. Do not quote without consent.
 - `follow-up.csv`: one row per enrolled participant; separately track follow-up invitation/response and actual safe completion of a second project in S during days 14–28. Intent is not actual return.
