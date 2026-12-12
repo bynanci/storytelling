@@ -38,3 +38,36 @@ passed. In both debug and release the two CLI suites passed 13 draft and
 test confirmed the draft command remains disabled. The existing all-feature
 [CI jobs](../../.github/workflows/ci.yml) include this test. This synthetic
 run supplies no evidence about authors, media bytes, Host or release readiness.
+
+## Inclusive byte limit
+
+[Three additional CLI tests](../../crates/storytelling-cli/tests/draft_video_input_limit.rs)
+cover direct replay, overflow and a closed output pipe. On the original
+binary a 1,048,537-byte draft normalized to exactly 1,048,576 bytes.
+An extra line feed made stdout 1,048,577 bytes. The receiving command
+returned `input.too_large` and the replay test failed with Cargo exit 101.
+
+The helper now omits the LF only on an exactly full successful
+`--emit-v1` response. A one-byte-smaller document keeps its LF. A
+one-byte-larger conversion still fails V1 validation. All three tests
+passed, including exit 3 when the pipe reader is closed. JSON reports,
+error ordering, the helper grammar and V1 remain unchanged. A rollback
+would restore the extra byte at the boundary and needs no data migration.
+
+```sh
+cargo test --locked --release -p storytelling-cli --features draft-video-input --test draft_video_input_limit
+cargo build --locked --release -p storytelling-cli --features draft-video-input
+python3 scripts/check_draft_time_fractions.py target/release/storytelling
+```
+
+The optional [Python fraction comparison](../../scripts/check_draft_time_fractions.py)
+exercises 200 decimal strings, 100 powers of two expressed as decimals and
+300 constant-rate frame boundaries. On Python 3.12 with seed 1290006,
+247 exact ranges and 353 overflow diagnostics matched. All inputs are
+synthetic declarations.
+
+## 繁體中文摘要
+
+`--emit-v1` 輸出的 JSON 若剛好達到 1,048,576 位元組，就省略行尾換行，
+讓下一個指令能直接讀取。較小的輸出仍保留換行。上方命令可重跑邊界與
+有理數測試。21 個合成情境只驗證目前 A 和 V1 的結果，未驗收 B 預覽或真人操作。

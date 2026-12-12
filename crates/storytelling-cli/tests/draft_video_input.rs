@@ -439,7 +439,10 @@ mod enabled {
         }
         // This replay uses only the shared, repository-owned seconds fixture.
         let source = case.get("base_fixture").unwrap_or(default_fixture);
-        assert!(Path::new(source.as_str().unwrap()).ends_with("seconds-unresolved.draft.json"));
+        assert_eq!(
+            source,
+            "../../../tests/fixtures/n10-06a-draft/seconds-unresolved.draft.json"
+        );
         let mut input = base();
         for edit in case["edits"].as_array().unwrap() {
             let pointer = edit["pointer"].as_str().unwrap();
