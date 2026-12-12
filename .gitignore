@@ -1,4 +1,5 @@
 /target/
+/examples/consumer-sdk-v1/target/
 /.worktrees/
 /.superpowers/
 .env

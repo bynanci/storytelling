@@ -129,8 +129,10 @@ jobs:
           echo "$RUNNER_TEMP/cargo-audit/bin" >> "$GITHUB_PATH"
       - name: Check Cargo Audit tool version
         run: cargo audit --version
-      - name: Audit locked dependency graph
-        run: cargo audit --file Cargo.lock
+      - name: Audit workspace and standalone SDK consumer
+        run: |
+          cargo audit --file Cargo.lock
+          cargo audit --no-fetch --file examples/consumer-sdk-v1/Cargo.lock
   test:
     name: Rust (${{ matrix.os }})
     strategy:

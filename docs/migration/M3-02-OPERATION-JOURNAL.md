@@ -71,7 +71,7 @@ exactly-once external effect is claimed.
 
 ## SQLite and bounded storage
 
-The adapter uses pinned `rusqlite` 0.41.1 with bundled SQLite. Each connection
+The adapter uses pinned `rusqlite` 0.43.0 with bundled SQLite. Each connection
 requires WAL mode, `synchronous=FULL`, foreign keys and a bounded busy timeout;
 mutations use `BEGIN IMMEDIATE`. Schema version and application ID are checked,
 and unknown versions fail closed. Journal events have database triggers that
