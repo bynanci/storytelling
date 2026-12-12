@@ -15,7 +15,7 @@ use storytelling_core::narrative_revision::{
 
 use crate::MAX_INPUT_BYTES;
 use crate::narrative::{
-    MAX_TEXT_CHARS, check_id, check_text, error, preflight_json, render_narrative, versioned_root,
+    MAX_TEXT_CHARS, check_id, check_text, error, preflight_json, validate_document, versioned_root,
 };
 
 const MAX_EVENTS: usize = 128;
@@ -297,10 +297,15 @@ pub fn track_narrative_revisions(
         return Err(error("revision.too_many_events", "$.events"));
     }
 
-    // Validate the nested N-02 document with its frozen validator before replay.
-    let base_bytes = serde_json::to_vec(&ledger.base_document)
-        .map_err(|_| error("narrative.invalid_shape", "$.base_document"))?;
-    let base = render_narrative(&base_bytes).map_err(|mut cause| {
+    // Ledger preflight already covered all nested keys and depth. Keep the
+    // normalized byte cap because positional fields can expand on serialization.
+    let base_len = serde_json::to_vec(&ledger.base_document)
+        .map_err(|_| error("narrative.invalid_shape", "$.base_document"))?
+        .len();
+    if base_len > MAX_INPUT_BYTES {
+        return Err(error("input.too_large", "$.base_document"));
+    }
+    validate_document(&ledger.base_document).map_err(|mut cause| {
         cause.path = if cause.path == "$" {
             "$.base_document".to_owned()
         } else {
@@ -308,7 +313,6 @@ pub fn track_narrative_revisions(
         };
         cause
     })?;
-    let _ = base;
 
     let mut sources = BTreeMap::new();
     let mut source_history =

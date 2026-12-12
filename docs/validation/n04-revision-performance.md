@@ -3,7 +3,13 @@
 
 2026-12-12 · Baseline `e6e9181806ddc3c23acff7002756a1bfebb41242` · [ADR 0006](../adr/0006-append-only-narrative-revisions.md) · [Original behavior](n04-narrative-revisions.md)
 
-## Scope and safeguards
+## Isolated revision experiment
+
+This first experiment applied only the ledger changes to the baseline.
+To reproduce its engine, add the `versioned_root` change to `narrative.rs`,
+apply the ledger parser and source-edit changes in `narrative_revision.rs`,
+and retain the original nested `render_narrative` call. The integrated
+measurements below include the later shared validator and dependency update.
 
 Reuse the JSON tree from version validation for the suggestion check, then
 drop it before deserializing the original bytes into the ledger. Preserve the
@@ -121,3 +127,53 @@ def generate(n):
 | 21 | 2775588 / 2600414 | 6754701 / 6053694 | 76512792 / 66888310 |
 
 </details>
+
+
+## Integrated replay after PR #161
+
+Base `87d95a94d5bddf1a73a8fc8fb8ad4313a4bcd26c`. Both release binaries
+use the updated locks and all features. Ledger preflight already visits
+nested keys and depth. A static check for direct typed validation initially
+failed because the ledger still called `render_narrative`. The new path
+validates the typed document with the same semantic checks, skipping a
+second parse and unused text projection. Reference resolution returns the
+existing index. Serialization still measures normalized size since decoding
+positional fields can expand the nested document.
+
+The nested diagnostic characterization passed on the old and new paths.
+`ledger_base_keeps_nested_diagnostics_and_normalized_size_limit` also
+checks that an unsupported nested version at exactly 1,048,576 normalized
+bytes yields the version error. One extra byte yields the size error first.
+A separate differential check compared 90 nested and boundary cases
+(6 successes and 84 rejections). All exits and both streams matched.
+
+Repeat the 21-pair protocol above on the integrated builds. The intermediate
+integration, before removing the nested projection, measured 2.377 → 2.424 ms
+on the fixture (+2.0%). The small-case direction varied across builds.
+Avoid a general speed claim for small files.
+
+| Input | Base median ms | Final median ms | Ratio | Faster pairs |
+| --- | ---: | ---: | ---: | ---: |
+| Fixture | 2.456 | 2.301 | 0.937 | 13/21 |
+| 32 units | 6.836 | 5.984 | 0.875 | 16/21 |
+| 400 units | 63.487 | 50.782 | 0.800 | 20/21 |
+
+### Reproduce the combined compatibility check
+
+From a clean checkout of this PR on Linux, use a new directory for the
+baseline and build both executables with the same toolchain.
+
+```sh
+git worktree add --detach ../storytelling-baseline 87d95a94d5bddf1a73a8fc8fb8ad4313a4bcd26c
+cargo build --manifest-path ../storytelling-baseline/Cargo.toml --target-dir ../storytelling-baseline/target --release --locked --all-features -p storytelling-cli
+cargo build --target-dir target --release --locked --all-features -p storytelling-cli
+python3 scripts/compare_narrative_cli.py ../storytelling-baseline/target/release/storytelling target/release/storytelling
+```
+
+The [comparison script](../../scripts/compare_narrative_cli.py) rejected
+identical binaries as a control. Comparing distinct binaries gave exact
+exit, stdout and stderr matches for all 96 ledger cases and
+[806 coverage cases](n10-coverage-selection.md). Combined workspace
+debug and release each passed 374 tests with four ignored. The standalone
+SDK returned S03 unresolved and `ready_for_planning: false`. Formatting,
+Clippy, rustdoc and repository checks passed. This is machine evidence only.

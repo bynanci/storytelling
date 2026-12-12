@@ -236,7 +236,7 @@ fn resolve_reference(
     path: &str,
     document: &NarrativeDocumentV1,
     units: &BTreeMap<&str, usize>,
-) -> Result<NarrativeSourceTagV1, NarrativeValidationErrorV1> {
+) -> Result<usize, NarrativeValidationErrorV1> {
     let id_path = format!("{path}.unit_id");
     check_id(&reference.unit_id, &id_path)?;
     let Some(index) = units.get(reference.unit_id.as_str()).copied() else {
@@ -249,11 +249,7 @@ fn resolve_reference(
             format!("{path}.revision"),
         ));
     }
-    Ok(NarrativeSourceTagV1 {
-        unit_id: unit.id.clone(),
-        revision: unit.revision,
-        origin: unit.origin,
-    })
+    Ok(index)
 }
 
 fn detect_derivation_cycle(edges: &[Vec<(usize, String)>]) -> Option<String> {
@@ -355,6 +351,10 @@ pub(super) fn first_order_cycle(beat_count: usize, edges: &[OrderEdge]) -> Optio
 pub(super) fn validate_document(
     document: &NarrativeDocumentV1,
 ) -> Result<BTreeMap<&str, usize>, NarrativeValidationErrorV1> {
+    // A typed base document from a ledger has no standalone version preflight.
+    if document.schema_version != 1 {
+        return Err(error("narrative.unsupported_version", "$.schema_version"));
+    }
     check_id(&document.document_id, "$.document_id")?;
     if document.document_revision == 0 {
         return Err(error("narrative.invalid_shape", "$.document_revision"));
@@ -490,8 +490,8 @@ pub(super) fn validate_document(
     for (index, unit) in document.units.iter().enumerate() {
         for (basis_index, reference) in unit.based_on.iter().enumerate() {
             let path = format!("$.units[{index}].based_on[{basis_index}]");
-            let tag = resolve_reference(reference, &path, document, &units)?;
-            derivation_edges[index].push((units[tag.unit_id.as_str()], path));
+            let basis = resolve_reference(reference, &path, document, &units)?;
+            derivation_edges[index].push((basis, path));
         }
     }
     for (relation_index, relation) in document.relations.iter().enumerate() {

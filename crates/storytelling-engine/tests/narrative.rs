@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 
 use serde_json::{Value, json};
-use storytelling_core::narrative::{NarrativeOriginV1, NarrativeProjectedVariantV1};
+use storytelling_core::narrative::{
+    NarrativeDocumentV1, NarrativeOriginV1, NarrativeProjectedVariantV1,
+};
 use storytelling_engine::{
     MAX_INPUT_BYTES, NarrativeAuthorDecisionV1, render_narrative, track_narrative_revisions,
 };
@@ -364,6 +366,47 @@ fn ledger_checks_raw_keys_then_version_then_suggestion_before_typed_shape() {
     for (bytes, code, path) in cases {
         let err = track_narrative_revisions(bytes).unwrap_err();
         assert_eq!((err.code.as_str(), err.path.as_str()), (*code, *path));
+    }
+}
+
+#[test]
+fn ledger_base_keeps_nested_diagnostics_and_normalized_size_limit() {
+    let mut ledger: Value = serde_json::from_slice(N04).unwrap();
+    for fixture_name in [
+        "invalid-unknown-version.json",
+        "invalid-stale-revision.json",
+        "invalid-multiple-order-cycles.json",
+    ] {
+        let bytes = fixture(fixture_name);
+        let mut expected = render_narrative(&bytes).unwrap_err();
+        expected.path.insert_str(1, ".base_document");
+        ledger["base_document"] = serde_json::from_slice(&bytes).unwrap();
+        let err = track_narrative_revisions(&serde_json::to_vec(&ledger).unwrap()).unwrap_err();
+        assert_eq!(err, expected, "{fixture_name}");
+    }
+
+    // Serde also decodes positional struct fields. Expanding them to named
+    // fields can exceed the nested limit even below the raw ledger limit.
+    ledger["base_document"]["schema_version"] = json!(2);
+    let positional = json!(["u", 1, "supplied_observation", "x".repeat(2900), []]);
+    ledger["base_document"]["units"] = Value::Array(vec![positional; 340]);
+    ledger["base_document"]["purpose"] = json!("");
+    let base: NarrativeDocumentV1 =
+        serde_json::from_value(ledger["base_document"].clone()).unwrap();
+    let padding = MAX_INPUT_BYTES - serde_json::to_vec(&base).unwrap().len();
+    for (len, code, path) in [
+        (
+            padding,
+            "narrative.unsupported_version",
+            "$.base_document.schema_version",
+        ),
+        (padding + 1, "input.too_large", "$.base_document"),
+    ] {
+        ledger["base_document"]["purpose"] = json!("x".repeat(len));
+        let bytes = serde_json::to_vec(&ledger).unwrap();
+        assert!(bytes.len() < MAX_INPUT_BYTES);
+        let err = track_narrative_revisions(&bytes).unwrap_err();
+        assert_eq!((err.code.as_str(), err.path.as_str()), (code, path));
     }
 }
 

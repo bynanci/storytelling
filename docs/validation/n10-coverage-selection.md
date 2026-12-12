@@ -24,7 +24,12 @@ Cost for this search is linear in variant length, including for sparse and
 rejected selections. The complete operation still includes parsing, tree
 lookups, mapping checks and result construction.
 
-## Regression evidence
+## Isolated coverage regression evidence
+
+The first experiment used the baseline plus the coverage change and the
+shared `parse_document` and `validate_document` extraction. It predates
+the revision-ledger changes, the return-index optimization in reference
+resolution and PR #161. Integrated results follow the original measurements.
 
 1. Before changing behavior, the original seven CLI tests and the new
    `full_and_sparse_coverage_keep_order_and_first_error_at_the_limit` passed.
@@ -96,3 +101,23 @@ are outside the measurement.
 Rollback restores the earlier search and projection path. It needs no
 data migration. Independent author and local-media evidence for
 [#129](https://github.com/bynanci/storytelling/issues/129) remain pending.
+
+
+## Integrated replay after PR #161
+
+Repeat the same 12 alternating pairs against
+`87d95a94d5bddf1a73a8fc8fb8ad4313a4bcd26c` with both release builds using
+`--all-features`. Copy the candidate's `video_coverage.rs` test file into
+the baseline checkout for the manual workload. Reference validation now
+returns the resolved index without allocating a temporary source tag.
+The paired statistic below uses the ratio within each pair.
+
+| Units | Baseline median | Final median | Median paired reduction | Faster pairs |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 42.49 µs | 40.35 µs | 4.57% | 10/12 |
+| 128 | 2.178 ms | 1.795 ms | 10.66% | 12/12 |
+| 512 | 8.582 ms | 7.184 ms | 14.82% | 12/12 |
+
+The [integrated compatibility replay](n04-revision-performance.md#reproduce-the-combined-compatibility-check)
+matched all 806 coverage inputs, including both variant kinds. End-to-end
+author time and Host performance remain unmeasured.
