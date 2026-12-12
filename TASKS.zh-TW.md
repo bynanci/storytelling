@@ -122,6 +122,8 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 
 - [x] **M3-JL01–06／M3-A02／M4-R01 依賴維護。**[版本核對與重播](docs/migration/DEPENDENCY_REVIEW_M3_02.md)涵蓋內建 SQLite 版本、工作區及獨立 SDK 範例的 Cargo Audit。
 
+- [x] **M3-JL01–05 本機日誌完整性。** 寫入前[核對操作身分與租約](docs/validation/m3-02-intent-bound-leases.md)，初始化前[拒絕已有結構的其他資料庫](docs/validation/m3-02-empty-schema-guard.md)。實際 Host 復原與授權另行驗收。
+
 - [x] **M3-JL02／JL04／JL06 歷史 readback 維護。**[實際 RED／GREEN](docs/validation/m3-02-historical-readback.zh-TW.md)重現舊 NotApplied 在新 ambiguous 後解鎖重試；依種類／operation／attempt 查歷史收據，維持當前 snapshot 與次數預算，17 項日誌測試通過。這是無 Host 的有限修正；最終 hosted 結果見 PR，正式 authority 及 #105 復原仍待完成。
 
 - [x] **M3-JL02／M3-JL06 維護。**[首次回讀紀錄修正](docs/validation/m3-02-readback-receipt-collision.zh-TW.md)已由 [PR #137](https://github.com/bynanci/storytelling/pull/137) 以 `5bbe80d` 合併，保存實際 RED／GREEN；最終 head 及合併後各六項 CI 均通過。僅完成 receipt 碰撞修正，不變更執行權限。

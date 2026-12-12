@@ -972,12 +972,16 @@ fn lease_binds_every_intent_field_before_renew_dispatch_and_response() {
             journal.record_response(&foreign, 1, DispatchResponse::Applied, 105, &evidence),
             Err(JournalError::StaleFence)
         );
-        journal
+        let applied = journal
             .record_response(&current, 1, DispatchResponse::Applied, 106, &evidence)
             .unwrap();
         assert_eq!(
             journal.record_response(&foreign, 1, DispatchResponse::Applied, 107, &evidence),
             Err(JournalError::StaleFence)
+        );
+        assert_eq!(
+            journal.record_response(&current, 1, DispatchResponse::Applied, 108, &evidence),
+            Ok(applied)
         );
         assert_eq!(journal.history("op-01").unwrap().len(), 3);
     }
