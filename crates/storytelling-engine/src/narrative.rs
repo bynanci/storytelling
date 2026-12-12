@@ -174,7 +174,14 @@ fn integer_value(number: &Number) -> Option<i128> {
         .or_else(|| number.as_u64().map(i128::from))
 }
 
-fn parse(bytes: &[u8]) -> Result<NarrativeDocumentV1, NarrativeValidationErrorV1> {
+pub(super) fn parse_document(
+    bytes: &[u8],
+) -> Result<NarrativeDocumentV1, NarrativeValidationErrorV1> {
+    if bytes.len() > crate::MAX_INPUT_BYTES {
+        return Err(error("input.too_large", "$"));
+    }
+    preflight_json(bytes)?;
+    version(bytes)?;
     match serde_json::from_slice(bytes) {
         Ok(document) => Ok(document),
         Err(cause) => {
@@ -340,16 +347,10 @@ pub(super) fn first_order_cycle(beat_count: usize, edges: &[OrderEdge]) -> Optio
     None
 }
 
-/// Validate and deterministically project the declared oral and illustration variants.
-/// This performs no media access, generation, file I/O, or external calls.
-pub fn render_narrative(bytes: &[u8]) -> Result<NarrativeProjectionV1, NarrativeValidationErrorV1> {
-    if bytes.len() > crate::MAX_INPUT_BYTES {
-        return Err(error("input.too_large", "$"));
-    }
-    preflight_json(bytes)?;
-    version(bytes)?;
-    let document = parse(bytes)?;
-
+/// Validate all variants and return the same borrowed unit index used for projection.
+pub(super) fn validate_document(
+    document: &NarrativeDocumentV1,
+) -> Result<BTreeMap<&str, usize>, NarrativeValidationErrorV1> {
     check_id(&document.document_id, "$.document_id")?;
     if document.document_revision == 0 {
         return Err(error("narrative.invalid_shape", "$.document_revision"));
@@ -485,7 +486,7 @@ pub fn render_narrative(bytes: &[u8]) -> Result<NarrativeProjectionV1, Narrative
     for (index, unit) in document.units.iter().enumerate() {
         for (basis_index, reference) in unit.based_on.iter().enumerate() {
             let path = format!("$.units[{index}].based_on[{basis_index}]");
-            let tag = resolve_reference(reference, &path, &document, &units)?;
+            let tag = resolve_reference(reference, &path, document, &units)?;
             derivation_edges[index].push((units[tag.unit_id.as_str()], path));
         }
     }
@@ -493,12 +494,12 @@ pub fn render_narrative(bytes: &[u8]) -> Result<NarrativeProjectionV1, Narrative
         let path = format!("$.relations[{relation_index}]");
         match relation {
             NarrativeRelationV1::Association { from, to, .. } => {
-                resolve_reference(from, &format!("{path}.from"), &document, &units)?;
-                resolve_reference(to, &format!("{path}.to"), &document, &units)?;
+                resolve_reference(from, &format!("{path}.from"), document, &units)?;
+                resolve_reference(to, &format!("{path}.to"), document, &units)?;
             }
             NarrativeRelationV1::MustPrecede { before, after, .. } => {
-                resolve_reference(before, &format!("{path}.before"), &document, &units)?;
-                resolve_reference(after, &format!("{path}.after"), &document, &units)?;
+                resolve_reference(before, &format!("{path}.before"), document, &units)?;
+                resolve_reference(after, &format!("{path}.after"), document, &units)?;
             }
         }
     }
@@ -514,7 +515,7 @@ pub fn render_narrative(bytes: &[u8]) -> Result<NarrativeProjectionV1, Narrative
                     resolve_reference(
                         &beat.unit_ref,
                         &format!("{beat_path}.unit_ref"),
-                        &document,
+                        document,
                         &units,
                     )?;
                     if positions
@@ -533,7 +534,7 @@ pub fn render_narrative(bytes: &[u8]) -> Result<NarrativeProjectionV1, Narrative
                 let mut references = BTreeSet::new();
                 for (reference_index, reference) in unit_refs.iter().enumerate() {
                     let reference_path = format!("{path}.unit_refs[{reference_index}]");
-                    resolve_reference(reference, &reference_path, &document, &units)?;
+                    resolve_reference(reference, &reference_path, document, &units)?;
                     if !references.insert(reference.unit_id.as_str()) {
                         return Err(error(
                             "narrative.duplicate_reference",
@@ -637,6 +638,14 @@ pub fn render_narrative(bytes: &[u8]) -> Result<NarrativeProjectionV1, Narrative
         }
     }
 
+    Ok(units)
+}
+
+/// Validate and deterministically project the declared oral and illustration variants.
+/// This performs no media access, generation, file I/O, or external calls.
+pub fn render_narrative(bytes: &[u8]) -> Result<NarrativeProjectionV1, NarrativeValidationErrorV1> {
+    let document = parse_document(bytes)?;
+    let units = validate_document(&document)?;
     let mut projected = Vec::with_capacity(document.variants.len());
     for variant in &document.variants {
         match variant {

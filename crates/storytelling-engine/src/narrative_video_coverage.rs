@@ -5,7 +5,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 use serde_json::value::RawValue;
-use storytelling_core::narrative::{NarrativeDocumentV1, NarrativeUnitReferenceV1};
+use storytelling_core::narrative::{
+    NarrativeDocumentV1, NarrativeUnitReferenceV1, NarrativeVariantV1,
+};
 use storytelling_core::narrative_video_coverage::{
     NarrativeVideoCoverageErrorV1, NarrativeVideoCoverageReferenceV1,
     NarrativeVideoCoverageResultV1, VideoAssetCatalogReferenceV1, VideoAssetCatalogV1,
@@ -14,7 +16,7 @@ use storytelling_core::narrative_video_coverage::{
 use storytelling_core::time::RationalTime;
 use storytelling_core::wire::TimeValue;
 
-use crate::narrative::{preflight_json_with_max_nesting, render_narrative};
+use crate::narrative::{parse_document, preflight_json_with_max_nesting, validate_document};
 
 const MAX_INPUT_BYTES: usize = crate::MAX_INPUT_BYTES;
 const MAX_DEPTH: usize = 33;
@@ -80,38 +82,41 @@ fn narrative_error(
     NarrativeVideoCoverageErrorV1::new(&error.code, nested_path(&error.path))
 }
 
-fn variant_refs(
-    projection: &crate::NarrativeProjectionV1,
+fn variant_refs<'a>(
+    document: &'a NarrativeDocumentV1,
     variant_id: &str,
-) -> Result<Vec<NarrativeUnitReferenceV1>, NarrativeVideoCoverageErrorV1> {
-    for variant in &projection.variants {
-        match variant {
-            crate::NarrativeProjectedVariantV1::SpokenOutline { id, beats, .. }
-                if id == variant_id =>
-            {
-                return Ok(beats
-                    .iter()
-                    .map(|beat| NarrativeUnitReferenceV1 {
-                        unit_id: beat.source.unit_id.clone(),
-                        revision: beat.source.revision,
-                    })
-                    .collect());
-            }
-            crate::NarrativeProjectedVariantV1::SingleIllustration { id, sources, .. }
-                if id == variant_id =>
-            {
-                return Ok(sources
-                    .iter()
-                    .map(|source| NarrativeUnitReferenceV1 {
-                        unit_id: source.unit_id.clone(),
-                        revision: source.revision,
-                    })
-                    .collect());
-            }
-            _ => {}
+) -> Result<Vec<&'a NarrativeUnitReferenceV1>, NarrativeVideoCoverageErrorV1> {
+    let variant = document
+        .variants
+        .iter()
+        .find(|variant| variant.id() == variant_id)
+        .ok_or_else(|| failure("video_coverage.dangling_variant", "$.variant_id"))?;
+    Ok(match variant {
+        NarrativeVariantV1::SpokenOutline { beats, .. } => {
+            beats.iter().map(|beat| &beat.unit_ref).collect()
         }
+        NarrativeVariantV1::SingleIllustration { unit_refs, .. } => unit_refs.iter().collect(),
+    })
+}
+
+// A validated variant has unique references. Only a failed forward search
+// needs to inspect the prefix to distinguish a reversed selection from an outsider.
+fn advance_selection<T: PartialEq>(
+    allowed: &[T],
+    target: &T,
+    next: &mut usize,
+) -> Result<(), &'static str> {
+    if let Some(offset) = allowed[*next..]
+        .iter()
+        .position(|candidate| candidate == target)
+    {
+        *next += offset + 1;
+        Ok(())
+    } else if allowed[..*next].contains(target) {
+        Err("video_coverage.selection_order_mismatch")
+    } else {
+        Err("video_coverage.unit_outside_variant")
     }
-    Err(failure("video_coverage.dangling_variant", "$.variant_id"))
 }
 
 fn validate_catalog(
@@ -237,19 +242,13 @@ pub fn render_narrative_video_coverage(
         return Err(failure("video_coverage.too_many_items", "$.mappings"));
     }
 
-    let projection =
-        render_narrative(raw.narrative_document.get().as_bytes()).map_err(narrative_error)?;
-    let narrative: NarrativeDocumentV1 = serde_json::from_str(raw.narrative_document.get())
-        .map_err(|_| failure("video_coverage.invalid_shape", "$.narrative_document"))?;
-    let allowed_refs = variant_refs(&projection, &raw.variant_id)?;
-    let unit_revisions: BTreeMap<&str, u32> = narrative
-        .units
-        .iter()
-        .map(|unit| (unit.id.as_str(), unit.revision))
-        .collect();
+    let narrative =
+        parse_document(raw.narrative_document.get().as_bytes()).map_err(narrative_error)?;
+    let units = validate_document(&narrative).map_err(narrative_error)?;
+    let allowed_refs = variant_refs(&narrative, &raw.variant_id)?;
 
     let mut selected_ids = BTreeSet::new();
-    let mut previous_position = None;
+    let mut next = 0;
     for (index, reference) in raw.selected_unit_refs.iter().enumerate() {
         let path = format!("$.selected_unit_refs[{index}]");
         if !valid_id(&reference.unit_id) {
@@ -270,34 +269,20 @@ pub fn render_narrative_video_coverage(
                 format!("{path}.unit_id"),
             ));
         }
-        let Some(&current_revision) = unit_revisions.get(reference.unit_id.as_str()) else {
+        let Some(&unit_index) = units.get(reference.unit_id.as_str()) else {
             return Err(failure(
                 "video_coverage.dangling_unit",
                 format!("{path}.unit_id"),
             ));
         };
-        if reference.revision != current_revision {
+        if reference.revision != narrative.units[unit_index].revision {
             return Err(failure(
                 "video_coverage.stale_unit_revision",
                 format!("{path}.revision"),
             ));
         }
-        let Some(position) = allowed_refs
-            .iter()
-            .position(|candidate| candidate == reference)
-        else {
-            return Err(failure(
-                "video_coverage.unit_outside_variant",
-                format!("{path}.unit_id"),
-            ));
-        };
-        if previous_position.is_some_and(|previous| position <= previous) {
-            return Err(failure(
-                "video_coverage.selection_order_mismatch",
-                format!("{path}.unit_id"),
-            ));
-        }
-        previous_position = Some(position);
+        advance_selection(&allowed_refs, &reference, &mut next)
+            .map_err(|code| failure(code, format!("{path}.unit_id")))?;
     }
 
     let (assets, durations) = validate_catalog(&raw.asset_catalog)?;
@@ -318,13 +303,13 @@ pub fn render_narrative_video_coverage(
                 format!("{path}.unit_ref.revision"),
             ));
         }
-        if !unit_revisions.contains_key(reference.unit_id.as_str()) {
+        let Some(&unit_index) = units.get(reference.unit_id.as_str()) else {
             return Err(failure(
                 "video_coverage.dangling_unit",
                 format!("{path}.unit_ref.unit_id"),
             ));
-        }
-        if unit_revisions.get(reference.unit_id.as_str()) != Some(&reference.revision) {
+        };
+        if reference.revision != narrative.units[unit_index].revision {
             return Err(failure(
                 "video_coverage.stale_unit_revision",
                 format!("{path}.unit_ref.revision"),
@@ -481,4 +466,30 @@ pub fn render_narrative_video_coverage(
         mappings: results,
         diagnostics,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{MAX_UNITS, advance_selection};
+    use std::cell::Cell;
+
+    #[test]
+    fn ordered_selection_visits_each_variant_reference_once() {
+        struct Probe<'a>(usize, &'a Cell<usize>);
+
+        impl PartialEq for Probe<'_> {
+            fn eq(&self, other: &Self) -> bool {
+                self.1.set(self.1.get() + 1);
+                self.0 == other.0
+            }
+        }
+
+        let visits = Cell::new(0);
+        let allowed: Vec<_> = (0..MAX_UNITS).map(|id| Probe(id, &visits)).collect();
+        let mut next = 0;
+        for target in &allowed {
+            advance_selection(&allowed, target, &mut next).unwrap();
+        }
+        assert_eq!(visits.get(), MAX_UNITS);
+    }
 }
