@@ -16,6 +16,19 @@ LIMIT = 2**64 - 1
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def decode_output(data):
+    """Reject repeated names after JSON unescaping, independently for each object."""
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate key in CLI output")
+            result[key] = value
+        return result
+
+    return json.loads(data.decode("utf-8"), object_pairs_hook=unique_object)
+
+
 def cases():
     rng = random.Random(1290006)
     for _ in range(200):
@@ -61,7 +74,7 @@ def main():
             input=json.dumps(draft, separators=(",", ":")).encode(),
             capture_output=True, timeout=10,
         )
-        payload = json.loads(result.stdout)
+        payload = decode_output(result.stdout)
         if max(expected.numerator, expected.denominator) > LIMIT:
             expected_exit = 1
             expected_payload = {"error": {

@@ -60,7 +60,7 @@ cargo build --locked --release -p storytelling-cli --features draft-video-input
 python3 scripts/check_draft_time_fractions.py target/release/storytelling
 ```
 
-The optional [Python fraction comparison](../../scripts/check_draft_time_fractions.py)
+The [Python fraction comparison](../../scripts/check_draft_time_fractions.py)
 exercises 200 decimal strings, 100 powers of two expressed as decimals and
 300 constant-rate frame boundaries. On Python 3.12 with seed 1290006,
 247 exact ranges and 353 overflow diagnostics matched. In a negative
@@ -70,8 +70,24 @@ Comparing the complete expected document as sorted JSON rejects that
 substitution and preserves all 600 unmodified matches. All inputs are
 synthetic declarations.
 
+## Duplicate output fields
+
+On `3b39f78`, Python kept the last occurrence of an output key. Three
+[negative controls](../../scripts/test_draft_time_fractions.py) failed to
+reject duplicates in a root object, an escaped nested revision and an
+error object. The comparison now checks every object's decoded names
+before constructing the dictionary. All three reject, distinct objects
+can reuse field names and the 600 original cases still match. The Quality
+job runs both commands after building the feature-enabled release CLI.
+
+```sh
+python3 -B scripts/test_draft_time_fractions.py
+python3 -B scripts/check_draft_time_fractions.py target/release/storytelling
+```
+
 ## 繁體中文摘要
 
 `--emit-v1` 輸出的 JSON 若剛好達到 1,048,576 位元組，就省略行尾換行，
 讓下一個指令能直接讀取。較小的輸出仍保留換行。上方命令可重跑邊界與
 有理數測試。21 個合成情境只驗證目前 A 和 V1 的結果，未驗收 B 預覽或真人操作。
+比對工具逐層檢查解碼後的欄位名稱，拒絕重複鍵。CI 會重跑反例與 600 組精確時間測試。
