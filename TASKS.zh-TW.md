@@ -101,7 +101,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 | M4 | 唯讀 Rust SDK 已接受；#108 可進行自己的 transport G2，#109 可規範唯讀 UI。正式單一寫入者／execution／recovery 仍需 #103–#106。 |
 | [M4-01／#107](https://github.com/bynanci/storytelling/issues/107) · M4-R01 | **唯讀範圍已驗收／結案。**[PR #149](https://github.com/bynanci/storytelling/pull/149) 以 `9d15382` 合併，最終 head 與合併後各九項 CI 通過。八個純入口、完整原錯誤、opaque handle 與獨立 consumer 均已驗證；[工程驗收／剩餘門檻](docs/validation/sdk-acceptance-2026-11-17.zh-TW.md)。#108 可進行自己的唯讀 transport G2；#103–#106 的 mutation／Host／authority 與 G5 各自保留。 |
 | M5、v1.0 | 規劃第二個編輯器、跨平台發行與獨立使用者評估。穩定版須通過相容性、遷移與復原驗收。 |
-| [M5-02／#112](https://github.com/bynanci/storytelling/issues/112) | 受阻於 #109、#111 及已接受的 M3 執行／復原流程。[前瞻式 v1 規程](docs/validation/m5-02-rough-cut-beta-v1.zh-TW.md)與匿名空白表單僅完成設計；尚未招募或開始 Beta。 |
+| [M5-02／#112](https://github.com/bynanci/storytelling/issues/112) | 受阻於 #109、#111 及已接受的 M3 執行／復原流程。[前瞻式 v1 規程](docs/validation/m5-02-rough-cut-beta-v1.zh-TW.md)與匿名空白表單僅完成設計。[判準測試](examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py)涵蓋 216 組合成條件。尚未招募或開始 Beta。 |
 
 - [x] **M4-R01／#107 唯讀工程驗收。**八項原條件與獨立 consumer 出口通過，SDK／CLI 14 項與合併前後各九項 CI 皆通過；#107 全勾選並結案。沒有增加真人／Host／G5 證據。
 
