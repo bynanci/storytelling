@@ -431,4 +431,108 @@ mod enabled {
             .unwrap();
         assert_eq!(output.status.code(), Some(3));
     }
+
+    fn authority_input(case: &Value, default_fixture: &Value) -> Vec<u8> {
+        if let Some(raw) = case["raw_input"].as_str() {
+            // B08 contains a duplicate key that a JSON round trip would silently remove.
+            return raw.as_bytes().to_vec();
+        }
+        // This replay uses only the shared, repository-owned seconds fixture.
+        let source = case.get("base_fixture").unwrap_or(default_fixture);
+        assert!(Path::new(source.as_str().unwrap()).ends_with("seconds-unresolved.draft.json"));
+        let mut input = base();
+        for edit in case["edits"].as_array().unwrap() {
+            let pointer = edit["pointer"].as_str().unwrap();
+            let (parent, key) = pointer.rsplit_once('/').unwrap();
+            let container = input.pointer_mut(parent).unwrap();
+            match edit["operation"].as_str().unwrap() {
+                "set" if container.is_array() => {
+                    container[key.parse::<usize>().unwrap()] = edit["value"].clone();
+                }
+                "set" => container[key] = edit["value"].clone(),
+                "remove" => {
+                    container
+                        .as_array_mut()
+                        .unwrap()
+                        .remove(key.parse().unwrap());
+                }
+                "reverse_array" => container[key].as_array_mut().unwrap().reverse(),
+                "repeat_first" => {
+                    let count = usize::try_from(edit["count"].as_u64().unwrap()).unwrap();
+                    assert!(count <= 513, "B19 is the largest repeat in this packet");
+                    container[key] = Value::Array(vec![container[key][0].clone(); count]);
+                }
+                op => panic!("unsupported scenario edit {op}"),
+            }
+        }
+        serde_json::to_vec(&input).unwrap()
+    }
+
+    #[test]
+    fn replay_draft_and_v1_authority_for_all_preflight_cases() {
+        let original: Value = serde_json::from_slice(include_bytes!(
+            "../../../docs/proposals/n10-06b/scenarios.json"
+        ))
+        .unwrap();
+        let extra: Value = serde_json::from_slice(include_bytes!(
+            "../../../docs/proposals/n10-06b/g2-review-cases.json"
+        ))
+        .unwrap();
+        let first = original["scenarios"].as_array().unwrap();
+        let rest = extra["cases"].as_array().unwrap();
+        assert_eq!((first.len(), rest.len()), (11, 10));
+        let dir = Directory::new();
+        for (index, case) in first.iter().chain(rest).enumerate() {
+            let id = case["id"].as_str().unwrap();
+            eprintln!("Replaying {id}");
+            assert!(id.starts_with(&format!("B{:02}-", index + 1)));
+            let bytes = authority_input(case, &extra["base_fixture"]);
+            let expected = &case["expected_authority"];
+            let exit = i32::try_from(expected["exit"].as_i64().unwrap()).unwrap();
+            let plain = run("draft-video-coverage-input", &bytes, &[], &dir.0);
+            let emitted = run("draft-video-coverage-input", &bytes, &["--emit-v1"], &dir.0);
+            let report = line(&plain, exit);
+            let declaration = line(&emitted, exit);
+            if exit == 1 {
+                assert_eq!(emitted.stdout, plain.stdout, "{id}");
+                assert_eq!(
+                    report,
+                    json!({"error": {
+                        "stage": expected["stage"], "code": expected["code"], "path": expected["path"]
+                    }}),
+                    "{id}"
+                );
+                continue;
+            }
+            assert_eq!(exit, 0, "{id}");
+            assert_eq!(report["scope"], "declarations_only");
+            assert_eq!(declaration, report["coverage"], "{id}");
+            let direct = line(
+                &run("render-video-coverage", &emitted.stdout, &[], &dir.0),
+                0,
+            );
+            assert_eq!(direct, report["validation"], "{id}");
+            assert_eq!(direct["mappings"], declaration["mappings"], "{id}");
+            assert_eq!(direct["ready_for_planning"], expected["ready_for_planning"]);
+            // Every valid case has B01's exact first interval. B11 changes
+            // only the reason, retaining B01's unresolved diagnostic too.
+            let diagnostics = expected
+                .get("diagnostics")
+                .or_else(|| case.get("expected_v1_diagnostics"))
+                .unwrap_or(&first[0]["expected_v1_diagnostics"]);
+            assert_eq!(&direct["diagnostics"], diagnostics, "{id}");
+            assert_eq!(
+                direct["mappings"][0]["source_range"],
+                first[0]["expected_first_range"]
+            );
+            if expected["ready_for_planning"] == false {
+                let input: Value = serde_json::from_slice(&bytes).unwrap();
+                assert_eq!(
+                    direct["mappings"][1]["reason"],
+                    input["coverage"]["mappings"][1]["reason"]
+                );
+            }
+        }
+        assert!(dir.0.read_dir().unwrap().next().is_none());
+    }
 }
