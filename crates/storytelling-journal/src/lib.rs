@@ -263,9 +263,12 @@ pub struct OperationSnapshot {
     pub attempt_count: u32,
 }
 
+/// A journal lease for one exact intent, executor and fencing epoch.
+/// Identical intents in database copies cannot be distinguished by this token.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ExecutionLease {
     operation_id: String,
+    intent_sha256: String,
     executor_id: String,
     fence_epoch: u64,
 }
@@ -455,7 +458,7 @@ impl Journal {
         let by_request =
             load_by_request(&transaction, intent.project_id(), intent.idempotency_key())?;
         if let Some(existing) = by_operation.as_ref().or(by_request.as_ref()) {
-            if existing.intent.fingerprint() != fingerprint
+            if existing.intent_sha256 != fingerprint
                 || by_operation
                     .as_ref()
                     .is_some_and(|row| row.intent != *intent)
@@ -463,7 +466,7 @@ impl Journal {
             {
                 return Err(JournalError::IdempotencyConflict);
             }
-            let result = snapshot_from_stored(existing)?;
+            let result = snapshot_from_stored(existing);
             transaction.commit().map_err(map_sqlite)?;
             return Ok(result);
         }
@@ -501,7 +504,6 @@ impl Journal {
         let result = load_stored(&transaction, intent.operation_id())?
             .as_ref()
             .map(snapshot_from_stored)
-            .transpose()?
             .ok_or(JournalError::Storage)?;
         transaction.commit().map_err(map_sqlite)?;
         Ok(result)
@@ -591,6 +593,7 @@ impl Journal {
         transaction.commit().map_err(map_sqlite)?;
         Ok(ExecutionLease {
             operation_id: operation_id.to_owned(),
+            intent_sha256: operation.intent_sha256,
             executor_id: executor_id.to_owned(),
             fence_epoch: new_epoch,
         })
@@ -725,7 +728,7 @@ impl Journal {
             if stored.state == state_text
                 && stored.evidence_sha256.as_deref() == Some(evidence_sha256)
             {
-                let result = snapshot_from_stored(&operation)?;
+                let result = snapshot_from_stored(&operation);
                 transaction.commit().map_err(map_sqlite)?;
                 return Ok(result);
             }
@@ -768,7 +771,6 @@ impl Journal {
         let result = load_stored(&transaction, &lease.operation_id)?
             .as_ref()
             .map(snapshot_from_stored)
-            .transpose()?
             .ok_or(JournalError::Storage)?;
         transaction.commit().map_err(map_sqlite)?;
         Ok(result)
@@ -817,7 +819,7 @@ impl Journal {
             )
             .map_err(map_sqlite)?;
         if already_recorded {
-            let snapshot = snapshot_from_stored(&operation)?;
+            let snapshot = snapshot_from_stored(&operation);
             transaction.commit().map_err(map_sqlite)?;
             return Ok(snapshot);
         }
@@ -871,7 +873,6 @@ impl Journal {
         let snapshot = load_stored(&transaction, &lease.operation_id)?
             .as_ref()
             .map(snapshot_from_stored)
-            .transpose()?
             .ok_or(JournalError::Storage)?;
         transaction.commit().map_err(map_sqlite)?;
         Ok(snapshot)
@@ -879,25 +880,14 @@ impl Journal {
 
     pub fn get(&self, operation_id: &str) -> Result<Option<OperationSnapshot>, JournalError> {
         validate_identifier(operation_id)?;
-        load_stored(&self.connection, operation_id)?
+        Ok(load_stored(&self.connection, operation_id)?
             .as_ref()
-            .map(snapshot_from_stored)
-            .transpose()
+            .map(snapshot_from_stored))
     }
 
     pub fn history(&self, operation_id: &str) -> Result<Vec<JournalEvent>, JournalError> {
         validate_identifier(operation_id)?;
-        let exists: bool = self
-            .connection
-            .query_row(
-                "SELECT EXISTS(SELECT 1 FROM operations WHERE operation_id = ?1)",
-                [operation_id],
-                |row| row.get(0),
-            )
-            .map_err(map_sqlite)?;
-        if !exists {
-            return Err(JournalError::NotFound);
-        }
+        load_stored(&self.connection, operation_id)?.ok_or(JournalError::NotFound)?;
         let mut statement = self
             .connection
             .prepare(
@@ -974,7 +964,9 @@ fn load_stored(
             row_to_stored,
         )
         .optional()
-        .map_err(map_sqlite)
+        .map_err(map_sqlite)?
+        .map(StoredOperation::verified)
+        .transpose()
 }
 
 fn load_by_request(
@@ -992,7 +984,9 @@ fn load_by_request(
             row_to_stored,
         )
         .optional()
-        .map_err(map_sqlite)
+        .map_err(map_sqlite)?
+        .map(StoredOperation::verified)
+        .transpose()
 }
 
 fn row_to_stored(row: &rusqlite::Row<'_>) -> rusqlite::Result<StoredOperation> {
@@ -1023,18 +1017,26 @@ fn row_to_stored(row: &rusqlite::Row<'_>) -> rusqlite::Result<StoredOperation> {
     })
 }
 
-fn snapshot_from_stored(stored: &StoredOperation) -> Result<OperationSnapshot, JournalError> {
-    if stored.intent.fingerprint() != stored.intent_sha256 {
-        return Err(JournalError::Storage);
+impl StoredOperation {
+    // Both lookup keys must validate persisted identity before any state change,
+    // including claim recovery and writes which return no operation snapshot.
+    fn verified(self) -> Result<Self, JournalError> {
+        if self.intent.validate().is_err() || self.intent.fingerprint() != self.intent_sha256 {
+            return Err(JournalError::Storage);
+        }
+        Ok(self)
     }
-    Ok(OperationSnapshot {
+}
+
+fn snapshot_from_stored(stored: &StoredOperation) -> OperationSnapshot {
+    OperationSnapshot {
         intent: stored.intent.clone(),
         state: stored.state,
         owner_id: stored.owner_id.clone(),
         fence_epoch: stored.fence_epoch,
         lease_until_ms: stored.lease_until_ms,
         attempt_count: stored.attempt_count,
-    })
+    }
 }
 
 fn load_attempt(
@@ -1065,7 +1067,8 @@ fn require_current_lease(
     now_ms: i64,
 ) -> Result<StoredOperation, JournalError> {
     let operation = load_stored(connection, &lease.operation_id)?.ok_or(JournalError::NotFound)?;
-    if operation.owner_id.as_deref() != Some(lease.executor_id.as_str())
+    if operation.intent_sha256 != lease.intent_sha256
+        || operation.owner_id.as_deref() != Some(lease.executor_id.as_str())
         || operation.fence_epoch != lease.fence_epoch
     {
         return Err(JournalError::StaleFence);
