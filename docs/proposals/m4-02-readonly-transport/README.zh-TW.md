@@ -34,9 +34,10 @@
 不啟動替代程序，也不推論 Host 已停止。
 
 G3 候選是新增預設關閉的 `readonly-transport` feature 與
-`storytelling sdk-readonly-v1`。為實作嚴格 header visitor，提議 CLI 直接使用
-既有 workspace `serde =1.0.229`，並在該實作 PR 明確調整 dependency whitelist；
-沒有新增 graph 版本，目前 manifest／whitelist 完全未改。此項亦屬待採納 G2。
+`storytelling sdk-readonly-v1`。為實作嚴格 header visitor，提議 CLI 透過
+`serde.workspace = true` 沿用 workspace 鎖定的版本。G2 仍須明確採納
+CLI 相依套件白名單調整，後續實作 PR 才會一併更新 manifest 與白名單，
+不新增套件版本。
 
 Wire／facade／view／domain／profile 各自版本化。Package／compiler 字串原樣保留，
 不拿 package patch 當成相容性白名單；compiler freshness 仍由原 backend 判定。

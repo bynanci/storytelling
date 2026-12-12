@@ -35,10 +35,10 @@ readability for explicit length/EOF checks. No HTTP service, persistent session,
 JSON-RPC batch, shell wrapper or network discovery is proposed.
 
 For G3, propose adding `serde.workspace = true` directly to the CLI for a strict
-duplicate-aware header visitor. This uses the existing locked `=1.0.229` package,
-not a new graph version. Its intentional CLI dependency-whitelist update in
-`scripts/check_repo.py` belongs in the later implementation PR and G2 decision;
-neither manifest nor whitelist changes here.
+duplicate-aware header visitor. This inherits the workspace's exact locked
+version of `serde`. G2 must explicitly cover the CLI dependency whitelist in
+`scripts/check_repo.py`. The later implementation PR would update the CLI
+manifest and whitelist together without adding a new graph version.
 
 The requester asked for “#108唯讀 transport G2”. A follow-up preference question
 offered the three alternatives. The requester selected local process/raw bytes

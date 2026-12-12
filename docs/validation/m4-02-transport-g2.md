@@ -49,7 +49,7 @@ result as a separate resource failure.
 
 | Package after adoption | Concrete scope / test-first exit |
 | --- | --- |
-| T01 · wire parsing | New opt-in CLI entry and isolated bridge module in storytelling-cli; bounded STRO framing, strict header decoder, EOF, version/role/order cases. Propose direct serde at existing workspace pin =1.0.229 and the explicit check_repo CLI-whitelist adjustment; no new graph version. Real CLI assertion RED before dispatcher. |
+| T01 · wire parsing | New opt-in CLI entry and isolated bridge module in storytelling-cli; bounded STRO framing, strict header decoder, EOF, version/role/order cases. Propose `serde.workspace = true` at the existing workspace pin and an explicit check_repo CLI-whitelist adjustment without adding a graph version. Real CLI assertion RED before dispatcher. |
 | T02 · read-only mapping | Exactly eight facade delegates; binding-only narrative view; direct result/error serializer; single frozen planner wrapper; same compiler-owned preparation accessors. No core/engine behavior or digest change. |
 | T03 · independent TS | Unpublished own package/lockfile, owned public types/decoder, explicit executable configuration, snapshots, process lifecycle and structured failures. Fake-child RED/GREEN first. |
 | T04 · parity/regression | All named cases, source/error raw bytes, no mutation, fresh checkout and existing workspace flows; CLI/SDK/TS comparisons plus independent literal goldens. |
@@ -173,8 +173,8 @@ main `04d2ac6f5cdb43d16cc7e4c94a2ad14fad49974d`. The transport branch was
 synchronized onto this base. The previously changed `.gitattributes`, task and
 requirements files merge automatically; all transport review material stays
 confined to its original proposal paths. Source identity remains pinned to
-`62541d9` in `cases.json`; the scope comparison in the current static replay
-uses `04d2ac6`.
+`62541d9` in `cases.json`. The static replay for this synchronization used
+`04d2ac6` for the scope comparison.
 
 The [initial synchronization receipt](m4-02-transport-g2/base-sync-2026-11-19.json)
 records that static replay passed and repository link validation was attempted
