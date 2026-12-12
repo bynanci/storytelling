@@ -883,3 +883,261 @@ fn known_readback_digest_is_scoped_to_operation_attempt_and_current_lease() {
     ));
     assert_eq!(journal.history("op-01").unwrap(), history);
 }
+
+#[test]
+fn foreign_intent_lease_cannot_clear_unknown_after_reopen() {
+    let a = TestDb::new();
+    let b = TestDb::new();
+    let other = OperationIntentV1::new(
+        "op-01",
+        "req-01",
+        "project-01",
+        "a".repeat(64),
+        "c".repeat(64),
+    )
+    .unwrap();
+    let start = |db: &TestDb, operation: &OperationIntentV1| {
+        let mut journal = Journal::open(db.path()).unwrap();
+        journal.prepare(operation, 100).unwrap();
+        let lease = journal.claim("op-01", "executor-a", 101, 100).unwrap();
+        assert_eq!(journal.begin_attempt(&lease, 102).unwrap(), 1);
+        journal
+            .record_response(&lease, 1, DispatchResponse::Unknown, 103, &"d".repeat(64))
+            .unwrap();
+        lease
+    };
+    let foreign = start(&a, &intent());
+    let current = start(&b, &other);
+    let mut journal = Journal::open(b.path()).unwrap();
+    let before = journal.history("op-01").unwrap();
+    let evidence = "e".repeat(64);
+    let receipt = journal.record_readback(&foreign, 1, ReadbackResult::NotApplied, 104, &evidence);
+    let retry = journal.begin_attempt(&current, 105);
+    assert_eq!(
+        (receipt.map(|s| s.state), retry),
+        (
+            Err(JournalError::StaleFence),
+            Err(JournalError::OutcomeRequiresReadback)
+        )
+    );
+    assert_eq!(journal.history("op-01").unwrap(), before);
+    let observed = journal
+        .record_readback(&current, 1, ReadbackResult::Ambiguous, 106, &evidence)
+        .unwrap();
+    // A duplicate receipt cannot bypass the intent check either.
+    assert_eq!(
+        journal.record_readback(&foreign, 1, ReadbackResult::NotApplied, 107, &evidence),
+        Err(JournalError::StaleFence)
+    );
+    assert_eq!(journal.get("op-01").unwrap(), Some(observed));
+}
+
+#[test]
+fn lease_binds_every_intent_field_before_renew_dispatch_and_response() {
+    let source = TestDb::new();
+    let mut first = Journal::open(source.path()).unwrap();
+    first.prepare(&intent(), 100).unwrap();
+    let foreign = first.claim("op-01", "executor-a", 101, 100).unwrap();
+    for (key, project, review, artifact) in [
+        ("req-02", "project-01", "a", "b"),
+        ("req-01", "project-02", "a", "b"),
+        ("req-01", "project-01", "c", "b"),
+        ("req-01", "project-01", "a", "c"),
+    ] {
+        let db = TestDb::new();
+        let mut journal = Journal::open(db.path()).unwrap();
+        let other = OperationIntentV1::new(
+            "op-01",
+            key,
+            project,
+            review.repeat(64),
+            artifact.repeat(64),
+        )
+        .unwrap();
+        journal.prepare(&other, 100).unwrap();
+        let current = journal.claim("op-01", "executor-a", 101, 100).unwrap();
+        let before = journal.get("op-01").unwrap();
+        assert_eq!(
+            journal.renew(&foreign, 102, 1000),
+            Err(JournalError::StaleFence)
+        );
+        assert_eq!(
+            journal.begin_attempt(&foreign, 103),
+            Err(JournalError::StaleFence)
+        );
+        assert_eq!(journal.get("op-01").unwrap(), before);
+        assert_eq!(journal.begin_attempt(&current, 104).unwrap(), 1);
+        let evidence = "f".repeat(64);
+        assert_eq!(
+            journal.record_response(&foreign, 1, DispatchResponse::Applied, 105, &evidence),
+            Err(JournalError::StaleFence)
+        );
+        let applied = journal
+            .record_response(&current, 1, DispatchResponse::Applied, 106, &evidence)
+            .unwrap();
+        assert_eq!(
+            journal.record_response(&foreign, 1, DispatchResponse::Applied, 107, &evidence),
+            Err(JournalError::StaleFence)
+        );
+        assert_eq!(
+            journal.record_response(&current, 1, DispatchResponse::Applied, 108, &evidence),
+            Ok(applied)
+        );
+        assert_eq!(journal.history("op-01").unwrap().len(), 3);
+    }
+}
+
+#[test]
+fn inconsistent_stored_identity_blocks_claim_recovery_and_existing_lease() {
+    let db = TestDb::new();
+    let mut journal = Journal::open(db.path()).unwrap();
+    journal.prepare(&intent(), 100).unwrap();
+    let lease = journal.claim("op-01", "executor-a", 101, 100).unwrap();
+    journal.begin_attempt(&lease, 102).unwrap();
+    let before = journal.get("op-01").unwrap();
+    let events = journal.history("op-01").unwrap();
+    drop(journal);
+
+    // Simulate an inconsistent row in this synthetic database. Restore the field
+    // after exercising the failure paths to check the original state and history.
+    let set_artifact = |digit: &str| {
+        Connection::open(db.path())
+            .unwrap()
+            .execute(
+                "UPDATE operations SET artifact_sha256 = ?1",
+                [digit.repeat(64)],
+            )
+            .unwrap();
+    };
+    set_artifact("c");
+    let mut journal = Journal::open(db.path()).unwrap();
+    assert_eq!(journal.get("op-01"), Err(JournalError::Storage));
+    assert_eq!(journal.history("op-01"), Err(JournalError::Storage));
+    assert_eq!(journal.prepare(&intent(), 103), Err(JournalError::Storage));
+    // The alternate key resolves the same row even if the operation ID is new.
+    let same_request = OperationIntentV1::new(
+        "op-02",
+        "req-01",
+        "project-01",
+        "a".repeat(64),
+        "b".repeat(64),
+    )
+    .unwrap();
+    assert_eq!(
+        journal.prepare(&same_request, 103),
+        Err(JournalError::Storage)
+    );
+    assert_eq!(journal.renew(&lease, 104, 1000), Err(JournalError::Storage));
+    assert_eq!(
+        journal.begin_attempt(&lease, 105),
+        Err(JournalError::Storage)
+    );
+    assert_eq!(
+        journal.record_response(&lease, 1, DispatchResponse::Unknown, 106, &"d".repeat(64)),
+        Err(JournalError::Storage)
+    );
+    assert_eq!(
+        journal.record_readback(&lease, 1, ReadbackResult::Applied, 107, &"e".repeat(64)),
+        Err(JournalError::Storage)
+    );
+    assert_eq!(
+        journal.claim("op-01", "other", 201, 100),
+        Err(JournalError::Storage)
+    );
+    drop(journal);
+    set_artifact("b");
+    let journal = Journal::open(db.path()).unwrap();
+    assert_eq!(journal.get("op-01").unwrap(), before);
+    assert_eq!(journal.history("op-01").unwrap(), events);
+}
+
+fn assert_foreign_schema_untouched(setup: &str, probe: &str, expected: &str) {
+    let db = TestDb::new();
+    let existing = Connection::open(db.path()).unwrap();
+    existing.execute_batch(setup).unwrap();
+    let mode_before: String = existing
+        .pragma_query_value(None, "journal_mode", |row| row.get(0))
+        .unwrap();
+    drop(existing);
+    let original = std::fs::read(db.path()).unwrap();
+    let result = Journal::open(db.path()).map(drop);
+    assert_eq!(result, Err(JournalError::UnsupportedSchema));
+    assert!(std::fs::read(db.path()).unwrap() == original);
+    for suffix in ["-wal", "-shm", "-journal"] {
+        let mut sidecar = db.path().as_os_str().to_owned();
+        sidecar.push(suffix);
+        assert!(!PathBuf::from(sidecar).exists());
+    }
+
+    let reopened = Connection::open(db.path()).unwrap();
+    let data: String = reopened.query_row(probe, [], |row| row.get(0)).unwrap();
+    assert_eq!(data, expected);
+    let mode: String = reopened
+        .pragma_query_value(None, "journal_mode", |row| row.get(0))
+        .unwrap();
+    assert_eq!(mode, mode_before);
+    for marker in ["application_id", "user_version"] {
+        let value: i64 = reopened
+            .pragma_query_value(None, marker, |row| row.get(0))
+            .unwrap();
+        assert_eq!(value, 0, "{marker}");
+    }
+}
+
+#[test]
+fn view_only_database_is_never_initialized_as_a_journal() {
+    assert_foreign_schema_untouched(
+        "CREATE VIEW user_statistics AS SELECT 'retained' AS value;",
+        "SELECT value FROM user_statistics",
+        "retained",
+    );
+}
+
+#[test]
+fn sqlite_prefixed_user_table_keeps_its_data_and_mode() {
+    assert_foreign_schema_untouched(
+        "CREATE TABLE sqliteCache (value TEXT); INSERT INTO sqliteCache VALUES ('retained');",
+        "SELECT value FROM sqliteCache",
+        "retained",
+    );
+}
+
+#[test]
+fn leftover_autoincrement_schema_is_not_an_empty_database() {
+    assert_foreign_schema_untouched(
+        "CREATE TABLE previous (id INTEGER PRIMARY KEY AUTOINCREMENT); DROP TABLE previous;",
+        "SELECT name FROM sqlite_schema WHERE type = 'table'",
+        "sqlite_sequence",
+    );
+}
+
+#[test]
+fn empty_file_initializes_and_recognized_journal_reopens_with_its_intent() {
+    let db = TestDb::new();
+    std::fs::File::create_new(db.path()).unwrap();
+    let snapshot = Journal::open(db.path())
+        .unwrap()
+        .prepare(&intent(), 100)
+        .unwrap();
+    let existing = Connection::open(db.path()).unwrap();
+    for (marker, expected) in [("application_id", 0x5354_4a31), ("user_version", 1)] {
+        let value: i64 = existing
+            .pragma_query_value(None, marker, |row| row.get(0))
+            .unwrap();
+        assert_eq!(value, expected, "{marker}");
+    }
+    let mode: String = existing
+        .pragma_query_value(None, "journal_mode", |row| row.get(0))
+        .unwrap();
+    assert_eq!(mode, "wal");
+    drop(existing);
+    let reopened = Journal::open(db.path()).unwrap();
+    assert_eq!(reopened.get("op-01").unwrap(), Some(snapshot));
+    assert_eq!(reopened.history("op-01").unwrap().len(), 1);
+
+    // The existing WAL requirement excludes SQLite's private memory database.
+    assert_eq!(
+        Journal::open(":memory:").map(drop),
+        Err(JournalError::Storage)
+    );
+}

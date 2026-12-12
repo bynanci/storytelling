@@ -4,7 +4,8 @@
 
 Build the opt-in binary once, then run from any directory:
     cargo build --locked -p storytelling-cli --features draft-video-input
-    python3 scripts/test_cli_file_input.py target/debug/storytelling
+    cargo build --locked --manifest-path examples/consumer-sdk-v1/Cargo.toml
+    python3 scripts/test_cli_file_input.py target/debug/storytelling --consumer examples/consumer-sdk-v1/target/debug/storytelling-consumer-v1-example
 
 The Rust CI matrix runs this after its --all-features integration build. FIFO
 checks use Python's os.mkfifo on Unix; Windows explicitly skips that test.
@@ -24,6 +25,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = None
+CONSUMER = None
 TIMEOUT_SECONDS = 5
 
 # Every explicit file argument of every data command. No command is allowed to
@@ -62,10 +64,10 @@ def cases_for(target, regular):
     return cases
 
 
-def invoke(arguments, input_bytes=None):
+def invoke(arguments, input_bytes=None, *, binary=None):
     try:
         result = subprocess.run(
-            [str(CLI), *arguments],
+            [str(binary or CLI), *arguments],
             input=input_bytes,
             stdin=subprocess.DEVNULL if input_bytes is None else None,
             capture_output=True,
@@ -92,6 +94,12 @@ class FileInputTests(unittest.TestCase):
         self.regular.write_bytes(b"{}")
 
     def check_nonregular(self, path):
+        if CONSUMER is not None:
+            with self.subTest(command="independent SDK consumer", path=path.name):
+                result = invoke([str(path)], binary=CONSUMER)
+                self.assertFalse(result["timed_out"])
+                self.assertEqual(result["exit"], 1)
+                self.assertEqual(result["stdout"], b"")
         cases = cases_for(path, self.regular)
         with ThreadPoolExecutor(max_workers=8) as executor:
             results = list(executor.map(lambda case: invoke(case[1]), cases))
@@ -114,6 +122,25 @@ class FileInputTests(unittest.TestCase):
         fifo = self.root / "input-fifo.json"
         os.mkfifo(fifo)
         self.check_nonregular(fifo)
+
+    def test_sdk_consumer_and_cli_agree_at_the_byte_limit(self):
+        if CONSUMER is None:
+            self.skipTest("supply --consumer to compare the independent SDK example")
+        fixture = ROOT / "tests/fixtures/narrative-video-coverage-v1/valid-unresolved.json"
+        exact = fixture.read_bytes().ljust(1_048_576, b" ")
+        self.regular.write_bytes(exact)
+        expected = invoke(["render-video-coverage", "-"], exact)
+        self.assertFalse(expected["timed_out"])
+        self.assertEqual(expected["exit"], 0)
+        self.assertEqual(invoke([str(self.regular)], binary=CONSUMER), expected)
+        self.assertEqual(self.regular.read_bytes(), exact)
+        self.regular.write_bytes(exact + b" ")
+        result = invoke([str(self.regular)], binary=CONSUMER)
+        self.assertFalse(result["timed_out"])
+        self.assertEqual(result["exit"], 1)
+        self.assertEqual(result["stdout"], b"")
+        self.assertIn(b"input.too_large", result["stderr"])
+        self.assertEqual(self.regular.read_bytes(), exact + b" ")
 
     def test_regular_file_and_stdin_replays_preserve_existing_results(self):
         fixtures = [
@@ -162,15 +189,22 @@ class FileInputTests(unittest.TestCase):
 
 
 def main():
-    global CLI
+    global CLI, CONSUMER
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path, help="feature-enabled storytelling binary from the preceding integration build")
+    parser.add_argument("--consumer", type=Path, help="standalone SDK example binary")
     args = parser.parse_args()
     CLI = args.binary.resolve()
     if os.name == "nt" and not CLI.suffix:
         CLI = CLI.with_suffix(".exe")
     if not CLI.is_file():
         parser.error("the explicit storytelling binary is missing")
+    if args.consumer is not None:
+        CONSUMER = args.consumer.resolve()
+        if os.name == "nt" and not CONSUMER.suffix:
+            CONSUMER = CONSUMER.with_suffix(".exe")
+        if not CONSUMER.is_file():
+            parser.error("the explicit standalone consumer binary is missing")
     result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(FileInputTests))
     return 0 if result.wasSuccessful() else 1
 

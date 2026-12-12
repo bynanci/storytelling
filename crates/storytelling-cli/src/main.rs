@@ -136,13 +136,22 @@ fn draft_video_coverage_input_command(args: &[OsString]) -> ExitCode {
         Err(_) => return failure("input.io", 3),
     };
     match storytelling_engine::normalize_draft_video_coverage(&bytes) {
-        Ok(mut result) => {
-            if emit_v1 {
-                emit(result["coverage"].take(), 0)
-            } else {
-                emit(result, 0)
+        Ok(result) if emit_v1 => {
+            let Ok(bytes) = serde_json::to_vec(&result["coverage"]) else {
+                return ExitCode::from(3);
+            };
+            if bytes.len() != MAX_INPUT_BYTES {
+                return emit_bytes(bytes, 0);
+            }
+            // V1 counts every input byte. At the exact limit, omit the usual
+            // trailing LF and flush explicitly so a failed pipe still exits 3.
+            let mut out = io::stdout().lock();
+            match out.write_all(&bytes).and_then(|()| out.flush()) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(_) => ExitCode::from(3),
             }
         }
+        Ok(result) => emit(result, 0),
         Err(error) => emit(error, 1),
     }
 }

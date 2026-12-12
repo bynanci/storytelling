@@ -385,6 +385,7 @@ M0、M1-01 與限定範圍的 M2-01 稽核只支援前兩項。
 | N-R10／[N-10](https://github.com/bynanci/storytelling/issues/67) | 請求者選擇僅限影片、唯讀的 `NarrativeVideoCoverageV1`：選兩個故事單元，一個宣告有影片、一個沒有素材，保留缺件為 unresolved 並阻擋可進入規劃／匯出狀態。[ADR 0010、schema 與成對 fixture](validation/n10-resume-gate.zh-TW.md) 已由 PR #93 接受 G2。有界驗證器與 `render-video-coverage` CLI 已在 PR #97 合併；[run #376](https://github.com/bynanci/storytelling/actions/runs/43148901399) 的 exact-head hosted CI 六項全過。N10-05 限定證據已完成：Codex 重播附件 JSON；維護者提供合併後作者自我操作 session（145 秒、先前已有接觸、無隨機化或獨立觀察者）；Codex 探測提供的合成 MP4。此 session 為定性證據，不是獨立使用者研究。操作紀錄保留作者原話、使用摩擦與限制。V1 不讀取媒體位元組，也不驗證目錄聲明；G5 發布另行決定。 |
 | N-R10 · 選取成本 | 線性掃描維持原始列序及首錯。[回歸與重播](validation/n10-coverage-selection.md)涵蓋 `ordered_selection_visits_each_variant_reference_once` 和 `full_and_sparse_coverage_keep_order_and_first_error_at_the_limit`。 |
 | N-R10-06A／[N10-06A #129](https://github.com/bynanci/storytelling/issues/129) | 作者輸入精確十進位秒數或明確固定 fps 的影格邊界，轉為既有 V1 可驗證的 canonical reduced u64 有理數。[ADR 0012](adr/0012-draft-exact-video-range-input.md)與[驗收向量](../tests/fixtures/n10-06a-draft/README.md)的 draft-only G2 已於候選 `f148b6d1ad0883725c0dbe5fec601f6178f5dfdf` 接受，見[請求者原決定](validation/n10-06a-g2-decision.md)。聚焦 A 的 G3 與自動化 G4 已於實作 head 59516f2 驗證；目前 head 仍須審查與 CI，[RED／GREEN 與本機收據](validation/n10-06a-exact-input.md)已保留，最終 head CI 於 PR #130 追蹤。既有 V1／21 診斷碼維持獨立接受狀態；穩定 SDK（#107）、作者／媒體／宿主驗收、B/C/D、發布另有門檻；工程合併已獲後續授權，仍須目前 head 審查與 CI。[gate 紀錄](validation/n10-06a-gates.md)。 |
+| N-R10-06A 輸出上限 | `--emit-v1` 成功輸出的完整位元組包含可能的換行，須符合 V1 輸入上限。[邊界與權威驗證](validation/n10-authority-replay.md)涵蓋 `emitted_v1_replays_at_the_inclusive_byte_limit` 和 `replay_draft_and_v1_authority_for_all_preflight_cases`。 |
 | N-R11／[N-11](https://github.com/bynanci/storytelling/issues/68) | `render-handoff` 透過原有 N-04 修訂簿對照文字、圖像與聲音部分。[規格](narrative/NARRATIVE_HANDOFF_MANIFEST_V1.zh-TW.md)、[案例](../tests/fixtures/narrative-handoff-v1/README.md)及[證據](validation/n11-handoff.md)涵蓋事先固定的日期影響集合、遺失與過期引用、專屬提案外溢、完整對照、描述來源、來源未變及一致重播。語意另由作者檢視。 |
 | N-R12／[N-12](https://github.com/bynanci/storytelling/issues/69) | [Inkscape 可行性試驗](validation/n12-inkscape-png.zh-TW.md)以同一請求與 S2 交付真正 PNG、完整解碼及視覺讀回，再受控隱藏匯出入口交付構圖說明。保存來源前後身分與命令／退出碼。正式 adapter 的縮小採用建議待維護者決定。 |
 
@@ -404,6 +405,7 @@ M0、M1-01 與限定範圍的 M2-01 稽核只支援前兩項。
 | 需求／任務 | 提議要求與證據狀態 |
 | --- | --- |
 | M4-R01／[M4-01 #107](https://github.com/bynanci/storytelling/issues/107) | **八入口唯讀 Rust V1 範圍已接受並結案。**[G2](validation/m4-01-sdk-g2-decision.md)後依使用者後續請求完成[逐條驗收](validation/sdk-acceptance-2026-11-17.zh-TW.md)，PR #149／`9d15382` 合併前後各九項檢查成功。SDK-G01–G10 實際覆蓋 CLI／SDK 等價、原 serializer、bytes／digest、bounds／versions／順序、ownership／並行及 opaque／無執行 compile 檢查。原 backend／契約不變；#108 transport 與 #103–#106、真人／Host／G5 各有獨立門檻。 |
+| M4-R01 範例輸入 | 限制讀取長度，保留傳入 SDK 的原始位元組。[獨立範例測試](../examples/consumer-sdk-v1/src/main.rs)確認額外一個位元組，[程序回歸](../scripts/test_cli_file_input.py)核對上限輸出及非一般檔案拒絕。 |
 
 ## 評估診斷維護
 
@@ -415,6 +417,12 @@ M0、M1-01 與限定範圍的 M2-01 稽核只支援前兩項。
 
 **N-R10-06A 研究準備**追溯至[合成圓桌及原生重播](validation/n10-06a-roundtable-2026-11-17.zh-TW.md)、`examples/evaluation/n10-06a-rehearsal/` 的八項驗收與四項真正入口擷取測試。原始輸出、輸入不變、錯誤身分及禁止覆寫屬機器證據；四個視角是同一 agent 的編寫模擬。獨立的作者卡提案及空白五欄表在真實資料可得時保留同意／接觸／原話／時間。真人仍為零，#129 獨立作者要求及 B/C/D 門檻保持待辦。
 
+**M3-JL01–05 日誌完整性。** 不同操作身分的租約不能解除未知結果的重試限制，同一租約重送相同回執不得新增紀錄。遇到身分不一致的資料列或已有結構的未標記資料庫時拒絕操作。見[租約測試](validation/m3-02-intent-bound-leases.md)與[資料庫初始化案例](validation/m3-02-empty-schema-guard.md)。
+
 **M3-JL02／JL04／JL06 歷史收據重送**追溯至[修正紀錄](validation/m3-02-historical-readback.zh-TW.md)與 `crates/storytelling-journal/tests/journal.rs` 四項新測試：跨重啟仍阻擋舊 NotApplied、八種後續狀態、預算及 operation／attempt／lease 隔離。重送證據不能覆蓋新讀回、消耗預算或略過 context 檢查；日誌仍信任 caller 證據，不提供 Host／authority 驗收。
 
 **合成情境驗證／N-R10-06A oracle 完整性**追溯至[六角色紀錄](validation/subagent-scenarios-2026-11-17.zh-TW.md)及[精確／型別敏感 oracle](validation/n10-06a-replay-oracle-2026-11-17.zh-TW.md)。八個必要原生方法涵蓋 22 種輸出故障；preview／emit／V1 一致性須區分布林、整數與浮點型別。原始診斷／輸出及 PR145 資料不改寫；代理回覆、48 格矩陣與 source／log 對照僅供有限測試假設及追溯，不當真人成效或所有情境覆蓋，未檢視及受阻工作明列。
+
+## 粗剪試用設計 · M5-02／#112
+
+[規程提案](validation/m5-02-rough-cut-beta-v1.zh-TW.md)保留各評分者的原始紀錄，每個結果只計一次。[判準測試](../examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py)區分未知、實測零、事故審查和建議的優先順序。試用仍待凍結規程及驗收 M3、#109 和 #111。
