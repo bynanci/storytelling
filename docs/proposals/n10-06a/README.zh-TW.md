@@ -50,7 +50,7 @@ cargo test --locked -p storytelling-engine --features draft-video-input
 cargo test --locked -p storytelling-cli --features draft-video-input
 ```
 
-helper 驗證完成後，`--emit-v1` 輸出可原樣交給既有 `render-video-coverage <FILE|->`。原有已接受 CLI 仍是最終驗證器。預期輸出須等實際重播收據，才能記為觀察結果。
+將 `--emit-v1` 成功輸出的位元組原樣交給 `render-video-coverage <FILE|->` 做最終驗證。V1 的 1,048,576 位元組上限包含空白與換行。若 JSON 恰好用完額度，工具會省略平常附加的行尾換行。讀取時請讀到檔案結尾（EOF），不要自行補換行。若 JSON 超過上限，工具只回傳 V1 錯誤 `input.too_large`。詳見 [CLI 邊界測試](../../../crates/storytelling-cli/tests/draft_video_input_limit.rs)。
 
 | 計畫檢查 | 預先固定的驗收／失敗證據 |
 | --- | --- |

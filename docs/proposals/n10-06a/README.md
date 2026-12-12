@@ -50,7 +50,7 @@ cargo test --locked -p storytelling-engine --features draft-video-input
 cargo test --locked -p storytelling-cli --features draft-video-input
 ```
 
-After the helper is verified, its `--emit-v1` output can be supplied unchanged to the existing `render-video-coverage <FILE|->` command. The original accepted CLI remains the final validator. Expected outputs are assertions until their actual replay is recorded.
+Pass successful `--emit-v1` output unchanged to `render-video-coverage <FILE|->`, the final validator. Its 1,048,576-byte input limit includes whitespace. The helper appends a newline when it fits and omits it when the JSON alone fills the limit. Read to EOF and avoid adding a newline. A larger document returns the V1 error `input.too_large` with no coverage document. See the [CLI boundary tests](../../../crates/storytelling-cli/tests/draft_video_input_limit.rs).
 
 | Planned check | Frozen acceptance / failure evidence |
 | --- | --- |
