@@ -91,7 +91,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 
 ## 影片工程任務
 
-最新驗收與收斂：[#107 完成及其餘十五項恢復條件](docs/validation/sdk-acceptance-2026-11-17.zh-TW.md) · [English](docs/validation/sdk-acceptance-2026-11-17.md)。#149 的唯讀 SDK 已合併與驗收；#108 transport G2 可開工。較早的 [#142／#143 快照](docs/validation/continuation-2026-11-17.zh-TW.md)保留歷史，不能覆蓋後來的 SDK／SK-E06 紀錄。
+請從 [#114 產品化追蹤表](https://github.com/bynanci/storytelling/issues/114)查看目前的依賴關係與待決事項。2026-11-17 的 [#107 唯讀 SDK 驗收紀錄](docs/validation/sdk-acceptance-2026-11-17.zh-TW.md)保留當時的十五項門檻。較早的 [#142／#143 進度快照](docs/validation/continuation-2026-11-17.zh-TW.md)可供查閱。
 
 | 工作 | 狀態與下一步 |
 | --- | --- |
@@ -99,8 +99,9 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 | M3 | P1 與 P2 的限定審閱流程及 M3-02 日誌已採納。M3-03 具備隔離測試。正式執行器、執行中逾時的處理與跨平台實機驗收仍待完成。 |
 | [M3-04／#103](https://github.com/bynanci/storytelling/issues/103) | [PR #117](https://github.com/bynanci/storytelling/pull/117) 已以 `a23a290` 合併提案文件：[ADR 0011](docs/adr/0011-production-execution-contract-v1.md)、[Execution V1](docs/migration/EXECUTION_CONTRACT_V1.zh-TW.md)及[案例／工作包](docs/validation/m3-04-execution-contract.md)。W01 授權／實作與實測契約的最終 G2 接受仍待完成；沒有執行器或當前 authority。 |
 | [M3-05／#104](https://github.com/bynanci/storytelling/issues/104) | 受阻於 #103 明確接受；提案限單次派送，後續為 #105 復原及 #106 宿主驗收。 |
-| M4 | 唯讀 Rust SDK 已接受；#108 可進行自己的 transport G2，#109 可規範唯讀 UI。正式單一寫入者／execution／recovery 仍需 #103–#106。 |
-| [M4-01／#107](https://github.com/bynanci/storytelling/issues/107) · M4-R01 | **唯讀範圍已驗收／結案。**[PR #149](https://github.com/bynanci/storytelling/pull/149) 以 `9d15382` 合併，最終 head 與合併後各九項 CI 通過。八個純入口、完整原錯誤、opaque handle 與獨立 consumer 均已驗證；[工程驗收／剩餘門檻](docs/validation/sdk-acceptance-2026-11-17.zh-TW.md)。#108 可進行自己的唯讀 transport G2；#103–#106 的 mutation／Host／authority 與 G5 各自保留。 |
+| [M4-01／#107](https://github.com/bynanci/storytelling/issues/107) · M4-R01 | **唯讀範圍已驗收／結案。**[PR #149](https://github.com/bynanci/storytelling/pull/149) 以 `9d15382` 合併，最終 head 與合併後各九項 CI 通過。八個純入口、完整原錯誤、opaque handle 與獨立 consumer 均已驗證；[工程驗收／剩餘門檻](docs/validation/sdk-acceptance-2026-11-17.zh-TW.md)。 |
+| [M4-02／#108](https://github.com/bynanci/storytelling/issues/108) | 已選定 Node.js 本機程序與原始位元組傳輸方向。維護者須先審查 [Draft PR #151](https://github.com/bynanci/storytelling/pull/151) 的 G2 契約，才能開始實作。 |
+| M4-03／#109 | 唯讀介面可直接採用 Rust SDK。若選 TypeScript，還需 #108。正式寫入與復原須等 #103–#106 驗收。#110 的 MCP 介面為選配。 |
 | M5、v1.0 | 規劃第二個編輯器、跨平台發行與獨立使用者評估。穩定版須通過相容性、遷移與復原驗收。 |
 | [M5-02／#112](https://github.com/bynanci/storytelling/issues/112) | 受阻於 #109、#111 及已接受的 M3 執行／復原流程。[前瞻式 v1 規程](docs/validation/m5-02-rough-cut-beta-v1.zh-TW.md)與匿名空白表單僅完成設計。[判準測試](examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py)涵蓋 216 組合成條件。尚未招募或開始 Beta。 |
 

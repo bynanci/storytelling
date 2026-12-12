@@ -6,7 +6,7 @@ English · [繁體中文](ROADMAP.zh-TW.md)
 
 When a workshop changes its date, an author needs to find every draft that mentions it. The poster layout can stay the same. This example guides the first cross-media milestones. See [Why Storytelling?](docs/WHY_STORYTELLING.md) for the research and author scenarios.
 
-Latest productization status: [accepted #107 SDK and fifteen remaining gates](docs/validation/sdk-acceptance-2026-11-17.md) · [繁體中文](docs/validation/sdk-acceptance-2026-11-17.zh-TW.md). #149 is merged and #108 read-only transport G2 is ready; #103–#106, human/Host, research and G5 remain separate.
+See [product tracker #114](https://github.com/bynanci/storytelling/issues/114) for current dependencies and decisions. The [#107 read-only SDK acceptance record](docs/validation/sdk-acceptance-2026-11-17.md) lists the fifteen gates that remained on 2026-11-17.
 
 <a name="現有功能"></a>
 
@@ -50,7 +50,7 @@ The video work targets an editable 60–90 second rough cut from 30–50 selecte
 | M1 interchange | The limited importer, OTIO writer and isolated Linux 25 fps proof passed acceptance. | FilmCraft imported, previewed and reopened the picture-only project. Audio, other profiles and human acceptance remain open. |
 | M2 planning | The bounded audit, fixed-window planner and selected-domain comparison passed acceptance. The full solver remains open. | Repeat the result from the same inputs. Report hard conflicts. |
 | M3 review and execution | P1, P2 and the M3-02 journal passed bounded acceptance. M3-03 has an isolated test. A production executor remains open. | Bind the proposal and artifact to the review. Check authority and operation ownership. Recover partial or unknown outcomes from receipts and host observations. |
-| M4 consumers | #107 eight-operation read-only Rust V1 SDK merged/accepted via #149; #108 transport G2 and scoped read-only #109 design can proceed. | Production execution still requires #103–#106 and one writer; MCP is optional. |
+| M4 consumers | #107 read-only Rust SDK accepted. The [#108 transport proposal in #151](https://github.com/bynanci/storytelling/pull/151) awaits G2. The [#109 read-only app proposal](docs/proposals/m4-03-readonly-reference/README.md) defines G0–G1 cases. | TypeScript needs #108. Production writes require #103–#106 acceptance and a single writer. #110 MCP is optional. |
 | M5 beta | Planned. M5-02 / #112 remains blocked on #109, #111 and accepted M3 execution/recovery. The [prospective v1 protocol](docs/validation/m5-02-rough-cut-beta-v1.md) is design-only; no beta has started. | Measured outcomes, tested host profiles and distribution evidence. |
 | v1.0 | No release date. | Accepted migration, recovery, compatibility and security evidence for the public contract. |
 
