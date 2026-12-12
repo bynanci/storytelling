@@ -15,7 +15,7 @@ use storytelling_core::narrative_revision::{
 
 use crate::MAX_INPUT_BYTES;
 use crate::narrative::{
-    MAX_TEXT_CHARS, check_id, check_text, error, preflight_json, render_narrative, version,
+    MAX_TEXT_CHARS, check_id, check_text, error, preflight_json, render_narrative, versioned_root,
 };
 
 const MAX_EVENTS: usize = 128;
@@ -37,9 +37,7 @@ fn parse_ledger(bytes: &[u8]) -> Result<NarrativeRevisionLedgerV1, NarrativeVali
         return Err(error("input.too_large", "$"));
     }
     preflight_json(bytes)?;
-    version(bytes)?;
-    let root: Value =
-        serde_json::from_slice(bytes).map_err(|_| error("input.invalid_json", "$"))?;
+    let root = versioned_root(bytes)?;
     if let Some(events) = root.get("events").and_then(Value::as_array) {
         for (index, event) in events.iter().enumerate() {
             if event.get("kind").and_then(Value::as_str) == Some("assistant_suggestion")
@@ -63,6 +61,8 @@ fn parse_ledger(bytes: &[u8]) -> Result<NarrativeRevisionLedgerV1, NarrativeVali
             }
         }
     }
+    // Decode the original bytes to preserve the order of typed shape errors.
+    drop(root);
     match serde_json::from_slice(bytes) {
         Ok(ledger) => Ok(ledger),
         Err(cause) => {
@@ -475,13 +475,13 @@ pub fn track_narrative_revisions(
                 if has_pending_review(&states) {
                     return Err(error("revision.pending_review", format!("{path}.unit_id")));
                 }
-                let Some(old) = sources.get(unit_id).cloned() else {
+                let Some(source) = sources.get_mut(unit_id) else {
                     return Err(error(
                         "narrative.dangling_reference",
                         format!("{path}.unit_id"),
                     ));
                 };
-                if old.revision != *expected_revision {
+                if source.revision != *expected_revision {
                     return Err(error(
                         "narrative.stale_revision",
                         format!("{path}.expected_revision"),
@@ -490,22 +490,15 @@ pub fn track_narrative_revisions(
                 let next = expected_revision.checked_add(1).ok_or_else(|| {
                     error("revision.too_many_versions", format!("{path}.unit_id"))
                 })?;
-                let affected: Vec<String> = states
-                    .iter()
-                    .filter(|variant| {
-                        variant.source_refs.iter().any(|reference| {
-                            reference.unit_id == *unit_id && reference.revision == old.revision
-                        })
-                    })
-                    .map(|variant| variant.id.clone())
-                    .collect();
-                let revised = source_record(unit_id, next, old.origin, text, &old.based_on);
-                source_history.push(revised.clone());
-                sources.insert(unit_id.clone(), revised);
+                source.revision = next;
+                source.text.clone_from(text);
+                source_history.push(source.clone());
+                let mut affected = Vec::new();
                 for variant in &mut states {
                     if let Some(reference) = variant.source_refs.iter().find(|reference| {
-                        reference.unit_id == *unit_id && reference.revision == old.revision
+                        reference.unit_id == *unit_id && reference.revision == *expected_revision
                     }) {
+                        affected.push(variant.id.clone());
                         variant.stale_source_refs.push(reference.clone());
                     }
                 }
@@ -513,7 +506,7 @@ pub fn track_narrative_revisions(
                     id,
                     "source_revision",
                     Some(unit_id),
-                    Some(old.revision),
+                    Some(*expected_revision),
                     Some(next),
                     None,
                     affected,

@@ -325,3 +325,88 @@ fn revision_ledger_requires_current_revisions_and_review_before_next_source_chan
         "revision.pending_review"
     );
 }
+
+#[test]
+fn ledger_checks_raw_keys_then_version_then_suggestion_before_typed_shape() {
+    let cases: &[(&[u8], &str, &str)] = &[
+        (
+            br#"{"schema_version":2,"events":[{"kind":"assistant_suggestion","decision":0,"decisi\u006fn":1}]}"#,
+            "narrative.duplicate_field",
+            "$",
+        ),
+        (
+            br#"{"schema_version":2,"events":[{"kind":"assistant_suggestion","decision":0}]}"#,
+            "narrative.unsupported_version",
+            "$.schema_version",
+        ),
+        (
+            br#"{"schema_version":1.0,"events":[{"kind":"assistant_suggestion","decision":0}]}"#,
+            "narrative.invalid_shape",
+            "$.schema_version",
+        ),
+        (
+            br#"{"schema_version":1,"events":[{},{"kind":"assistant_suggestion","accepted_by_\u0061uthor":false}]}"#,
+            "revision.untrusted_decision",
+            "$.events[1].decision",
+        ),
+        // Typed validation must follow the caller's field order.
+        (
+            br#"{"schema_version":1,"events":2,"bad":1}"#,
+            "narrative.invalid_shape",
+            "$",
+        ),
+        (
+            br#"{"schema_version":1,"bad":1,"events":2}"#,
+            "narrative.unknown_field",
+            "$",
+        ),
+    ];
+    for (bytes, code, path) in cases {
+        let err = track_narrative_revisions(bytes).unwrap_err();
+        assert_eq!((err.code.as_str(), err.path.as_str()), (*code, *path));
+    }
+}
+
+#[test]
+fn repeated_source_change_marks_only_active_direct_refs_in_variant_order() {
+    let mut ledger: Value = serde_json::from_slice(N04).unwrap();
+    // Repeat the shared edit after all three reviews, with declaration order
+    // different from ID order and from the previous review event order.
+    ledger["base_document"]["variants"]
+        .as_array_mut()
+        .unwrap()
+        .swap(0, 1);
+    ledger["events"][7] = json!({
+        "kind": "source_revision", "id": "shared-again",
+        "unit_id": "S02", "expected_revision": 2, "text": "Revised again."
+    });
+    let bytes = serde_json::to_vec(&ledger).unwrap();
+    let report = track_narrative_revisions(&bytes).unwrap();
+    let change = storytelling_engine::query_narrative_impact(&bytes, "shared-again").unwrap();
+    assert_eq!(change, report.events[7]);
+    let history: Vec<_> = report
+        .source_history
+        .iter()
+        .filter(|source| source.unit_id == "S02")
+        .map(|source| (source.revision, source.text.as_str()))
+        .collect();
+    assert_eq!(
+        history,
+        [
+            (1, "阿梅扶住門；阿安收緊上方鉸鏈的一顆螺絲。"),
+            (2, "阿安扶住門；阿梅收緊上方鉸鏈的一顆螺絲。"),
+            (3, "Revised again.")
+        ]
+    );
+    assert_eq!(
+        change.affected_variants,
+        ["illustration-wide", "oral", "illustration-close"]
+    );
+    for variant in &report.current_variants {
+        assert_eq!(variant.status, "needs_review");
+        assert_eq!(variant.stale_source_refs.len(), 1);
+        let stale = &variant.stale_source_refs[0];
+        assert_eq!(stale.unit_id, "S02");
+        assert_eq!(stale.revision, 2);
+    }
+}

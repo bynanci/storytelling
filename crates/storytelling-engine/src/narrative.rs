@@ -152,6 +152,10 @@ pub(crate) fn error(code: &str, path: impl Into<String>) -> NarrativeValidationE
 }
 
 pub(crate) fn version(bytes: &[u8]) -> Result<(), NarrativeValidationErrorV1> {
+    versioned_root(bytes).map(drop)
+}
+
+pub(crate) fn versioned_root(bytes: &[u8]) -> Result<Value, NarrativeValidationErrorV1> {
     let root: Value =
         serde_json::from_slice(bytes).map_err(|_| error("input.invalid_json", "$"))?;
     let Some(value) = root.get("schema_version") else {
@@ -161,7 +165,7 @@ pub(crate) fn version(bytes: &[u8]) -> Result<(), NarrativeValidationErrorV1> {
         return Err(error("narrative.invalid_shape", "$.schema_version"));
     };
     match integer_value(number) {
-        Some(1) => Ok(()),
+        Some(1) => Ok(root),
         Some(_) => Err(error("narrative.unsupported_version", "$.schema_version")),
         None => Err(error("narrative.invalid_shape", "$.schema_version")),
     }
