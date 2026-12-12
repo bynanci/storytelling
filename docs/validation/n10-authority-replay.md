@@ -63,7 +63,11 @@ python3 scripts/check_draft_time_fractions.py target/release/storytelling
 The optional [Python fraction comparison](../../scripts/check_draft_time_fractions.py)
 exercises 200 decimal strings, 100 powers of two expressed as decimals and
 300 constant-rate frame boundaries. On Python 3.12 with seed 1290006,
-247 exact ranges and 353 overflow diagnostics matched. All inputs are
+247 exact ranges and 353 overflow diagnostics matched. In a negative
+control, replacing revision 1 of the first successful output's unresolved
+row with JSON `true` still produced 600 matches under Python equality.
+Comparing the complete expected document as sorted JSON rejects that
+substitution and preserves all 600 unmodified matches. All inputs are
 synthetic declarations.
 
 ## 繁體中文摘要

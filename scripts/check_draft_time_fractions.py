@@ -4,6 +4,7 @@
 
 import argparse
 from collections import Counter
+from copy import deepcopy
 from fractions import Fraction
 import json
 from pathlib import Path
@@ -62,23 +63,26 @@ def main():
         )
         payload = json.loads(result.stdout)
         if max(expected.numerator, expected.denominator) > LIMIT:
-            valid = result.returncode == 1 and payload == {"error": {
+            expected_exit = 1
+            expected_payload = {"error": {
                 "stage": "helper", "code": "draft_time.overflow",
                 "path": "$.coverage.mappings[0].source_range."
                         + ("end_frame" if source["unit"] == "frames" else "end"),
             }}
             outcome = "overflow"
         else:
-            valid = (
-                result.returncode == 0
-                and payload["mappings"][0]["source_range"] == {
-                    "start": {"numerator": "0", "denominator": "1"},
-                    "end": {"numerator": str(expected.numerator), "denominator": str(expected.denominator)},
-                }
-                and payload["mappings"][1] == coverage["mappings"][1]
-            )
+            expected_exit = 0
+            expected_payload = deepcopy(coverage)
+            expected_payload["mappings"][0]["source_range"] = {
+                "start": {"numerator": "0", "denominator": "1"},
+                "end": {"numerator": str(expected.numerator), "denominator": str(expected.denominator)},
+            }
             outcome = "exact"
-        if result.stderr or not valid:
+        # Python equality alone equates a JSON boolean with revision 1 or 0.
+        same_json = json.dumps(payload, sort_keys=True, allow_nan=False) == json.dumps(
+            expected_payload, sort_keys=True, allow_nan=False
+        )
+        if result.stderr or result.returncode != expected_exit or not same_json:
             raise RuntimeError(f"case {index} failed for {source}, expected {expected}")
         counts[outcome] += 1
     print(f"Matched {sum(counts.values())} cases", dict(counts))
