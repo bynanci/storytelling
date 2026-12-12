@@ -42,7 +42,7 @@ if manifest["workspace"]["dependencies"].get("ed25519-dalek") != {
         "version": "=3.0.0", "default-features": False, "features": ["fast"]}:
     errors.append("PR #28 approval-candidate Ed25519 dependency differs from the reviewed verification-only pin")
 if manifest["workspace"]["dependencies"].get("rusqlite") != {
-        "version": "=0.41.1", "default-features": False, "features": ["bundled"]}:
+        "version": "=0.43.0", "default-features": False, "features": ["bundled"]}:
     errors.append("M3-02 SQLite adapter must use the audited bundled rusqlite pin")
 core_dependencies = tomllib.loads((ROOT / "crates/storytelling-core/Cargo.toml").read_text()).get("dependencies", {})
 for dependency in ("serde_json", "sha2", "ed25519-dalek"):
@@ -122,7 +122,7 @@ def provenance_manifest_covers_every_imported_file():
     ignored_parts = {"__pycache__", "node_modules", ".venv"}
     for path in (ROOT / "crates").rglob("*.rs"):
         if "SPDX-License-Identifier: Apache-2.0" in path.read_text():
-            actual.add(str(path.relative_to(ROOT)))
+            actual.add(path.relative_to(ROOT).as_posix())
     # JSON has no comments. A directory README declares the component license
     # without changing exact fixture bytes; original M0 MIT fixtures stay separate.
     directories = []
@@ -136,7 +136,7 @@ def provenance_manifest_covers_every_imported_file():
         for path in directory.rglob("*"):
             if not path.is_file() or ignored_parts.intersection(path.parts):
                 continue
-            actual.add(str(path.relative_to(ROOT)))
+            actual.add(path.relative_to(ROOT).as_posix())
     if actual != admitted:
         found.append(f"Transfer provenance coverage differs: {sorted(actual ^ admitted)}")
     for member in ("storytelling-core", "storytelling-engine"):

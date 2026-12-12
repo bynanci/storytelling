@@ -43,6 +43,7 @@
 | [N-02／#49](https://github.com/bynanci/storytelling/issues/49) · N-R02 共用契約 | G2 已採納。參考 N-01 試用包。 | [ADR 0005](docs/adr/0005-independent-narrative-document-v1.md) 與 [V1 規格](docs/narrative/NARRATIVE_DOCUMENT_V1.md)定義口述、構圖、來源和變體。維護者已同意開發 N-03。[PR #71](https://github.com/bynanci/storytelling/pull/71) |
 | [N-03／#50](https://github.com/bynanci/storytelling/issues/50) · N-R03 口述與插畫 | 已記錄 CLI 與請求者檢視；revision 2 回應近景取景建議，原始 fixture 不變。 | `render-narrative` 輸出口述與兩種構圖，保留來源 ID。C01 僅屬寬景，C02 僅為近景構圖提案。[驗證紀錄](docs/validation/n03-narrative-cli.md)附逐位元重播與來源未變證據。N-01／N-07 真人試用另列。 |
 | [N-04／#51](https://github.com/bynanci/storytelling/issues/51) · N-R04 修訂與作者決定 | 接續 N-03。主分支已有修訂查詢。真人檢視另列。 | 先改共同事實，再改單一構圖。工具依直接引用列出受影響的版本。歷史保留舊稿、提案及宣告的作者決定。[修訂驗證紀錄](docs/validation/n04-narrative-revisions.md) |
+| N-R04 · 修訂重播 | 重用已檢查版本的修訂簿，單次掃描找出過期引用及受影響的變體。 | [回歸測試與 CLI 配對量測](docs/validation/n04-revision-performance.md) |
 | [N-05／#52](https://github.com/bynanci/storytelling/issues/52) · N-R05 文案與證據 | 已合併 PR #83 提供 V1 基礎；[PR #87](https://github.com/bynanci/storytelling/pull/87) 加入產品試行 ReportV2。修門審查已記錄，產品作者審閱另待完成。 | `audit-copy-claims` 顯示受眾、主張、CTA、被引用的歷史文字與 revision 狀態。修訂稿刪除無來源的計畫成效句，並明示文案提案。N-01／N-07 真人量測另行追蹤。[契約](docs/narrative/COMMERCIAL_COPY_V1.md) · [驗證紀錄](docs/validation/n05-commercial-copy.md) |
 | [N-06／#53](https://github.com/bynanci/storytelling/issues/53) · N-R06 選擇新模式 | G0–G2 比較完成；請求者於 2026-11-11 暫緩三種原生模式，後續連結決定僅為 N-10 選擇影片對照。 | [格式探索紀錄](docs/validation/n06-format-discovery.md)保留相容性、最小變更與[歷史暫緩決定](https://github.com/bynanci/storytelling/issues/53#issuecomment-6792555714)。後續 [N-10 選擇](https://github.com/bynanci/storytelling/issues/53#issuecomment-6812213432)不代表實際媒體驗證、操作時間或試用結果。 |
 | [N-07／#54](https://github.com/bynanci/storytelling/issues/54) · N-R07 產品決定 | 維護者已停止提交的外部 wrapper 試用，關閉為 not planned。 | [處置與證據](docs/validation/n07-pilot.zh-TW.md)：0/5 主要完成、5/5 重大 U01 錯誤；固定 ce73836／ReportV1 native 驗收未證實。未來評估須另訂版本並事前同意，不授權發布。 |
@@ -77,6 +78,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 | 流派與手法 | CLI 檢查宣告順序；兩次官方表單閱讀依維護者證言完成定性門檻。實際皆 A→B，隨機方法未記錄。 | [N-08／#65 紀錄](docs/validation/n08-style-profile.md)保留具限制結案、來源判斷、困惑與原單頁交接，不宣稱審美優越。 |
 | 聲音與 Podcast | `render-cue-sheet` 依 N-02 綁定旁白、停頓與已提供的音效，保留未知時間並檢查互斥聲軌衝突。錄音與混音仍由宿主處理。 | [N-09／#66](https://github.com/bynanci/storytelling/issues/66)：[規格](docs/narrative/NARRATIVE_CUE_SHEET_V1.zh-TW.md)與[重播證據](docs/validation/n09-cue-sheet.zh-TW.md)。 |
 | 編劇、分支構思與影片對照 | 文字樣板可用。N-06 當時暫緩三種原生模式；請求者後續只為 N-10 選擇影片限定 `NarrativeVideoCoverageV1`，作者任務是選兩個故事單元並保留一個缺素材。 | [N-10／#67](https://github.com/bynanci/storytelling/issues/67) 已由 [PR #93](https://github.com/bynanci/storytelling/pull/93) 接受 G2；有界 Rust 驗證與唯讀 CLI 已透過 [PR #97](https://github.com/bynanci/storytelling/pull/97) 合併。同 head hosted CI 六項全過，見 [run #376](https://github.com/bynanci/storytelling/actions/runs/43148901399)。N10-05 的限定證據已完成：Codex 重播合法／無效 JSON；維護者提供一場合併後作者自操作 session（145 秒、先前已有接觸、無隨機化或獨立觀察者）；Codex 探測提供的合成 MP4。此 session 是定性紀錄，不是獨立使用者研究；V1 不讀取媒體位元組。見[實作驗證紀錄](docs/validation/n10-video-coverage-cli.zh-TW.md)、[操作紀錄](docs/validation/n10-05-execution-record.zh-TW.md)與[#67 證據](https://github.com/bynanci/storytelling/issues/67#issuecomment-6815393001)。G5 發布另行決定。 |
+| N-R10 · 影片單元選取 | 重用已檢查的敘事資料，依序掃描選定變體。 | [完整與跳選 CLI 回歸、比對次數及配對量測](docs/validation/n10-coverage-selection.md)。 |
 | [N10-06A／#129](https://github.com/bynanci/storytelling/issues/129) · N-R10-06A | 工程切片已由 [PR #130](https://github.com/bynanci/storytelling/pull/130) 以 `125e5b1` 合併；draft-only G2 仍綁定候選 `f148b6d`。最終 head `b63552e` 及合併後 main 六項 CI 均通過。 | [ADR 0012](docs/adr/0012-draft-exact-video-range-input.md)、[決定紀錄](docs/validation/n10-06a-g2-decision.md)、[fixtures](tests/fixtures/n10-06a-draft/README.md)、[指南](docs/proposals/n10-06a/README.zh-TW.md)與[追加的最終驗證紀錄](docs/validation/n10-06a-exact-input.md)保留精確輸入／既有 V1 界線與真實 RED／GREEN。獨立作者操作尚未觀察；#129 仍為 Open，B/C/D、媒體／Host／權限證據各自待驗收。 |
 | N10-06B/C/D／[#129](https://github.com/bynanci/storytelling/issues/129) | [B／PR #132](https://github.com/bynanci/storytelling/pull/132)、[C／PR #133](https://github.com/bynanci/storytelling/pull/133)及[D／PR #131](https://github.com/bynanci/storytelling/pull/131)已合併，範圍是提案／檢查表。 | [B 預檢設計](docs/proposals/n10-06b/README.zh-TW.md)仍須聚焦 G2 與實作；[C 契約／威脅模型](docs/proposals/n10-06c/README.zh-TW.md)須獨立 G2／隱私範圍、實作及真實檔案證據；[D dry-run 表](docs/proposals/n10-06d/README.zh-TW.md)分開記錄宣告、媒體、內容、Host 及 authority。不提供 Reference App、媒體 probe 或 Host 動作。 |
 | 跨媒體交接 | `render-handoff` 將檔案、描述、文字標註、提案及缺件宣告綁定 N-04 修訂，區分須改日期與可沿用的構圖、聲音。 | [N-11／#68](https://github.com/bynanci/storytelling/issues/68)：[規格](docs/narrative/NARRATIVE_HANDOFF_MANIFEST_V1.zh-TW.md)與[重播證據](docs/validation/n11-handoff.md)。語意仍由作者檢視。 |
@@ -103,6 +105,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 | [M5-02／#112](https://github.com/bynanci/storytelling/issues/112) | 受阻於 #109、#111 及已接受的 M3 執行／復原流程。[前瞻式 v1 規程](docs/validation/m5-02-rough-cut-beta-v1.zh-TW.md)與匿名空白表單僅完成設計；尚未招募或開始 Beta。 |
 
 - [x] **M4-R01／#107 唯讀工程驗收。**八項原條件與獨立 consumer 出口通過，SDK／CLI 14 項與合併前後各九項 CI 皆通過；#107 全勾選並結案。沒有增加真人／Host／G5 證據。
+- [ ] **M4-R03／#109 唯讀參考應用。**審查 [G0–G1 作者任務與驗收案例](docs/proposals/m4-03-readonly-reference/README.zh-TW.md)，再於 G2 選擇用戶端及讀取邊界。
 
 每張工程票的優先序、依賴與驗收條件見[逐項工程清單](docs/delivery/VIDEO_TASK_HISTORY.md#next-actionable-work)。現有範圍不包含完整剪輯器、編解碼器、特效引擎或任意外掛。新增功能時，先說明哪一項使用情境受阻。
 
@@ -117,6 +120,8 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 
 
 ## 已驗收工作與歷史紀錄
+
+- [x] **M3-JL01–06／M3-A02／M4-R01 依賴維護。**[版本核對與重播](docs/migration/DEPENDENCY_REVIEW_M3_02.md)涵蓋內建 SQLite 版本、工作區及獨立 SDK 範例的 Cargo Audit。
 
 - [x] **M3-JL02／JL04／JL06 歷史 readback 維護。**[實際 RED／GREEN](docs/validation/m3-02-historical-readback.zh-TW.md)重現舊 NotApplied 在新 ambiguous 後解鎖重試；依種類／operation／attempt 查歷史收據，維持當前 snapshot 與次數預算，17 項日誌測試通過。這是無 Host 的有限修正；最終 hosted 結果見 PR，正式 authority 及 #105 復原仍待完成。
 
