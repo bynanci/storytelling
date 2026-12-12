@@ -422,3 +422,95 @@ fn rejects_cross_reference_duplicate_and_bound_errors_by_contract_code() {
         "$.mappings[0].source_range.start",
     );
 }
+
+fn ordered_coverage(count: usize) -> Value {
+    let mut input: Value =
+        serde_json::from_slice(&std::fs::read(fixture("valid-unresolved.json")).unwrap()).unwrap();
+    let mut units = Vec::new();
+    let mut beats = Vec::new();
+    let mut refs = Vec::new();
+    let mut mappings = Vec::new();
+    for index in 0..count {
+        let id = format!("source-{:0>64}", index);
+        let reference = json!({"unit_id":id,"revision":1});
+        units.push(json!({
+            "id": id, "revision":1, "origin":"supplied_observation",
+            "text":"A supplied detail.", "based_on":[]
+        }));
+        beats.push(json!({"id":format!("beat-{index}"),"unit_ref":reference,"text":"One beat."}));
+        mappings.push(json!({"unit_ref":reference,"status":"unresolved","reason":"Missing take."}));
+        refs.push(reference);
+    }
+    input["narrative_document"]["units"] = Value::Array(units);
+    input["narrative_document"]["variants"][0]["beats"] = Value::Array(beats);
+    input["selected_unit_refs"] = Value::Array(refs);
+    input["mappings"] = Value::Array(mappings);
+    input
+}
+
+#[test]
+fn full_and_sparse_coverage_keep_order_and_first_error_at_the_limit() {
+    let mut input = ordered_coverage(512);
+    let invoke = |input: &Value| run_stdin_in_temp(&serde_json::to_vec(input).unwrap());
+    let output = json_line(&invoke(&input), 0);
+    assert_eq!(output["selected_unit_refs"], input["selected_unit_refs"]);
+    assert_eq!(output["mappings"], input["mappings"]);
+    assert_eq!(output["diagnostics"].as_array().unwrap().len(), 512);
+    assert_eq!(output["diagnostics"][511]["path"], "$.mappings[511]");
+    assert_eq!(output["ready_for_planning"], false);
+
+    for field in ["selected_unit_refs", "mappings"] {
+        input[field] = json!([input[field][10], input[field][231], input[field][511]]);
+    }
+    let sparse = json_line(&invoke(&input), 0);
+    assert_eq!(sparse["mappings"], input["mappings"]);
+    input["selected_unit_refs"]
+        .as_array_mut()
+        .unwrap()
+        .swap(1, 2);
+    assert_error(
+        invoke(&input),
+        "video_coverage.selection_order_mismatch",
+        "$.selected_unit_refs[2].unit_id",
+    );
+    input["selected_unit_refs"][2]["revision"] = json!(2);
+    assert_error(
+        invoke(&input),
+        "video_coverage.stale_unit_revision",
+        "$.selected_unit_refs[2].revision",
+    );
+    input["selected_unit_refs"][2] = input["selected_unit_refs"][0].clone();
+    assert_error(
+        invoke(&input),
+        "video_coverage.duplicate_selection",
+        "$.selected_unit_refs[2].unit_id",
+    );
+    input["narrative_document"]["variants"][0]["beats"][0]["unit_ref"] =
+        input["selected_unit_refs"][0].clone();
+    assert_error(
+        invoke(&input),
+        "narrative.duplicate_reference",
+        "$.narrative_document.variants[0].beats[10].unit_ref.unit_id",
+    );
+}
+
+#[test]
+#[ignore = "manual release measurements, no timing threshold"]
+fn benchmark_coverage_selection() {
+    use std::{hint::black_box, time::Instant};
+    use storytelling_engine::render_narrative_video_coverage;
+    for (count, calls) in [(2, 1000), (128, 25), (512, 8)] {
+        let bytes = serde_json::to_vec(&ordered_coverage(count)).unwrap();
+        let warm = render_narrative_video_coverage(&bytes).unwrap();
+        assert_eq!(warm.mappings.len(), count);
+        let start = Instant::now();
+        for _ in 0..calls {
+            black_box(render_narrative_video_coverage(black_box(&bytes)).unwrap());
+        }
+        let ns = start.elapsed().as_nanos() / calls;
+        println!(
+            "units={count} bytes={} calls={calls} ns_per_call={ns}",
+            bytes.len()
+        );
+    }
+}
