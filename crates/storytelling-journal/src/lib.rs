@@ -371,15 +371,14 @@ impl Journal {
             .map_err(map_sqlite)?;
         match (app_id, version) {
             (0, 0) => {
-                let table_count: i64 = connection
-                    .query_row(
-                        "SELECT count(*) FROM sqlite_schema
-                         WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
-                        [],
-                        |row| row.get(0),
-                    )
+                // Only initialize an empty schema. Views and SQLite's own
+                // leftover objects also indicate a pre-existing database.
+                let has_schema: bool = connection
+                    .query_row("SELECT EXISTS(SELECT 1 FROM sqlite_schema)", [], |row| {
+                        row.get(0)
+                    })
                     .map_err(map_sqlite)?;
-                if table_count != 0 {
+                if has_schema {
                     return Err(JournalError::UnsupportedSchema);
                 }
             }

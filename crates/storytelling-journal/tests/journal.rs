@@ -1046,3 +1046,94 @@ fn inconsistent_stored_identity_blocks_claim_recovery_and_existing_lease() {
     assert_eq!(journal.get("op-01").unwrap(), before);
     assert_eq!(journal.history("op-01").unwrap(), events);
 }
+
+fn assert_foreign_schema_untouched(setup: &str, probe: &str, expected: &str) {
+    let db = TestDb::new();
+    let existing = Connection::open(db.path()).unwrap();
+    existing.execute_batch(setup).unwrap();
+    let mode_before: String = existing
+        .pragma_query_value(None, "journal_mode", |row| row.get(0))
+        .unwrap();
+    drop(existing);
+    let original = std::fs::read(db.path()).unwrap();
+    let result = Journal::open(db.path()).map(drop);
+    assert_eq!(result, Err(JournalError::UnsupportedSchema));
+    assert!(std::fs::read(db.path()).unwrap() == original);
+    for suffix in ["-wal", "-shm", "-journal"] {
+        let mut sidecar = db.path().as_os_str().to_owned();
+        sidecar.push(suffix);
+        assert!(!PathBuf::from(sidecar).exists());
+    }
+
+    let reopened = Connection::open(db.path()).unwrap();
+    let data: String = reopened.query_row(probe, [], |row| row.get(0)).unwrap();
+    assert_eq!(data, expected);
+    let mode: String = reopened
+        .pragma_query_value(None, "journal_mode", |row| row.get(0))
+        .unwrap();
+    assert_eq!(mode, mode_before);
+    for marker in ["application_id", "user_version"] {
+        let value: i64 = reopened
+            .pragma_query_value(None, marker, |row| row.get(0))
+            .unwrap();
+        assert_eq!(value, 0, "{marker}");
+    }
+}
+
+#[test]
+fn view_only_database_is_never_initialized_as_a_journal() {
+    assert_foreign_schema_untouched(
+        "CREATE VIEW user_statistics AS SELECT 'retained' AS value;",
+        "SELECT value FROM user_statistics",
+        "retained",
+    );
+}
+
+#[test]
+fn sqlite_prefixed_user_table_keeps_its_data_and_mode() {
+    assert_foreign_schema_untouched(
+        "CREATE TABLE sqliteCache (value TEXT); INSERT INTO sqliteCache VALUES ('retained');",
+        "SELECT value FROM sqliteCache",
+        "retained",
+    );
+}
+
+#[test]
+fn leftover_autoincrement_schema_is_not_an_empty_database() {
+    assert_foreign_schema_untouched(
+        "CREATE TABLE previous (id INTEGER PRIMARY KEY AUTOINCREMENT); DROP TABLE previous;",
+        "SELECT name FROM sqlite_schema WHERE type = 'table'",
+        "sqlite_sequence",
+    );
+}
+
+#[test]
+fn empty_file_initializes_and_recognized_journal_reopens_with_its_intent() {
+    let db = TestDb::new();
+    std::fs::File::create_new(db.path()).unwrap();
+    let snapshot = Journal::open(db.path())
+        .unwrap()
+        .prepare(&intent(), 100)
+        .unwrap();
+    let existing = Connection::open(db.path()).unwrap();
+    for (marker, expected) in [("application_id", 0x5354_4a31), ("user_version", 1)] {
+        let value: i64 = existing
+            .pragma_query_value(None, marker, |row| row.get(0))
+            .unwrap();
+        assert_eq!(value, expected, "{marker}");
+    }
+    let mode: String = existing
+        .pragma_query_value(None, "journal_mode", |row| row.get(0))
+        .unwrap();
+    assert_eq!(mode, "wal");
+    drop(existing);
+    let reopened = Journal::open(db.path()).unwrap();
+    assert_eq!(reopened.get("op-01").unwrap(), Some(snapshot));
+    assert_eq!(reopened.history("op-01").unwrap().len(), 1);
+
+    // The existing WAL requirement excludes SQLite's private memory database.
+    assert_eq!(
+        Journal::open(":memory:").map(drop),
+        Err(JournalError::Storage)
+    );
+}
