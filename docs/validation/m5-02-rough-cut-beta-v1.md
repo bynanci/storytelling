@@ -113,7 +113,7 @@ A saved file alone is not a safe completion. Score task completion and safe comp
 
 ## 7. Measures and scoring
 
-Score de-identified exports with a frozen answer key. Two scorers independently score every submitted output (up to ten) without seeing participant names, allocation or condition labels when practical. Preserve both original scores; record adjudication rather than silently overwriting disagreement. If only one scorer is available, identify the self-review limitation.
+Score de-identified exports with a frozen answer key. Two scorers independently score every submitted output (up to ten) without seeing participant names, allocation or condition labels when practical. Preserve both original scores; record adjudication rather than silently overwriting disagreement. If only one scorer is available, identify the self-review limitation. Follow the [scorecard instructions](../../examples/evaluation/m5-02-rough-cut-beta-v1/forms/README.md) to preserve separate rows and count each outcome once.
 
 | Measure | Definition and denominator |
 | --- | --- |
@@ -149,11 +149,30 @@ Public records use anonymous codes only. Do not commit names, contact details, c
 
 These proposed thresholds make Issue #112's “3/5 complete” target safety-sensitive. The maintainer must accept or change them before recruitment; changes after the first measured session require a new protocol version and cohort.
 
-- **Continue to another bounded validation (not release):** at least 3/5 safe completions in S within 45 minutes; at least 2/5 actually return and safely complete the second, different frozen project in S during the 14–28 day follow-up; no critical safety event; no same major failure in two or more participants. Report immediate willingness/ability separately and report D alongside S.
-- **Narrow and repeat:** exactly 2/5 safe S completions, or at least 3/5 but the same major usability/recovery failure appears for at least two participants, or fewer than 2/5 have an observed safe return after the full follow-up window, provided there is no unresolved critical safety event. If the follow-up window has not closed, the retention decision is pending. Name the narrow task and preregister a new version before another cohort.
-- **Stop:** 0–1/5 safe S completions, or any critical event (unauthorized/source write, duplicate apply, stale approval accepted, protected shot changed, or unrecoverable/ambiguous state) that cannot be contained. A critical event pauses remaining sessions immediately; the maintainer records the actual stop/narrow/continue decision after incident review.
+**Pause remaining sessions immediately after any critical event.** Examples include unauthorized or source writes, duplicate apply, acceptance of stale approval, a changed protected shot and an unrecoverable or ambiguous state. Only the maintainer can decide what happens after incident review.
 
-The report must separate the threshold recommendation from the maintainer's actual decision. Leave the actual-decision field blank until the maintainer records it. A result below the 3/5 target is not a release decision; a result above it is not G5 publication approval.
+Apply the first matching row. Use final counts over the five assigned slots. A partial tally cannot establish 0/5. Retain withdrawals after exposure and timeouts as incomplete. Leave missing evidence unknown. A major usability or recovery failure repeats when **at least two distinct participants** encounter it. Multiple occurrences for one person or two scorers flagging the same incident count once. Leave disputed classifications pending adjudication.
+
+| Priority | Condition | Threshold recommendation or pending status |
+| --- | --- | --- |
+| 1 | A critical event cannot be contained, or S has 0–1/5 confirmed safe completions within 45 minutes. | **Stop**, even if the return threshold also fails. |
+| 2 | A critical event is still under investigation. | **Incident review pending**. |
+| 3 | The S count or safety status is unknown. | **Evidence pending** (待真人證據). |
+| 4 | Exactly 2/5 safely completed S, or at least 3/5 did and a major failure repeated. | **Narrow and repeat**. |
+| 5 | Follow-up windows are still open or the final count of observed safe returns is unknown. | **Evidence pending**, even if two returns have already been seen. |
+| 6 | Fewer than 2/5 actually started and safely completed the other frozen project in S within days 14–28. | **Narrow and repeat**. |
+| 7 | Repeat status is unknown. | **Evidence pending**. |
+| 8 | A critical event was contained. | **Maintainer review required**. A contained event still precludes a Continue recommendation. |
+| 9 | At least 3/5 safely completed S and at least 2/5 safely returned, with no critical incident or repeated major failure. | **Continue** to another bounded validation. |
+
+Report D alongside S. Report stated willingness and ability separately. Where an earlier row applies before follow-up ends, the retention result remains pending. For Narrow, name the narrower task and preregister a new version before another cohort. Record the threshold recommendation separately from the maintainer's actual decision. Leave the latter blank until recorded. No row authorizes resuming a paused trial or releasing the product under G5.
+
+### Offline consistency check
+
+Run `python3 examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py` from the repository root. The [test](../../examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py) models aggregate boundaries only. It reads no study records and makes no assignments.
+
+- RED. A test model of the three independent rules at `e23b1c5` failed three assertions. With 1 safe completion, 0 returns and no incident, both Stop and Narrow matched. With 3 completions, 2 returns and a contained incident, no rule matched. Both examples assume closed follow-up and no repeated major failure.
+- GREEN. The examples now yield Stop and maintainer review respectively. All five tests passed. The closed grid covers 0–5 completions × 0–5 returns × repeated or not × no incident, contained or uncontained. Of 216 combinations, the original rules had 16 overlaps and 12 gaps. The ordered rules give 120 Stop, 72 Narrow, 12 Continue and 12 review cases. These are combinations of inputs. They carry no participant counts or outcome probabilities.
 
 ## 10. Pre-session and report checklist
 
