@@ -42,7 +42,7 @@ if manifest["workspace"]["dependencies"].get("ed25519-dalek") != {
         "version": "=3.0.0", "default-features": False, "features": ["fast"]}:
     errors.append("PR #28 approval-candidate Ed25519 dependency differs from the reviewed verification-only pin")
 if manifest["workspace"]["dependencies"].get("rusqlite") != {
-        "version": "=0.41.1", "default-features": False, "features": ["bundled"]}:
+        "version": "=0.43.0", "default-features": False, "features": ["bundled"]}:
     errors.append("M3-02 SQLite adapter must use the audited bundled rusqlite pin")
 core_dependencies = tomllib.loads((ROOT / "crates/storytelling-core/Cargo.toml").read_text()).get("dependencies", {})
 for dependency in ("serde_json", "sha2", "ed25519-dalek"):

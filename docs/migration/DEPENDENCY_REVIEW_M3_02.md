@@ -27,3 +27,44 @@ The checksum-pinned hosted Dependency Audit passed in [PR run 42943528675](https
 and [post-merge main run 42943853913](https://github.com/bynanci/storytelling/actions/runs/42943853913).
 The initial vulnerable trial is retained here as a resolved dependency finding,
 not a current dependency claim.
+
+## 2026-12-12 · Workspace and SDK dependency maintenance
+
+Baseline `e6e9181806ddc3c23acff7002756a1bfebb41242`. This review covers M3-JL01–06,
+the M3-A02 verification dependency and M4-R01’s standalone example. The original
+November evidence above belongs to the versions tested at that time.
+
+| Component | Updated versions | Reason and scope |
+| --- | --- | --- |
+| JSON | `serde_json 1.0.157` and `serde`, `serde_core`, `serde_derive 1.0.230` | Resolve RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659 and the three yanked 1.0.229 packages. The independent SDK manifest needs the same exact JSON pin as the engine. |
+| Ed25519 arithmetic | `curve25519-dalek 5.1.0` | Both locks resolve the patch for RUSTSEC-2026-0620 through the existing `ed25519-dalek 3.0.0` verifier. PR #28 still needs independent G2 review. |
+| Operation journal | `rusqlite 0.43.0`, `libsqlite3-sys 0.40.0` | The reviewed `bundled` configuration builds SQLite 3.54.1. The adapter inherits the exact workspace pin with default features disabled. The Rust minimums are 1.89 and 1.88 respectively. |
+
+The Rust packages retain MIT (SQLite bindings), MIT OR Apache-2.0 (Serde)
+and BSD-3-Clause (curve arithmetic) licenses. The audit reports dependencies
+by version. Actual reachability of each advisory through the application and
+the affected CPU backend was outside this check.
+
+Cargo Audit 0.22.1 with RustSec database
+`9af89d8dc6de67777f9d58b78106c8add835ea2b` loaded 1,641 advisories. Both
+original lockfiles returned exit 1 with the same four advisories and three
+yank warnings. The workspace-only update reproduced the example’s
+`serde_json` resolution conflict and the old SQLite pin check failed. After
+updating both manifests, both locks and the explicit pin check, both audits
+returned exit 0 with zero findings (52 workspace packages, 40 example packages).
+
+To repeat with the latest advisory database, run the following from the root.
+
+```sh
+cargo audit --file Cargo.lock
+cargo audit --no-fetch --file examples/consumer-sdk-v1/Cargo.lock
+cargo run --locked --manifest-path examples/consumer-sdk-v1/Cargo.toml -- tests/fixtures/narrative-video-coverage-v1/valid-unresolved.json
+python3 scripts/check_repo.py
+cargo test --workspace --all-features --locked
+cargo test --workspace --all-features --release --locked
+```
+
+The journal’s restart, fence and readback cases exercise the bundled native
+library. The SDK parity, review digests and signature vectors exercise the
+updated codecs and verifier. A rollback must keep the manifests, lockfiles and
+pin check consistent. Re-audit before using any replacement graph.
