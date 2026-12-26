@@ -190,10 +190,39 @@ jobs:
         run: cargo run --locked -p storytelling-cli -- validate examples/minimal-plan.json
       - name: Checkout remains unchanged
         run: git diff --exit-code
+  transport:
+    name: Read-only SDK (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: ['22.20.0', '24.22.1']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Install pinned Rust
+        run: rustup toolchain install 1.89.0 --profile minimal
+      - name: Build opt-in bridge and direct Rust oracle
+        run: cargo build --locked -p storytelling-cli --features readonly-transport --bin storytelling --example readonly_reference
+      - name: Locked TypeScript development tools
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix examples/typescript-consumer-v1
+      - name: Direct SDK parity, byte preservation and process lifecycle
+        run: npm test --prefix examples/typescript-consumer-v1
+      - name: Complete local read-only example
+        run: npm run example --prefix examples/typescript-consumer-v1 -- "${{ github.workspace }}/target/debug/storytelling${{ runner.os == 'Windows' && '.exe' || '' }}"
+      - name: Tracked sources unchanged
+        run: git diff --exit-code
   required:
     name: Required gates
     if: always()
-    needs: [quality, test, audit]
+    needs: [quality, test, audit, transport]
     runs-on: ubuntu-latest
     steps:
       - name: All lanes must pass
@@ -201,4 +230,5 @@ jobs:
           QUALITY: ${{ needs.quality.result }}
           TEST: ${{ needs.test.result }}
           AUDIT: ${{ needs.audit.result }}
-        run: test "$QUALITY" = success && test "$TEST" = success && test "$AUDIT" = success
+          TRANSPORT: ${{ needs.transport.result }}
+        run: test "$QUALITY" = success && test "$TEST" = success && test "$AUDIT" = success && test "$TRANSPORT" = success

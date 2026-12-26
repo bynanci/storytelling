@@ -121,7 +121,7 @@ Research-backed guidance is available as [14 editorial rules and six workflows](
 
 ## Quick start
 
-Rust integrators can use the accepted [eight-operation read-only V1 facade](docs/SDK_CONSUMER_V1.md) and standalone consumer example. [Engineering acceptance](docs/validation/sdk-acceptance-2026-11-17.md) is complete for this scope; TypeScript transport, production execution and publication retain their own gates.
+Rust integrators can use the accepted [eight-operation read-only V1 facade](docs/SDK_CONSUMER_V1.md) and its [engineering acceptance record](docs/validation/sdk-acceptance-2026-11-17.md). The [Node.js example](examples/typescript-consumer-v1/README.md) shows how to inspect changes, list pickups and check a review using the opt-in local transport. Production execution and publication retain their own gates.
 
 Try the [read-only handoff walkthrough](examples/consumer-sdk-v1/HANDOFF.md) to find missing footage, inspect changed drafts and see why a review went stale.
 

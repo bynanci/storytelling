@@ -13,7 +13,7 @@ manifest = tomllib.loads((ROOT / "Cargo.toml").read_text())
 expected = {
     "storytelling-core": {"serde", "serde_json", "sha2", "ed25519-dalek"},
     "storytelling-engine": {"serde", "serde_json", "storytelling-core"},
-    "storytelling-cli": {"serde_json", "storytelling-engine"},
+    "storytelling-cli": {"serde", "serde_json", "storytelling-engine"},
     "storytelling-journal": {"rusqlite", "sha2"},
 }
 members = manifest["workspace"]["members"]
@@ -26,6 +26,8 @@ for member in members:
         errors.append(f"Unexpected dependency boundary for {name}")
     if name == "storytelling-core" and data.get("dependencies", {}).get("sha2") != {"workspace": True}:
         errors.append("Core SHA-256 must inherit only the reviewed workspace configuration")
+    if name == "storytelling-cli" and data["dependencies"].get("serde") != {"workspace": True}:
+        errors.append("Read-only transport must inherit the workspace serde version and features")
     if name == "storytelling-journal":
         if data.get("dependencies", {}).get("rusqlite") != {"workspace": True}:
             errors.append("SQLite adapter must inherit the pinned bundled rusqlite dependency")
