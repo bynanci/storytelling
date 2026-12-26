@@ -30,6 +30,17 @@ npm run example --prefix examples/typescript-consumer-v1 -- (Resolve-Path ./targ
 | 補拍清單 | `S03` 缺少對應素材，安排補拍或調整選取。另一筆錯誤區間會回傳 `video_coverage.invalid_range`，位置為 `$.mappings[0].source_range.end`。 |
 | 粗剪交接 | 保存同一次準備得到的提案、OTIO 與審查包。初次查核相符，改動目標版本後會列出 `context.target_revision`。應重新審查，仍不能執行剪輯。 |
 
+## 用 Rust 工具重開審查包
+
+完成上述建置後，在專案根目錄執行以下兩行，使用 Cargo 預設的輸出目錄。
+
+```sh
+cargo build --locked --manifest-path examples/consumer-sdk-v1/Cargo.toml --bin storytelling-handoff
+node --test examples/typescript-consumer-v1/handoff.test.mjs
+```
+
+[交接測試](handoff.test.mjs)會把合成審查包交給 [Rust 交接工具](../consumer-sdk-v1/HANDOFF.zh-TW.md)。測試會建立臨時副本，結束時刪除。因為需要額外的執行檔，這一步與 `npm test` 分開，六個 SDK 工作都會執行兩者。測試分別使用 CLI 保存的提案和 Node 新產生的提案，兩者都要保留原始位元組。目標版本改變會讓審查過期，提案多一個換行會改變交付內容，包內的 OTIO 損壞則會被拒絕。[交接驗證紀錄](../../docs/validation/m4-client-handoff.zh-TW.md)也涵蓋烘焙課補拍和獨立的市集短片。
+
 ## 呼叫本機套件
 
 這個未發布的 ESM 範例包含自己的型別宣告。先建置套件，`npm test` 已包含這一步。套件內可直接用名稱匯入，其他本機專案可指向此目錄。

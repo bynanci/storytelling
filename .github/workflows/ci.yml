@@ -215,6 +215,10 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund --prefix examples/typescript-consumer-v1
       - name: Direct SDK parity, byte preservation and process lifecycle
         run: npm test --prefix examples/typescript-consumer-v1
+      - name: Build the independent Rust handoff app
+        run: cargo build --locked --manifest-path examples/consumer-sdk-v1/Cargo.toml --bin storytelling-handoff
+      - name: Reopen Node bundles and check independent editorial scenarios
+        run: node --test examples/typescript-consumer-v1/handoff.test.mjs
       - name: Complete local read-only example
         run: npm run example --prefix examples/typescript-consumer-v1 -- "${{ github.workspace }}/target/debug/storytelling${{ runner.os == 'Windows' && '.exe' || '' }}"
       - name: Tracked sources unchanged

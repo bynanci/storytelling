@@ -37,6 +37,27 @@ silently replaced and the sample does not plan from the unresolved request.
 | Pickup list | `S03` lacks a mapping. Request that shot or revise its selection. A separate malformed range returns `video_coverage.invalid_range` at `$.mappings[0].source_range.end`. |
 | Rough-cut handoff | Retain the proposal, OTIO and bundle from one preparation. The initial check is current. Changing the target revision reports `context.target_revision`. Review the changed target again. Execute stays disabled. |
 
+## Reopen a review in the Rust app
+
+After building the example above, run these commands from the repository root
+to check that the two consumers agree. Use the default Cargo target directories.
+
+```sh
+cargo build --locked --manifest-path examples/consumer-sdk-v1/Cargo.toml --bin storytelling-handoff
+node --test examples/typescript-consumer-v1/handoff.test.mjs
+```
+
+This [separate test](handoff.test.mjs) transfers synthetic bundles to the
+[Rust handoff app](../consumer-sdk-v1/HANDOFF.md). It needs the extra binary,
+so it runs separately from `npm test`. Each of the six SDK jobs runs both.
+The test writes private temporary copies
+and removes them when it finishes. It uses the saved CLI proposal and the
+fresh Node proposal in separate reviews. Preserve each proposal exactly.
+A changed target makes the review stale. An extra line feed in the proposal
+changes the artifact. A damaged embedded OTIO causes rejection without a
+freshness result. [What to check at handoff](../../docs/validation/m4-client-handoff.md)
+also covers the workshop pickup list and the unrelated market recap.
+
 ## Call the local package
 
 The example uses its own ESM package and declarations. Run the build first
