@@ -411,6 +411,10 @@ M0、M1-01 與限定範圍的 M2-01 稽核只支援前兩項。
 
 [ADR 0015](adr/0015-read-only-handoff.md) 定義[命令入口](../examples/consumer-sdk-v1/src/bin/storytelling-handoff/main.rs)。M4-R03.1–4 要求分開顯示來源、修訂影響、素材缺漏與規劃結果，審查時保留原始回應，說明執行限制並保護檔案路徑。M4-R03.5 區分 [RO-01–07 程序測試](../examples/consumer-sdk-v1/tests/handoff.rs)和獨立作者觀察。詳見[驗證紀錄與待補證據](validation/m4-03-handoff.md)。
 
+## 選用的唯讀工具設計 · M4-R04／[#110](https://github.com/bynanci/storytelling/issues/110)
+
+[ADR 0016](adr/0016-readonly-tool-selection.md)與[提案](proposals/m4-04-readonly-tools/README.zh-TW.md)列出 M4-R04.1–5 的格式、選取隔離、來源識別、回覆上限與失效條件。[離線檢查與六個情境](validation/m4-04-tool-design.md)驗證格式。工具與工作階段行為須另經 G2 才能實作。
+
 ## 評估診斷維護
 
 **SK-EVAL-R1 算術診斷**將 W4／W5／W6 追溯至[獨立精確報告](research/evaluations/r1-robustness/README.zh-TW.md)、`scripts/r1_robustness.py` 與 `scripts/test_r1_robustness.py` 的十項回歸。分析單位仍為四十個目的性案例；560 個相關評分與列舉分組不增加參與者。條件界限不是信賴區間或分組來源證明，#121／#122 保留原證據門檻。

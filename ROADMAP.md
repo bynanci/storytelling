@@ -54,7 +54,7 @@ The video work targets an editable 60–90 second rough cut from 30–50 selecte
 | M5 beta | Planned. M5-02 / #112 remains blocked on #109, #111 and accepted M3 execution/recovery. The [prospective v1 protocol](docs/validation/m5-02-rough-cut-beta-v1.md) is design-only; no beta has started. | Measured outcomes, tested host profiles and distribution evidence. |
 | v1.0 | No release date. | Accepted migration, recovery, compatibility and security evidence for the public contract. |
 
-The [#109 Rust handoff prototype](examples/consumer-sdk-v1/HANDOFF.md) exercises the read-only cases independently of #108. The app design and an independent author observation still need review. Production execution depends on #103–#106.
+The [#109 Rust handoff prototype](examples/consumer-sdk-v1/HANDOFF.md) merged in #170 without waiting for a participant trial. Independent author observation remains unmeasured. The [optional #110 tool proposal](docs/proposals/m4-04-readonly-tools/README.md) maps only to public read-only calls and awaits G2 review. Production execution depends on #103–#106.
 
 <a name="實作依賴"></a>
 

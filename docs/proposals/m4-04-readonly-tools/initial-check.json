@@ -1,0 +1,55 @@
+{
+  "scope": "Deliberately permissive first-draft schemas in a design-only exercise. Local Python 3.12.16 and jsonschema 4.26.0. No real tool was invoked. Workspace path removed from output.",
+  "initial_schemas": [
+    {
+      "type": "object",
+      "properties": {
+        "name": {
+          "enum": [
+            "storytelling_query_impact_v1",
+            "storytelling_video_coverage_v1",
+            "storytelling_plan_story_v1",
+            "storytelling_prepare_story_review_v1",
+            "storytelling_check_story_review_v1"
+          ]
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "selection_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "selection_id"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "arguments"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "1"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "domain_error",
+            "tool_error"
+          ]
+        }
+      },
+      "required": [
+        "version",
+        "status"
+      ]
+    }
+  ],
+  "observed_exit": 1,
+  "observed_output": "FFF.\n======================================================================\nFAIL: test_failure_is_bounded_and_separate (__main__.ToolDesign.test_failure_is_bounded_and_separate)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"docs/proposals/m4-04-readonly-tools/test_design.py\", line 101, in test_failure_is_bounded_and_separate\n    self.assertFalse(contract.is_valid({**domain, \"error\": {**domain[\"error\"], **bad}}))\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_input_rejects_local_details_and_instructions (__main__.ToolDesign.test_input_rejects_local_details_and_instructions)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"docs/proposals/m4-04-readonly-tools/test_design.py\", line 63, in test_input_rejects_local_details_and_instructions\n    self.assertFalse(contract.is_valid(doc), (field, place))\nAssertionError: True is not false : ('path', 'root')\n\n======================================================================\nFAIL: test_no_authority_and_no_mixed_result (__main__.ToolDesign.test_no_authority_and_no_mixed_result)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"docs/proposals/m4-04-readonly-tools/test_design.py\", line 79, in test_no_authority_and_no_mixed_result\n    self.assertFalse(contract.is_valid(result(other, state)))\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 4 tests in 0.005s\n\nFAILED (failures=3)\n"
+}
