@@ -62,6 +62,12 @@ readback event and consumes one readback; only an already-recorded readback is
 eligible for the idempotent shortcut. See the compatible
 [regression correction](../validation/m3-02-readback-receipt-collision.md).
 
+A response replay needs the matching response event for this operation and
+attempt. Before the first readback the response subtype must also match.
+After readback only its digest survives in history. A duplicate returns the
+current snapshot without replacing the later outcome. A readback alone
+cannot establish a response. See [response replay](../validation/m3-02-response-replay.md).
+
 The lease and fencing token protect journal state only; FilmCraft does not yet
 understand the token. Before M3-03 treats a `NotApplied` readback as retry
 permission, its adapter must establish that the earlier host request is no longer

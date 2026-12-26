@@ -698,6 +698,10 @@ impl Journal {
     }
 
     /// Records a host response. `Applied` remains a report until readback confirms it.
+    ///
+    /// After readback, V1 retains the response digest but no longer its subtype.
+    /// Replaying that receipt returns the current snapshot without changing the
+    /// outcome or granting permission to retry.
     pub fn record_response(
         &mut self,
         lease: &ExecutionLease,
@@ -724,14 +728,26 @@ impl Journal {
             DispatchResponse::Partial => (OperationState::PartialReported, "partial_reported"),
         };
         if stored.state != "dispatching" {
-            if stored.state == state_text
-                && stored.evidence_sha256.as_deref() == Some(evidence_sha256)
+            // Until the first readback, the attempt still identifies the response
+            // subtype. Later, only the response event can identify the receipt.
+            if stored.readback_count == 0
+                && (stored.state != state_text
+                    || stored.evidence_sha256.as_deref() != Some(evidence_sha256))
             {
-                let result = snapshot_from_stored(&operation);
-                transaction.commit().map_err(map_sqlite)?;
-                return Ok(result);
+                return Err(JournalError::StaleAttempt);
             }
-            return Err(JournalError::StaleAttempt);
+            if !has_receipt(
+                &transaction,
+                &lease.operation_id,
+                attempt_id,
+                JournalEventKind::ResponseRecorded,
+                evidence_sha256,
+            )? {
+                return Err(JournalError::StaleAttempt);
+            }
+            let result = snapshot_from_stored(&operation);
+            transaction.commit().map_err(map_sqlite)?;
+            return Ok(result);
         }
         if operation.state != OperationState::Dispatching {
             return Err(JournalError::StaleAttempt);
@@ -808,16 +824,13 @@ impl Journal {
         // A previously consumed readback must not replace newer evidence, even
         // after reopen or an intervening observation. Responses are a distinct
         // receipt kind; their digest alone cannot suppress the first readback.
-        let already_recorded: bool = transaction
-            .query_row(
-                "SELECT EXISTS(SELECT 1 FROM journal_events
-                 WHERE operation_id = ?1 AND attempt_id = ?2
-                   AND kind = 'readback_recorded' AND evidence_sha256 = ?3)",
-                params![lease.operation_id, i64::from(attempt_id), evidence_sha256],
-                |row| row.get(0),
-            )
-            .map_err(map_sqlite)?;
-        if already_recorded {
+        if has_receipt(
+            &transaction,
+            &lease.operation_id,
+            attempt_id,
+            JournalEventKind::ReadbackRecorded,
+            evidence_sha256,
+        )? {
             let snapshot = snapshot_from_stored(&operation);
             transaction.commit().map_err(map_sqlite)?;
             return Ok(snapshot);
@@ -1036,6 +1049,29 @@ fn snapshot_from_stored(stored: &StoredOperation) -> OperationSnapshot {
         lease_until_ms: stored.lease_until_ms,
         attempt_count: stored.attempt_count,
     }
+}
+
+fn has_receipt(
+    connection: &Connection,
+    operation_id: &str,
+    attempt_id: u32,
+    kind: JournalEventKind,
+    evidence_sha256: &str,
+) -> Result<bool, JournalError> {
+    connection
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM journal_events
+             WHERE operation_id = ?1 AND attempt_id = ?2
+               AND kind = ?3 AND evidence_sha256 = ?4)",
+            params![
+                operation_id,
+                i64::from(attempt_id),
+                kind.as_str(),
+                evidence_sha256
+            ],
+            |row| row.get(0),
+        )
+        .map_err(map_sqlite)
 }
 
 fn load_attempt(
