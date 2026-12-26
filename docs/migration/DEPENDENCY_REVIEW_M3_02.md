@@ -68,3 +68,47 @@ The journal’s restart, fence and readback cases exercise the bundled native
 library. The SDK parity, review digests and signature vectors exercise the
 updated codecs and verifier. A rollback must keep the manifests, lockfiles and
 pin check consistent. Re-audit before using any replacement graph.
+
+## 2026-12-26 · Journal upgrade and rollback checks
+
+[PR #169](https://github.com/bynanci/storytelling/pull/169) updates only
+`rusqlite` (0.43.0 to 0.44.0) and `libsqlite3-sys` (0.40.0 to 0.41.0)
+in the workspace dependency graph. The new packages declare MIT licenses
+and Rust minimums of 1.89.0 and 1.88.0 respectively. The example lockfile,
+journal schema and application code are unchanged. The workspace still
+disables default features and requests only `bundled`.
+
+At `88db03c`, the [quality job](https://github.com/bynanci/storytelling/actions/runs/50440054954/job/155633901534)
+and local `python3 -B scripts/check_repo.py` both rejected the new pin.
+The same check passed on the base `cb2f4d2` and after aligning the check
+with the reviewed version. Five in-memory negative controls still failed
+the pin check. They substituted the old version, a semver range, enabled
+defaults, removed bundling or added an extra feature.
+
+Cargo Audit 0.22.1 scanned 52 workspace and 40 example packages against
+RustSec revision `bc59f0e1a3b483937cc168f612e1fee83e0216ec` (1,691 advisories).
+Both scans with the Cargo toolchain on PATH exited 0 without findings.
+The commands above repeat the scans. Future database revisions may differ.
+
+On Linux with Rust 1.89.0, `cargo test --locked -p storytelling-journal
+--test journal` passed all 24 cases on both dependency graphs. A separate
+local check linked a temporary caller to each build's public journal API.
+To reproduce, alternate builds on a fresh synthetic database, close each
+connection after its step, then repeat in reverse order.
+
+1. Prepare one intent, claim it and begin attempt 1. Close with the
+   dispatch marker recorded.
+2. After expiry, claim with a new owner. Confirm the unknown result blocks
+   retry before and after an ambiguous readback.
+3. Reopen, verify the original intent, fence 2 and four history entries.
+   Replaying prepare and changing owner still cannot start a retry.
+   Supply explicit synthetic `NotApplied` evidence, then begin attempt 2.
+4. Reopen and verify the original intent, fence 3, two attempt markers and
+   six events. No additional attempt was created.
+
+The two builds reported SQLite 3.54.1 and 3.55.0. After all eight steps,
+each read-only probe reported WAL mode and `PRAGMA integrity_check` returned
+`ok`. This covers clean local reopen and rollback with synthetic evidence.
+Power loss, live host effects and production recovery remain separate tests.
+For rollback, revert the manifest, lockfile and pin check together and audit
+the resulting graph again.

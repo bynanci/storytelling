@@ -71,7 +71,7 @@ exactly-once external effect is claimed.
 
 ## SQLite and bounded storage
 
-The adapter uses pinned `rusqlite` 0.43.0 with bundled SQLite. Each connection
+The adapter uses pinned `rusqlite` 0.44.0 with bundled SQLite 3.55.0. Each connection
 requires WAL mode, `synchronous=FULL`, foreign keys and a bounded busy timeout;
 mutations use `BEGIN IMMEDIATE`. Schema version and application ID are checked,
 and unknown versions fail closed. Journal events have database triggers that
@@ -99,9 +99,9 @@ handling; unrelated operations remain usable.
 
 The first two trial pins (`rusqlite` 0.37 / `libsqlite3-sys` 0.35 and `rusqlite`
 0.40.2 / `libsqlite3-sys` 0.38) were rejected after Cargo Audit identified
-RUSTSEC-2026-0459. The final candidate uses the fixed `libsqlite3-sys` 0.39 line
-and raises the repository MSRV to 1.89; see the
-[dependency review](DEPENDENCY_REVIEW_M3_02.md).
+RUSTSEC-2026-0459. The initial accepted adapter used the `libsqlite3-sys` 0.39
+line and raised the repository MSRV to 1.89. The [dependency review](DEPENDENCY_REVIEW_M3_02.md)
+tracks later updates, including the current `libsqlite3-sys` 0.41.0 pin.
 
 The caller supplies nonnegative epoch-millisecond times. The journal does not
 provide a trusted clock, authenticate executor IDs, prove process death, or
