@@ -776,3 +776,22 @@ fn every_wire_member_is_required_and_bounded_before_semantic_checks() {
         "EX26",
     );
 }
+
+#[test]
+fn result_and_payload_outcomes_must_be_plain_string_tokens() {
+    let mut ready = json(RESULT);
+    ready["receipt"] = Value::Null;
+    ready["outcome"] = json!({"ready":null});
+    let rejected = ExecutionResultV1::parse(&wire(&ready));
+    assert_eq!(
+        rejected.unwrap_err(),
+        ValidationError::new("execution.invalid_shape", "/outcome")
+    );
+    let mut result = json(RESULT);
+    result["receipt"]["payload"]["outcome"] = json!({"applied":null});
+    let rejected = ExecutionResultV1::parse(&wire(&result));
+    assert_eq!(
+        rejected.unwrap_err(),
+        ValidationError::new("execution.invalid_shape", "/receipt/payload/outcome")
+    );
+}

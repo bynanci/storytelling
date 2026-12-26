@@ -422,6 +422,10 @@ fn pointer(s: &str) -> bool {
     true
 }
 fn outcome(v: &Value, path: &str) -> Check<OutcomeV1> {
+    // Externally tagged unit variants also accept objects in serde. V1 does not.
+    if !v.is_string() {
+        return Err(invalid(path));
+    }
     OutcomeV1::deserialize(v).map_err(|_| invalid(path))
 }
 impl ExecutionReceiptV1 {
