@@ -330,7 +330,9 @@ Use [#115](https://github.com/bynanci/storytelling/issues/115) as the umbrella. 
 | M4-R01 / [M4-01 #107](https://github.com/bynanci/storytelling/issues/107) | **Accepted/completed for the eight-operation read-only Rust V1 scope.** [G2](validation/m4-01-sdk-g2-decision.md) was followed by requester-delegated [criterion acceptance](validation/sdk-acceptance-2026-11-17.md); PR #149 / `9d15382` passed nine jobs before/after merge. SDK-G01–G10 exercise CLI/SDK parity, original serializer, bytes/digests, bounds/versions/order, ownership/concurrency and opaque/absent-execution compile checks. Original backends/contracts remain unchanged; #108 transport, #103–#106 and human/Host/G5 retain separate gates. |
 | M4-R01 · Example input | Bound reads before passing unchanged bytes to the facade. [Standalone tests](../examples/consumer-sdk-v1/src/main.rs) verify the sentinel. [Process checks](../scripts/test_cli_file_input.py) compare exact-limit output and reject nonregular paths. |
 
-## Proposed read-only TypeScript transport (M4-R02)
+<a id="proposed-read-only-typescript-transport-m4-r02"></a>
+
+## Read-only TypeScript transport (M4-R02)
 
 M4-R02 / [M4-02 #108](https://github.com/bynanci/storytelling/issues/108) maps
 to [ADR 0014](adr/0014-readonly-process-transport-v1.md), the [candidate packet](proposals/m4-02-readonly-transport/README.md),
@@ -338,11 +340,13 @@ to [ADR 0014](adr/0014-readonly-process-transport-v1.md), the [candidate packet]
 [TS-G01–TS-G12 plan](proposals/m4-02-readonly-transport/test-plan.md).
 M4-R02.1–M4-R02.8 cover owned types/versions, eight-operation parity, original
 diagnostics, portable privacy, bounded failure/cancellation, independent consumer,
-unchanged regressions and measured engineering cost. All 64 runtime cases are
-planned, not executed. Three candidate schemas and twenty-one authored examples
-are static design artifacts; [G2 adoption](validation/m4-02-transport-g2.md) and
-actual G3/G4 evidence remain missing. No public V1 domain, CLI or digest is
-changed, and #108 remains Open.
+unchanged regressions and measured engineering cost. The requester adopted
+[the G2 contract](validation/m4-02-transport-g2.md) at #151 head `999de22`.
+The [implementation evidence](validation/m4-02-transport.md) maps the 64 case
+descriptions to suites, checks and measurement. Use the independent
+[Node.js client](../examples/typescript-consumer-v1/README.md) with an explicit
+trusted local binary. The eight existing facade operations, source schemas,
+identity digests and legacy CLI behavior stay unchanged.
 
 ## Evaluation diagnostic maintenance
 

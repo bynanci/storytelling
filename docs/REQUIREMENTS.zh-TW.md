@@ -314,7 +314,9 @@ see the [validation record](validation/m3-03-filmcraft-execution.md).
 | M3-EX07 | Strict bounded wire and deterministic diagnostics | EX24–EX26, EX30–EX36 |
 | M3-EX08 | Existing-format/API/database compatibility; no implicit host calls | All cases and existing regressions |
 
-## 唯讀 TypeScript transport 提案（M4-R02）
+<a id="唯讀-typescript-transport-提案m4-r02"></a>
+
+## 唯讀 TypeScript 傳輸（M4-R02）
 
 M4-R02／[M4-02 #108](https://github.com/bynanci/storytelling/issues/108)對照
 [ADR 0014](adr/0014-readonly-process-transport-v1.md)、
@@ -322,10 +324,11 @@ M4-R02／[M4-02 #108](https://github.com/bynanci/storytelling/issues/108)對照
 [自有 API／views](proposals/m4-02-readonly-transport/types.md)與
 [TS-G01–TS-G12 驗收計畫](proposals/m4-02-readonly-transport/test-plan.md)。
 M4-R02.1–M4-R02.8 涵蓋型別／版本、八入口等價、完整診斷、可攜隱私、
-上限與取消、獨立 consumer、既有回歸及工程成本量測。64 項 runtime 案例
-全部待執行；三份候選 schema、二十一份作者編製範例只是靜態設計資料，
-不能當成產品 GREEN。[G2 採納](validation/m4-02-transport-g2.md)及實際
-G3／G4 證據仍缺。沒有修改公開 V1 domain、CLI 或 digest，#108 維持 Open。
+上限與取消、獨立用戶端、既有回歸及工程成本量測。使用者已採納
+#151 在 `999de22` 的 [G2 設計](validation/m4-02-transport-g2.md)。
+[實作驗證](validation/m4-02-transport.zh-TW.md)將 64 項案例說明對照至
+測試、檢查與量測。[Node.js 用戶端](../examples/typescript-consumer-v1/README.zh-TW.md)
+須指定可信任的本機執行檔。既有八項介面操作、來源格式、識別值和舊 CLI 行為不變。
 
 ## 敘事功能與後續需求
 

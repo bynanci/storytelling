@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MIT -->
 # ADR 0014 · Read-only process transport V1
 
-- **Status:** proposed G2 candidate; not accepted, implemented or released.
+- **Status** — G2 adopted on 2026-12-26 for read-only T01–T05 at #151 head `999de22`. See the [implementation record](../validation/m4-02-transport.md). G5 remains separate.
 - **Task / requirement:** M4-02 / M4-R02, [Issue #108](https://github.com/bynanci/storytelling/issues/108).
 - **Actual base:** `62541d91c0c52ec6e49b5dc9c8350e92e83b409a`, checked 2026-11-17 UTC. No open PR existed for #108 when work started.
 - **Dependency:** accepted [ADR 0013](0013-read-only-consumer-facade-v1.md) / #107. #106 remains mandatory for any future execution/recovery; none is proposed here.
-- **Direction selected:** requester chose “本機程序＋原始 bytes 框架；先支援 Node.js（建議）” on 2026-11-17. Maintainer/reviewer acceptance of the exact G2 contract remains pending.
+- **Direction selected:** requester chose “本機程序＋原始 bytes 框架；先支援 Node.js（建議）” on 2026-11-17. The separate December decision adopted the full design.
 
 ## Problem and scope
 
@@ -16,10 +16,9 @@ A projected narrative has no existing core JSON serializer. A stale review and
 unresolved coverage must remain successful domain results, distinguishable from
 source rejection, transport failure and current authority.
 
-The G2 delivery is a reviewable protocol, owned TypeScript view/API specification,
-paired wire examples and falsifiable G3/G4 cases. It creates no client, Rust
-dispatcher, CLI command, feature, dependency or executable. #108's implementation
-checklist remains unchecked.
+The [G2 packet](../proposals/m4-02-readonly-transport/README.md) freezes the
+protocol, owned TypeScript views, paired examples and cases. The separate
+[Node client](../../examples/typescript-consumer-v1/README.md) implements it.
 
 ## Alternatives and recommendation
 
@@ -34,32 +33,25 @@ raw buffers avoid base64 expansion and a new Rust codec dependency. This trades
 readability for explicit length/EOF checks. No HTTP service, persistent session,
 JSON-RPC batch, shell wrapper or network discovery is proposed.
 
-For G3, propose adding `serde.workspace = true` directly to the CLI for a strict
-duplicate-aware header visitor. This inherits the workspace's exact locked
-version of `serde`. G2 must explicitly cover the CLI dependency whitelist in
-`scripts/check_repo.py`. The later implementation PR would update the CLI
-manifest and whitelist together without adding a new graph version.
+The CLI uses `serde.workspace = true` for duplicate-aware header decoding.
+The manifest and the dependency guard in `scripts/check_repo.py` change
+together. The Rust dependency graph keeps the existing locked versions.
+The [decision record](../validation/m4-02-transport-g2.md) distinguishes
+November's direction choice from December's full G2 adoption.
 
-The requester asked for “#108唯讀 transport G2”. A follow-up preference question
-offered the three alternatives. The requester selected local process/raw bytes
-with Node first; the [decision record](../validation/m4-02-transport-g2.md)
-preserves the actual reply and its limit: choosing a direction does not approve
-the new contract or authorize implementation. The exact format remains proposed.
+## Adopted boundary
 
-## Proposed boundary
-
-[Protocol](../proposals/m4-02-readonly-transport/protocol.md) is the normative
-candidate for framing, limits, error order, identity, lifecycle and compatibility.
+[Protocol](../proposals/m4-02-readonly-transport/protocol.md) governs
+framing, limits, error order, identity, lifecycle and compatibility.
 [TypeScript views](../proposals/m4-02-readonly-transport/types.md) define owned
 client types; [test plan](../proposals/m4-02-readonly-transport/test-plan.md) defines
 the required RED/GREEN and regression evidence. Candidate schemas/examples live
 under `docs/proposals/`, outside the accepted `contracts/` directory.
 
-Propose a default-off `readonly-transport` CLI feature and a new explicit
-`storytelling sdk-readonly-v1` entry after G2 adoption. It consumes one stdin
+The default-off `readonly-transport` CLI feature enables the explicit
+`storytelling sdk-readonly-v1` command. It consumes one stdin
 frame, delegates once to the selected facade operation, writes one stdout frame
-and exits. There is also a transport-only `describe` request. These names are
-proposals, not commands currently available on main. Existing CLI stdout,
+and exits. There is also a transport-only `describe` request. Existing CLI stdout,
 trailing LF, arguments and exit semantics remain unchanged.
 
 The bridge does not parse source JSON before delegation. The Node caller owns
@@ -81,8 +73,8 @@ signature, human approval or capability.
 | --- | --- |
 | Core | Unchanged domain DTOs, rational strings, private identity types and accepted schemas. |
 | Engine | Unchanged eight-operation facade, validators, planner, compiler, digest and source diagnostics. |
-| CLI bridge, future G3 | Framing, bounded I/O/encoding, binding-only views, exactly one facade call; no source pre-parser or alternate compiler. |
-| Independent Node client, future G3 | Its own public types/strict response decoding, raw byte ownership, exact request association, process lifetime and structured failures. |
+| CLI bridge | Framing, bounded I/O/encoding, binding-only views, exactly one facade call; no source pre-parser or alternate compiler. |
+| Independent Node client | Its own public types/strict response decoding, raw byte ownership, exact request association, process lifetime and structured failures. |
 | Application | Explicit input reads and trusted executable configuration, visible author decisions, bounded aggregate resources; no execution inferred from this SDK. |
 
 Excluded: browser/bindings beyond Node, distribution binaries, full Reference App,
@@ -105,9 +97,7 @@ caps; these can reject a large otherwise valid domain result as a transport
 resource failure. They are not new backend semantics or a proof of process memory
 bounds.
 
-Before G3, the maintainer must adopt the exact scope, framing/views/errors,
-version/limit policy, one-shot lifecycle and validation plan. A sensitive runtime
-or public-format change is not accepted merely because this Draft PR's CI passes.
-Rollback of a future bridge/client removes an opt-in entry/package only; the
+Changes to the accepted scope, framing, lifecycle and public formats
+require separate review. Rollback of this bridge/client removes an opt-in entry/package only; the
 accepted Rust facade, existing CLI/documents/digests and user data need no
 migration. Distribution and publication remain G5.
