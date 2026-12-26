@@ -48,6 +48,274 @@ fn intent() -> OperationIntentV1 {
 }
 
 #[test]
+fn historical_response_replay_returns_the_latest_snapshot_after_reopen() {
+    let db = TestDb::new();
+    let mut journal = Journal::open(db.path()).unwrap();
+    journal.prepare(&intent(), 100).unwrap();
+    let lease = journal.claim("op-01", "executor-a", 101, 1_000).unwrap();
+    let attempt = journal.begin_attempt(&lease, 102).unwrap();
+    let c = "c".repeat(64);
+    let d = "d".repeat(64);
+    journal
+        .record_response(&lease, attempt, DispatchResponse::Unknown, 103, &c)
+        .unwrap();
+    let latest = journal
+        .record_readback(&lease, attempt, ReadbackResult::Ambiguous, 104, &d)
+        .unwrap();
+    let history = journal.history("op-01").unwrap();
+    assert_eq!(history[2].kind, JournalEventKind::ResponseRecorded);
+    assert_eq!(history[3].kind, JournalEventKind::ReadbackRecorded);
+    drop(journal);
+
+    let mut journal = Journal::open(db.path()).unwrap();
+    let replay = journal.record_response(&lease, attempt, DispatchResponse::Unknown, 105, &c);
+    assert_eq!(journal.history("op-01").unwrap(), history);
+    assert_eq!(journal.get("op-01").unwrap().unwrap(), latest);
+    assert_eq!(
+        journal.begin_attempt(&lease, 106),
+        Err(JournalError::OutcomeRequiresReadback)
+    );
+    assert_eq!(replay, Ok(latest));
+}
+
+#[test]
+fn a_reused_response_digest_cannot_reclassify_an_ambiguous_readback() {
+    let db = TestDb::new();
+    let mut journal = Journal::open(db.path()).unwrap();
+    journal.prepare(&intent(), 100).unwrap();
+    let lease = journal.claim("op-01", "executor-a", 101, 1_000).unwrap();
+    let attempt = journal.begin_attempt(&lease, 102).unwrap();
+    let digest = "a".repeat(64);
+    journal
+        .record_response(&lease, attempt, DispatchResponse::Unknown, 103, &digest)
+        .unwrap();
+    let current = journal
+        .record_readback(&lease, attempt, ReadbackResult::Ambiguous, 104, &digest)
+        .unwrap();
+    let history = journal.history("op-01").unwrap();
+    // V1 retains the original response digest but no longer has its subtype.
+    // A different argument with that digest can only read the current snapshot.
+    assert_eq!(
+        journal.record_response(&lease, attempt, DispatchResponse::Applied, 105, &digest),
+        Ok(current.clone())
+    );
+    assert_eq!(current.state, OperationState::OutcomeUnknown);
+    assert_eq!(journal.get("op-01").unwrap().unwrap(), current);
+    assert_eq!(journal.history("op-01").unwrap(), history);
+    assert_eq!(
+        journal.begin_attempt(&lease, 106),
+        Err(JournalError::OutcomeRequiresReadback)
+    );
+}
+
+#[test]
+fn ambiguous_readback_digest_cannot_impersonate_a_response() {
+    // A recovered dispatch has no response. A reported dispatch has a
+    // different response. The latest ambiguous readback is neither one.
+    for had_response in [true, false] {
+        let db = TestDb::new();
+        let mut journal = Journal::open(db.path()).unwrap();
+        journal.prepare(&intent(), 100).unwrap();
+        let original = journal.claim("op-01", "executor-a", 101, 50).unwrap();
+        let attempt = journal.begin_attempt(&original, 102).unwrap();
+        let lease = if had_response {
+            journal
+                .record_response(
+                    &original,
+                    attempt,
+                    DispatchResponse::Unknown,
+                    103,
+                    &"c".repeat(64),
+                )
+                .unwrap();
+            original
+        } else {
+            journal.claim("op-01", "executor-b", 155, 50).unwrap()
+        };
+        let d = "d".repeat(64);
+        let latest = journal
+            .record_readback(
+                &lease,
+                attempt,
+                ReadbackResult::Ambiguous,
+                if had_response { 104 } else { 156 },
+                &d,
+            )
+            .unwrap();
+        let history = journal.history("op-01").unwrap();
+        drop(journal);
+        let mut journal = Journal::open(db.path()).unwrap();
+        let now = if had_response { 105 } else { 157 };
+        let result = journal.record_response(&lease, attempt, DispatchResponse::Unknown, now, &d);
+        assert_eq!(journal.history("op-01").unwrap(), history);
+        assert_eq!(journal.get("op-01").unwrap().unwrap(), latest);
+        assert_eq!(
+            journal.begin_attempt(&lease, now + 1),
+            Err(JournalError::OutcomeRequiresReadback)
+        );
+        assert_eq!(
+            result,
+            Err(JournalError::StaleAttempt),
+            "had_response={had_response}"
+        );
+    }
+}
+
+#[test]
+fn response_replay_preserves_every_later_outcome_and_the_readback_budget() {
+    for response in [
+        DispatchResponse::Unknown,
+        DispatchResponse::Applied,
+        DispatchResponse::Partial,
+    ] {
+        for readback in [
+            ReadbackResult::Ambiguous,
+            ReadbackResult::NotApplied,
+            ReadbackResult::Applied,
+            ReadbackResult::Partial,
+        ] {
+            let db = TestDb::new();
+            let mut journal = Journal::open(db.path()).unwrap();
+            journal.prepare(&intent(), 100).unwrap();
+            let lease = journal.claim("op-01", "executor-a", 101, 1_000).unwrap();
+            let attempt = journal.begin_attempt(&lease, 102).unwrap();
+            let c = "c".repeat(64);
+            let reported = journal
+                .record_response(&lease, attempt, response, 103, &c)
+                .unwrap();
+            assert_eq!(
+                journal.record_response(&lease, attempt, response, 104, &c),
+                Ok(reported)
+            );
+            for i in 0..3 {
+                journal
+                    .record_readback(
+                        &lease,
+                        attempt,
+                        ReadbackResult::Ambiguous,
+                        105 + i,
+                        &format!("{i:064x}"),
+                    )
+                    .unwrap();
+            }
+            let latest = journal
+                .record_readback(&lease, attempt, readback, 108, &"d".repeat(64))
+                .unwrap();
+            let history = journal.history("op-01").unwrap();
+            assert_eq!(history.len(), 7);
+            assert_eq!(
+                journal.record_response(&lease, attempt, response, 109, &c),
+                Ok(latest.clone())
+            );
+            assert_eq!(journal.get("op-01").unwrap().unwrap(), latest);
+            assert_eq!(journal.history("op-01").unwrap(), history);
+            if matches!(
+                readback,
+                ReadbackResult::Ambiguous | ReadbackResult::NotApplied
+            ) {
+                assert_eq!(
+                    journal.record_readback(
+                        &lease,
+                        attempt,
+                        ReadbackResult::NotApplied,
+                        110,
+                        &"f".repeat(64)
+                    ),
+                    Err(JournalError::LimitExceeded)
+                );
+            }
+            match readback {
+                ReadbackResult::NotApplied => assert_eq!(journal.begin_attempt(&lease, 111), Ok(2)),
+                ReadbackResult::Ambiguous => assert_eq!(
+                    journal.begin_attempt(&lease, 111),
+                    Err(JournalError::OutcomeRequiresReadback)
+                ),
+                _ => assert_eq!(
+                    journal.begin_attempt(&lease, 111),
+                    Err(JournalError::TerminalState)
+                ),
+            }
+        }
+    }
+}
+
+#[test]
+fn recorded_response_is_scoped_to_the_current_lease_operation_and_attempt() {
+    let db = TestDb::new();
+    let mut j = Journal::open(db.path()).unwrap();
+    j.prepare(&intent(), 100).unwrap();
+    let a = j.claim("op-01", "executor-a", 101, 50).unwrap();
+    let first = j.begin_attempt(&a, 102).unwrap();
+    let c = "c".repeat(64);
+    let d = "d".repeat(64);
+    j.record_response(&a, first, DispatchResponse::Unknown, 103, &c)
+        .unwrap();
+    assert_eq!(
+        j.record_response(&a, first, DispatchResponse::Applied, 104, &c),
+        Err(JournalError::StaleAttempt)
+    );
+    j.record_readback(&a, first, ReadbackResult::Ambiguous, 105, &c)
+        .unwrap();
+    let before = j.history("op-01").unwrap();
+    assert_eq!(
+        j.record_response(&a, first, DispatchResponse::Unknown, 151, &c),
+        Err(JournalError::LeaseExpired)
+    );
+    let b = j.claim("op-01", "executor-b", 152, 500).unwrap();
+    assert_eq!(
+        j.record_response(&a, first, DispatchResponse::Unknown, 153, &c),
+        Err(JournalError::StaleFence)
+    );
+    let latest = j.get("op-01").unwrap().unwrap();
+    assert_eq!(
+        j.record_response(&b, first, DispatchResponse::Unknown, 154, &c),
+        Ok(latest)
+    );
+    assert_eq!(j.history("op-01").unwrap(), before);
+    j.record_readback(&b, first, ReadbackResult::NotApplied, 155, &d)
+        .unwrap();
+    let second = j.begin_attempt(&b, 156).unwrap();
+    j.record_response(&b, second, DispatchResponse::Unknown, 157, &d)
+        .unwrap();
+    j.record_readback(&b, second, ReadbackResult::Ambiguous, 158, &"e".repeat(64))
+        .unwrap();
+    let history = j.history("op-01").unwrap();
+    for attempt in [first, second] {
+        assert_eq!(
+            j.record_response(&b, attempt, DispatchResponse::Unknown, 159, &c),
+            Err(JournalError::StaleAttempt)
+        );
+    }
+    assert_eq!(j.history("op-01").unwrap(), history);
+
+    let other = OperationIntentV1::new(
+        "op-02",
+        "req-02",
+        "project-02",
+        "a".repeat(64),
+        "b".repeat(64),
+    )
+    .unwrap();
+    j.prepare(&other, 160).unwrap();
+    let other_lease = j.claim("op-02", "executor-a", 161, 50).unwrap();
+    let attempt = j.begin_attempt(&other_lease, 162).unwrap();
+    j.record_response(&other_lease, attempt, DispatchResponse::Unknown, 163, &d)
+        .unwrap();
+    j.record_readback(
+        &other_lease,
+        attempt,
+        ReadbackResult::Ambiguous,
+        164,
+        &"e".repeat(64),
+    )
+    .unwrap();
+    assert_eq!(
+        j.record_response(&other_lease, attempt, DispatchResponse::Unknown, 165, &c),
+        Err(JournalError::StaleAttempt)
+    );
+}
+
+#[test]
 fn exact_review_and_artifact_identity_survive_restart_and_idempotent_prepare() {
     let db = TestDb::new();
     let intent = intent();
