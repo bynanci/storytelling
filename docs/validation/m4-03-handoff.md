@@ -5,7 +5,7 @@
 
 Baseline `cb2f4d2defb578831d26305d85e21438332ed999`. Linux x86_64, Rust 1.89.0.
 This is an engineering prototype with AI-assisted implementation and self-review.
-The [client decision](../adr/0014-read-only-handoff.md) and automated evidence
+The [client decision](../adr/0015-read-only-handoff.md) and automated evidence
 are available for review. Independent author observation, maintainer acceptance
 and production execution remain open.
 

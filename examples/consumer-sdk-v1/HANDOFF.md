@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Check a rough cut before handing it off
 
-[繁體中文](HANDOFF.zh-TW.md) · [Design](../../docs/adr/0014-read-only-handoff.md) · [Test record](../../docs/validation/m4-03-handoff.md)
+[繁體中文](HANDOFF.zh-TW.md) · [Design](../../docs/adr/0015-read-only-handoff.md) · [Test record](../../docs/validation/m4-03-handoff.md)
 
 Run this from the repository root with the pinned Rust toolchain. All examples
 use synthetic data. The walkthrough works without a media library or an editor.

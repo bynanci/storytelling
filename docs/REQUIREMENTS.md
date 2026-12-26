@@ -330,10 +330,6 @@ Use [#115](https://github.com/bynanci/storytelling/issues/115) as the umbrella. 
 | M4-R01 / [M4-01 #107](https://github.com/bynanci/storytelling/issues/107) | **Accepted/completed for the eight-operation read-only Rust V1 scope.** [G2](validation/m4-01-sdk-g2-decision.md) was followed by requester-delegated [criterion acceptance](validation/sdk-acceptance-2026-11-17.md); PR #149 / `9d15382` passed nine jobs before/after merge. SDK-G01–G10 exercise CLI/SDK parity, original serializer, bytes/digests, bounds/versions/order, ownership/concurrency and opaque/absent-execution compile checks. Original backends/contracts remain unchanged; #108 transport, #103–#106 and human/Host/G5 retain separate gates. |
 | M4-R01 · Example input | Bound reads before passing unchanged bytes to the facade. [Standalone tests](../examples/consumer-sdk-v1/src/main.rs) verify the sentinel. [Process checks](../scripts/test_cli_file_input.py) compare exact-limit output and reject nonregular paths. |
 
-## Read-only handoff prototype · M4-R03 / [#109](https://github.com/bynanci/storytelling/issues/109)
-
-[ADR 0014](adr/0014-read-only-handoff.md) defines the [executable](../examples/consumer-sdk-v1/src/bin/storytelling-handoff/main.rs). M4-R03.1–4 require separate source, impact, coverage, planning and byte-preserving review views with visible execution limits and private path handling. M4-R03.5 separates the [RO-01–07 process tests](../examples/consumer-sdk-v1/tests/handoff.rs) from author observation. See the [verification record and remaining evidence](validation/m4-03-handoff.md).
-
 ## Evaluation diagnostic maintenance
 
 **SK-EVAL-R1 arithmetic diagnostics** trace W4/W5/W6 to [the separate exact report](research/evaluations/r1-robustness/README.md), `scripts/r1_robustness.py` and ten regressions in `scripts/test_r1_robustness.py`. Forty purposive cases remain the units; 560 correlated ratings and enumerated assignments add no participants. Conditional bounds are not confidence intervals or proof of treatment provenance; #121/#122 retain their evidence gates.
@@ -349,6 +345,10 @@ Use [#115](https://github.com/bynanci/storytelling/issues/115) as the umbrella. 
 **M3-JL02/JL04/JL06 historical receipt replay** traces to [the correction](validation/m3-02-historical-readback.md) and four tests in `crates/storytelling-journal/tests/journal.rs`: `historical_not_applied_replay_after_restart_cannot_reopen_retry`, `historical_replay_preserves_each_newer_readback_outcome`, `historical_replays_do_not_consume_per_attempt_readback_budget`, and `known_readback_digest_is_scoped_to_operation_attempt_and_current_lease`. Replayed evidence cannot supersede a newer readback, consume budget or bypass context checks; the journal still trusts caller evidence and supplies no Host/authority acceptance.
 
 **Synthetic scenario validation / N-R10-06A oracle integrity** traces to [the six-role record](validation/subagent-scenarios-2026-11-17.md) and [the exact/type-sensitive oracle](validation/n10-06a-replay-oracle-2026-11-17.md). Eight explicit-native test methods cover 22 output faults; typed preview/emit/V1 parity must distinguish booleans, integers and floats. Original diagnostic/output capture and immutable PR145 artifacts remain preserved. Agent responses, 48 coverage cells and source/log matches provide bounded test hypotheses/traceability, not human outcomes or exhaustive coverage; unexamined/gated work stays explicit.
+
+## Read-only handoff prototype · M4-R03 / [#109](https://github.com/bynanci/storytelling/issues/109)
+
+[ADR 0015](adr/0015-read-only-handoff.md) defines the [executable](../examples/consumer-sdk-v1/src/bin/storytelling-handoff/main.rs). M4-R03.1–4 require separate source, impact, coverage, planning and byte-preserving review views with visible execution limits and private path handling. M4-R03.5 separates the [RO-01–07 process tests](../examples/consumer-sdk-v1/tests/handoff.rs) from author observation. See the [verification record and remaining evidence](validation/m4-03-handoff.md).
 
 ## Rough-cut pilot design · M5-02 / #112
 

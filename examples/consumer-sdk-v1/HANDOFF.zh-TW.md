@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 # 粗剪交接前，找出還要處理的事
 
-[English](HANDOFF.md) · [設計紀錄](../../docs/adr/0014-read-only-handoff.md) · [測試紀錄](../../docs/validation/m4-03-handoff.md)
+[English](HANDOFF.md) · [設計紀錄](../../docs/adr/0015-read-only-handoff.md) · [測試紀錄](../../docs/validation/m4-03-handoff.md)
 
 在專案根目錄使用專案指定的 Rust 工具鏈執行。範例全部採用合成資料，無須影片庫或剪輯軟體。
 

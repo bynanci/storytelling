@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
-# ADR 0014 · Read-only handoff inspection
+# ADR 0015 · Read-only handoff inspection
 
 Engineering design for the [#109](https://github.com/bynanci/storytelling/issues/109)
 prototype, M4-R03.1–5. Reviewed against [the seven author cases](../proposals/m4-03-readonly-reference/acceptance.md)
