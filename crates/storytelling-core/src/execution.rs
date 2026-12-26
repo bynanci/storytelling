@@ -466,12 +466,6 @@ impl ExecutionReceiptV1 {
             if payload.outcome != Partial && payload.quiescence_sha256.is_none() {
                 return Err(invalid("/receipt/payload/quiescence_sha256"));
             }
-            if payload.outcome == NotApplied
-                && payload.target_revision_after_sha256.as_ref()
-                    != Some(&payload.target_revision_before_sha256)
-            {
-                return Err(mismatch("/receipt/payload/target_revision_after_sha256"));
-            }
         }
         let sha256 = string(wrapper, "/receipt", "sha256", is_hash)?.to_owned();
         Ok(Self { payload, sha256 })
@@ -555,6 +549,14 @@ impl ExecutionResultV1 {
                 && !(outcome == Unknown && r.payload.outcome == Dispatching)
             {
                 return Err(mismatch("/receipt/payload/outcome"));
+            }
+            // Check the baseline only after admitting the entire result and its receipt.
+            let payload = &r.payload;
+            if payload.outcome == NotApplied
+                && payload.target_revision_after_sha256.as_ref()
+                    != Some(&payload.target_revision_before_sha256)
+            {
+                return Err(mismatch("/receipt/payload/target_revision_after_sha256"));
             }
         }
         Ok(Self {

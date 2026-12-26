@@ -795,3 +795,33 @@ fn result_and_payload_outcomes_must_be_plain_string_tokens() {
         ValidationError::new("execution.invalid_shape", "/receipt/payload/outcome")
     );
 }
+
+#[test]
+fn malformed_result_fields_precede_conflicting_not_applied_evidence() {
+    let mut report = json(&reframe(&[("outcome", "\"not_applied\"")]));
+    report["outcome"] = json!("not_applied");
+    report["error"] = json!({"code":"execution.retry_forbidden","path":"/intent/operation_id"});
+    let payload = &report["receipt"]["payload"];
+    assert_ne!(
+        payload["target_revision_before_sha256"],
+        payload["target_revision_after_sha256"]
+    );
+    let check = |v: &Value, code: &str, path: &str| {
+        assert_eq!(
+            ExecutionResultV1::parse(&wire(v)).unwrap_err(),
+            ValidationError::new(code, path)
+        );
+    };
+    check(
+        &report,
+        "execution.identity_mismatch",
+        "/receipt/payload/target_revision_after_sha256",
+    );
+    let mut malformed = report.clone();
+    malformed["error"] = Value::Null;
+    check(&malformed, "execution.invalid_shape", "/error");
+    malformed["receipt"]["sha256"] = json!("not-a-digest");
+    check(&malformed, "execution.invalid_shape", "/receipt/sha256");
+    report["receipt"]["sha256"] = json!("0".repeat(64));
+    check(&report, "execution.identity_mismatch", "/receipt/sha256");
+}
