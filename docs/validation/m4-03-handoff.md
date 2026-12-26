@@ -23,7 +23,7 @@ predate the app. The original consumers and frozen test inputs remain available.
 | M4-R03.2 · RO-04 | `ro04_conflict_explains_which_selection_to_revisit_and_keeps_the_gap` checks order, rational times, conflict kind, asset and path. A 15 s market example separately shows a valid 13 s result with an omitted interview. |
 | M4-R03.2/3 · RO-05 | `ro05_compare_the_original_bundle_to_each_change_in_isolation` checks three identities against the frozen SDK baseline. A target revision change stales `context.target_revision`. One extra LF alone stales `artifact`. A change to loss choices has a separate test. |
 | M4-R03.2 · RO-06 | `ro06_invalid_inputs_are_rejected_without_any_freshness_marker` rejects changed OTIO and a mismatched snapshot. No earlier current or stale status survives. |
-| M4-R03.3/4 · RO-07 | `ro07_no_paths_media_or_persistent_state_on_success_error_or_restart` compares file names and bytes before and after success, failed opens and restart. Other tests cover hidden notes, escaped controls, byte limits, diagnostic order and incorrect option combinations. The non-UTF-8 path test runs on Unix. |
+| M4-R03.3/4 · RO-07 | `ro07_no_paths_media_or_persistent_state_on_success_error_or_restart` compares file names and bytes before and after success, failed opens and restart. Other tests cover hidden notes, escaped controls, byte limits, diagnostic order and incorrect option combinations. All platforms exercise a Chinese filename with a space. Unix tests byte-preserving argument parsing and Linux also exercises a non-UTF-8 file open. |
 | M4-R03.5 | Both synthetic walkthroughs and two editorial scenarios run via the same entry point as file selections. No overlapping requests exist in this one-shot process. No real participant, editor, media, signer or recovery system was involved. |
 
 ## Test-first observations
@@ -48,13 +48,21 @@ corresponding changes. They are separate from the historical M3 evidence.
    passed after the changes.
 4. The 21-case run had 19 passes and two failures. A synthetic path in a free-text reason
    appeared in the local report and the prepared plan identity was absent.
-   After correcting both, all 21 passed on Linux. There are 20 portable cases.
+   After correcting both, all 21 passed on Linux.
+5. [First macOS run](https://github.com/bynanci/storytelling/actions/runs/51954037683/job/160632196127)
+   at `2b3d576` passed 20 cases and failed while copying a synthetic file to
+   a name containing `0xff`. The filesystem returned OS error 92 before the
+   app ran. Preserve that file-open check on Linux, test exact argument bytes
+   before file access on Unix and exercise a real Traditional Chinese filename
+   with spaces on all three platforms. Application behavior did not change.
 
 ## Local verification
 
 - The standalone manifest passed `cargo fmt --check`, Clippy with all targets
   and warnings denied, and `cargo test --locked` in debug and release. Each
-  test run had 21 handoff tests and three original coverage tests. Both guides
+  test run initially had 21 handoff tests and three original coverage tests.
+  With the path correction Linux runs 22 handoff process tests,
+  one Unix argument test and the same three coverage tests. Both guides
   replayed 13 commands each, including the deliberate conflict with exit 1.
 - `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets
   --all-features --locked -- -D warnings` passed. Workspace tests with

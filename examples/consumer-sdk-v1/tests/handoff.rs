@@ -751,12 +751,9 @@ fn prepared_identity_comes_from_the_compiled_result_and_never_echoes_raw_source(
     assert!(!text.contains("Synthetic video") && !text.contains("synthetic://"));
 }
 
-#[cfg(unix)]
-#[test]
-fn an_explicit_non_unicode_file_name_is_not_converted_to_text() {
-    use std::os::unix::ffi::OsStrExt;
+fn check_file_name(name: &OsStr) {
     let dir = Workspace::new();
-    let path = dir.0.join(OsStr::from_bytes(b"PRIVATE-TEST-\xff.json"));
+    let path = dir.0.join(name);
     fs::copy(
         fixture("narrative-video-coverage-v1/valid-complete.json"),
         &path,
@@ -767,4 +764,18 @@ fn an_explicit_non_unicode_file_name_is_not_converted_to_text() {
         text.contains("Planning ready") && !text.contains("PRIVATE-TEST"),
         "{text}"
     );
+}
+
+#[test]
+fn an_explicit_unicode_file_name_with_spaces_stays_private() {
+    check_file_name(OsStr::new("PRIVATE-TEST-烘焙課 粗剪.json"));
+}
+
+// The hosted macOS filesystem refuses 0xff during fixture creation.
+// Keep a real byte-name open on Linux and test parsing separately on Unix.
+#[cfg(target_os = "linux")]
+#[test]
+fn an_explicit_non_unicode_file_name_is_not_converted_to_text() {
+    use std::os::unix::ffi::OsStrExt;
+    check_file_name(OsStr::from_bytes(b"PRIVATE-TEST-\xff.json"));
 }

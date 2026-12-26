@@ -145,3 +145,16 @@ fn set<'a>(args: &mut impl Iterator<Item = &'a OsStr>) -> Option<Set<'a>> {
         context: file(args.next()?)?,
     })
 }
+
+#[cfg(all(test, unix))]
+#[test]
+fn path_arguments_preserve_os_bytes_before_any_file_access() {
+    use std::os::unix::ffi::OsStringExt;
+
+    let name = OsString::from_vec(b"PRIVATE-TEST-\xff.json".to_vec());
+    let args = [OsString::from("--coverage"), name];
+    let Some(Input::File(path)) = Selection::parse(&args).unwrap().coverage else {
+        panic!("expected a file selection");
+    };
+    assert_eq!(path.as_os_str(), args[1]);
+}
