@@ -108,7 +108,8 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 - [x] **M4-R01／#107 唯讀工程驗收。**八項原條件與獨立 consumer 出口通過，SDK／CLI 14 項與合併前後各九項 CI 皆通過；#107 全勾選並結案。沒有增加真人／Host／G5 證據。
 
 - [x] **M4-R01 獨立範例讀取。**[範例與驗證](examples/consumer-sdk-v1/README.md)涵蓋 1 MiB 宣告上限、多讀一個位元組辨識超限及靜態非一般檔案拒絕。CI 分開執行範例測試及 CLI 結果比對。
-- [ ] **M4-R03／#109 唯讀參考應用。**審查 [G0–G1 作者任務與驗收案例](docs/proposals/m4-03-readonly-reference/README.zh-TW.md)，再於 G2 選擇用戶端及讀取邊界。
+- [x] **M4-R03.1–5 · Rust 原型與自動重播。**[交接情境](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)及 [RO-01–07 測試紀錄](docs/validation/m4-03-handoff.md)。
+- [ ] **M4-R03／#109 驗收。**審查[應用設計](docs/adr/0015-read-only-handoff.md)，並依[獨立作者觀察規程](docs/proposals/m4-03-readonly-reference/acceptance.md#future-author-observation)實測。正式執行及復原仍待 #103–#106 驗收。
 
 每張工程票的優先序、依賴與驗收條件見[逐項工程清單](docs/delivery/VIDEO_TASK_HISTORY.md#next-actionable-work)。現有範圍不包含完整剪輯器、編解碼器、特效引擎或任意外掛。新增功能時，先說明哪一項使用情境受阻。
 

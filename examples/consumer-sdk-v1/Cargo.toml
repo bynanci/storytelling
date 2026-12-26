@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 [package]
 name = "storytelling-consumer-v1-example"
+default-run = "storytelling-consumer-v1-example"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.89"
@@ -11,4 +12,4 @@ publish = false
 
 [dependencies]
 storytelling-engine = { path = "../../crates/storytelling-engine" }
-serde_json = "=1.0.157"
+serde_json = { version = "=1.0.157", features = ["raw_value"] }

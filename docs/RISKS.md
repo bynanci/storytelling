@@ -12,6 +12,7 @@
 | R08 | Dependency/toolchain drift or unsupported binary | Lock dependencies, test pinned compiler, review updates before release; no latest-version claim | Maintainer / G4,G5 |
 | R09 | Repo policy exists only on paper | Verify actual branch rules/private reporting separately; no auto administrative mutation | Owner / M0-G01 |
 | R10 | No measurable advantage over direct FilmCraft + Agent | Fixed-task user evaluation; narrow SDK scope or stop expansion when no benefit | Product owner / M5 |
+| R11 | Free-text handoff notes or a failed comparison expose private data or misstate freshness | [Handoff checks](validation/m4-03-handoff.md) cover quoted text, possible paths, optional note omission and removal of rejected results. Check identifiers before sharing. | App reviewer / M4 |
 
 Each task/PR must cite relevant risk IDs and record new failure evidence. An
 unresolved host, legal or hardware gate is not satisfied by a passing mock.

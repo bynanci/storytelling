@@ -110,7 +110,8 @@ See [product tracker #114](https://github.com/bynanci/storytelling/issues/114) f
 - [x] **M4-R01 / #107 read-only engineering acceptance.** All eight original criteria and the independent-consumer exit verified; SDK/CLI 14 cases and nine exact-head/post-merge jobs each passed. #107 is fully checked/completed, with no new human/Host/G5 evidence.
 
 - [x] **M4-R01 · Standalone reader.** [Bounded example and evidence](examples/consumer-sdk-v1/README.md) cover the 1 MiB declaration limit, single overflow byte and rejection of static nonregular files. The CI matrix checks the independent manifest and CLI parity.
-- [ ] **M4-R03 / #109 read-only reference application.** Review the [G0–G1 author task and acceptance cases](docs/proposals/m4-03-readonly-reference/README.md), then choose a client and its input boundary at G2.
+- [x] **M4-R03.1–5 · Rust prototype and automated replay.** Run the [handoff examples](examples/consumer-sdk-v1/HANDOFF.md) and see [RO-01–07 evidence](docs/validation/m4-03-handoff.md).
+- [ ] **M4-R03 / #109 acceptance.** Review the [app decision](docs/adr/0015-read-only-handoff.md) and run the [independent author observation](docs/proposals/m4-03-readonly-reference/acceptance.md#future-author-observation). Full execution and recovery remain gated on #103–#106.
 
 The [video task history](docs/delivery/VIDEO_TASK_HISTORY.md#next-actionable-work) lists individual dependencies, priorities and acceptance criteria. A full editor, codec suite, effects engine and arbitrary plug-ins remain outside the current backlog.
 

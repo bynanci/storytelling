@@ -151,6 +151,12 @@ cargo run --quiet --locked -p storytelling-cli -- render-narrative tests/fixture
 
 這份「鄰居修門」範例會輸出一份口述大綱與兩份插畫構圖。每份草稿保留來源識別碼、修訂版號與來源類別。紅傘只出現在寬景構圖。工具依輸入中宣告的文字輸出草稿，無須讀取媒體檔案。[敘事文件格式（英文）](https://github.com/bynanci/storytelling/blob/main/docs/narrative/NARRATIVE_DOCUMENT_V1.md) · [完整輸出與測試紀錄（英文）](https://github.com/bynanci/storytelling/blob/main/docs/validation/n03-narrative-cli.md)
 
+想找出粗剪缺少的鏡頭、需要重查的草稿和審查過期的原因，可先試用[唯讀交接工具](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)。
+
+```sh
+cargo run --quiet --manifest-path examples/consumer-sdk-v1/Cargo.toml --locked --bin storytelling-handoff -- --zh-tw --demo
+```
+
 ### 查出修改影響哪些草稿
 
 修訂紀錄採用獨立格式 `NarrativeRevisionLedgerV1`。紀錄從一份敘事文件開始，依序追加事件。用第一個命令查閱來源舊版、草稿與作者決定。後兩個命令查詢指定的來源修訂事件。

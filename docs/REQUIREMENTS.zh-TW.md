@@ -407,6 +407,10 @@ M0、M1-01 與限定範圍的 M2-01 稽核只支援前兩項。
 | M4-R01／[M4-01 #107](https://github.com/bynanci/storytelling/issues/107) | **八入口唯讀 Rust V1 範圍已接受並結案。**[G2](validation/m4-01-sdk-g2-decision.md)後依使用者後續請求完成[逐條驗收](validation/sdk-acceptance-2026-11-17.zh-TW.md)，PR #149／`9d15382` 合併前後各九項檢查成功。SDK-G01–G10 實際覆蓋 CLI／SDK 等價、原 serializer、bytes／digest、bounds／versions／順序、ownership／並行及 opaque／無執行 compile 檢查。原 backend／契約不變；#108 transport 與 #103–#106、真人／Host／G5 各有獨立門檻。 |
 | M4-R01 範例輸入 | 限制讀取長度，保留傳入 SDK 的原始位元組。[獨立範例測試](../examples/consumer-sdk-v1/src/main.rs)確認額外一個位元組，[程序回歸](../scripts/test_cli_file_input.py)核對上限輸出及非一般檔案拒絕。 |
 
+## 唯讀交接原型 · M4-R03／[#109](https://github.com/bynanci/storytelling/issues/109)
+
+[ADR 0015](adr/0015-read-only-handoff.md) 定義[命令入口](../examples/consumer-sdk-v1/src/bin/storytelling-handoff/main.rs)。M4-R03.1–4 要求分開顯示來源、修訂影響、素材缺漏與規劃結果，審查時保留原始回應，說明執行限制並保護檔案路徑。M4-R03.5 區分 [RO-01–07 程序測試](../examples/consumer-sdk-v1/tests/handoff.rs)和獨立作者觀察。詳見[驗證紀錄與待補證據](validation/m4-03-handoff.md)。
+
 ## 評估診斷維護
 
 **SK-EVAL-R1 算術診斷**將 W4／W5／W6 追溯至[獨立精確報告](research/evaluations/r1-robustness/README.zh-TW.md)、`scripts/r1_robustness.py` 與 `scripts/test_r1_robustness.py` 的十項回歸。分析單位仍為四十個目的性案例；560 個相關評分與列舉分組不增加參與者。條件界限不是信賴區間或分組來源證明，#121／#122 保留原證據門檻。

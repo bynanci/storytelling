@@ -1,0 +1,256 @@
+// SPDX-License-Identifier: MIT
+use crate::report::{Report, Result};
+use storytelling_engine::consumer_v1 as sdk;
+
+fn source(report: &mut Report, tag: &sdk::NarrativeSourceTagV1) {
+    report.line(&format!(
+        "  {}@{} ({})",
+        tag.unit_id,
+        tag.revision,
+        tag.origin.as_str()
+    ));
+}
+
+pub fn narrative(r: &mut Report, bytes: &[u8]) -> Result<()> {
+    let document = sdk::render_narrative(bytes)?;
+    r.line(&format!(
+        "{}@{}",
+        document.document_id, document.document_revision
+    ));
+    for variant in document.variants {
+        match variant {
+            sdk::NarrativeProjectedVariantV1::SpokenOutline { id, beats, .. } => {
+                r.line(&format!(
+                    "{id}  {}",
+                    r.lang.text("Spoken outline", "口述大綱")
+                ));
+                for beat in beats {
+                    source(r, &beat.source);
+                }
+            }
+            sdk::NarrativeProjectedVariantV1::SingleIllustration { id, sources, .. } => {
+                r.line(&format!("{id}  {}", r.lang.text("Illustration", "插畫")));
+                for tag in sources {
+                    source(r, &tag);
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+pub fn impact(r: &mut Report, bytes: &[u8], id: &str) -> Result<()> {
+    // The SDK checks the change identifier before parsing the ledger.
+    let event = sdk::query_impact(bytes, id)?;
+    let history = sdk::track_revisions(bytes)?;
+    let lang = r.lang;
+    r.line(&format!(
+        "{}  {}  {}",
+        history.document_id, event.id, event.kind
+    ));
+    if let (Some(unit), Some(from), Some(to)) =
+        (event.unit_id, event.from_revision, event.to_revision)
+    {
+        r.line(&format!("{unit}@{from} → {unit}@{to}"));
+    }
+    if event.affected_variants.is_empty() {
+        r.line(lang.text("No directly affected variants", "沒有直接受影響的版本"));
+    }
+    let mut recheck = 0;
+    for id in &event.affected_variants {
+        if let Some(variant) = history
+            .current_variants
+            .iter()
+            .find(|v| &v.variant_id == id)
+        {
+            r.line(&format!(
+                "{}  {id}@{}  {}",
+                lang.text("Latest", "最新狀態"),
+                variant.revision,
+                variant.status
+            ));
+            if !variant.stale_source_refs.is_empty() {
+                recheck += 1;
+            }
+            for stale in &variant.stale_source_refs {
+                r.line(&format!(
+                    "  {}  {}@{}",
+                    lang.text("Recheck source", "請重查來源"),
+                    stale.unit_id,
+                    stale.revision
+                ));
+            }
+        }
+        for decision in history
+            .author_decisions
+            .iter()
+            .filter(|d| &d.variant_id == id)
+        {
+            let proposal = &decision.proposal_ref;
+            r.line(&format!(
+                "  {}  {id}@{}  creative_proposal {}@{}  {}",
+                lang.text("Author decision", "作者決定"),
+                decision.variant_revision,
+                proposal.unit_id,
+                proposal.revision,
+                decision.decision.as_str()
+            ));
+        }
+    }
+    if recheck > 0 {
+        r.follow_up(format!(
+            "{}  {recheck}/{}",
+            lang.text("Recheck variants", "需重查的版本"),
+            event.affected_variants.len()
+        ));
+    }
+    Ok(())
+}
+
+fn time(value: &sdk::TimeValue) -> String {
+    format!("{}/{}", value.numerator, value.denominator)
+}
+
+fn window(range: &sdk::SourceRange) -> String {
+    format!("[{}, {}) s", time(&range.start), time(&range.end))
+}
+
+pub fn coverage(r: &mut Report, bytes: &[u8]) -> Result<()> {
+    let result = sdk::video_coverage(bytes)?;
+    let story = &result.narrative_ref;
+    let catalog = &result.asset_catalog_ref;
+    let lang = r.lang;
+    r.line(&format!(
+        "{}  {}@{}  {}  {}@{}",
+        result.coverage_id,
+        story.document_id,
+        story.document_revision,
+        story.variant_id,
+        catalog.catalog_id,
+        catalog.revision
+    ));
+    if result.ready_for_planning {
+        r.line(lang.text(
+            "Planning ready · declared mappings only",
+            "可以規劃 · 僅依素材對應聲明",
+        ));
+    } else {
+        r.line(lang.text(
+            "Planning blocked · select footage for the missing units",
+            "暫停規劃 · 請為缺少素材的段落選取鏡頭",
+        ));
+    }
+    let mut missing = 0;
+    for mapping in &result.mappings {
+        let unit = &mapping.unit_ref;
+        let id = format!("{}@{}", unit.unit_id, unit.revision);
+        if let (Some(asset), Some(range)) = (&mapping.asset_ref, &mapping.source_range) {
+            r.line(&format!(
+                "  {id}  {}@{}  {}",
+                asset.asset_id,
+                asset.revision,
+                window(range)
+            ));
+        } else {
+            missing += 1;
+            r.line(&format!(
+                "  {id}  {}",
+                lang.text("Missing footage", "缺少素材")
+            ));
+            if !r.share
+                && let Some(reason) = &mapping.reason
+            {
+                if reason.contains(['/', '\\']) {
+                    r.line(lang.text(
+                        "    Reason hidden · possible path or link. Check the source locally.",
+                        "    已隱藏可能含路徑或網址的原因，請在本機查看原檔。",
+                    ));
+                } else {
+                    // Quoted text keeps controls and bidirectional overrides out of the terminal.
+                    r.line(&format!("    {}  {reason:?}", lang.text("Reason", "原因")));
+                }
+            }
+        }
+    }
+    if missing > 0 {
+        r.follow_up(format!(
+            "{}  {missing}/{}",
+            lang.text("Missing units", "缺素材段落"),
+            result.mappings.len()
+        ));
+    }
+    for diagnostic in result.diagnostics {
+        r.line(&format!("  {}  {}", diagnostic.code, diagnostic.path));
+    }
+    Ok(())
+}
+
+pub fn plan(r: &mut Report, bytes: &[u8]) -> Result<()> {
+    let result = sdk::plan_story(bytes)?;
+    r.line(&format!(
+        "{}  {}",
+        r.lang.text("Proposed order", "提案順序"),
+        result.plan.plan_id
+    ));
+    for (i, shot) in result.plan.shots.iter().enumerate() {
+        r.line(&format!(
+            "  {}. {}  {}",
+            i + 1,
+            shot.asset_id,
+            window(&shot.source_range)
+        ));
+    }
+    r.line(&format!(
+        "{}  {} s",
+        r.lang.text("Total", "總長"),
+        time(&result.total_duration)
+    ));
+    let lang = r.lang;
+    if let Some(target) = &result.brief_audit.preferences.target_duration {
+        use sdk::TargetStatusV1::*;
+        let label = match result.target_status {
+            Above => lang.text("Above target", "超過目標"),
+            Below => lang.text("Below target", "未達目標"),
+            Met => lang.text("Target met", "符合目標"),
+            NotRequested => lang.text("No target requested", "未設定目標"),
+        };
+        let status = format!("{label}  {} s", time(target));
+        if matches!(result.target_status, Above | Below) {
+            r.follow_up(format!(
+                "{}  {status}",
+                lang.text("Check duration", "請確認片長")
+            ));
+        }
+        r.line(&status);
+    }
+    for skipped in result.skipped_candidates {
+        use sdk::SkippedReasonV1::*;
+        let reason = match skipped.reason {
+            Excluded => lang.text("excluded", "已排除"),
+            NotNeeded => lang.text("not-needed", "已達目標"),
+            ShotLimit => lang.text("shot-limit", "超過鏡頭數上限"),
+            DurationLimit => lang.text("duration-limit", "超過時長上限"),
+        };
+        r.line(&format!(
+            "{}  {}  {reason}",
+            lang.text("Skipped", "未選用"),
+            skipped.asset_id
+        ));
+    }
+    for warning in result.brief_audit.warnings {
+        let reason = match warning.kind {
+            sdk::BriefWarningKindV1::UnknownPreferredAsset => {
+                lang.text("unknown-preferred-asset", "偏好的素材不在清單內")
+            }
+            sdk::BriefWarningKindV1::ExcludedPreference => {
+                lang.text("excluded-preference", "偏好的素材已排除")
+            }
+        };
+        r.line(&format!(
+            "{reason}  {}  {}",
+            warning.asset_ids.join(", "),
+            warning.path
+        ));
+    }
+    Ok(())
+}

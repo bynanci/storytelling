@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "coverage_id": "workshop-pickups",
+  "narrative_document": {
+    "schema_version": 1,
+    "document_id": "bread-class",
+    "document_revision": 2,
+    "purpose": "烘焙課短片。示範手法、出爐與試吃。",
+    "audience": "課程剪輯與現場製作人員",
+    "units": [
+      { "id": "mix", "revision": 2, "origin": "supplied_observation", "text": "講師以雙手摺疊麵糰。", "based_on": [] },
+      { "id": "oven", "revision": 1, "origin": "supplied_observation", "text": "講師把烤好的麵包放上網架。", "based_on": [] },
+      { "id": "serve", "revision": 1, "origin": "supplied_observation", "text": "學員分食麵包。", "based_on": [] }
+    ],
+    "relations": [],
+    "variants": [
+      {
+        "id": "class-recap",
+        "name": "一堂烘焙課",
+        "kind": "spoken_outline",
+        "beats": [
+          { "id": "hands", "unit_ref": { "unit_id": "mix", "revision": 2 }, "text": "看講師摺麵糰的手勢。" },
+          { "id": "rack", "unit_ref": { "unit_id": "oven", "revision": 1 }, "text": "麵包出爐了。" },
+          { "id": "table", "unit_ref": { "unit_id": "serve", "revision": 1 }, "text": "學員分食成品。" }
+        ]
+      }
+    ]
+  },
+  "variant_id": "class-recap",
+  "selected_unit_refs": [
+    { "unit_id": "mix", "revision": 2 },
+    { "unit_id": "oven", "revision": 1 },
+    { "unit_id": "serve", "revision": 1 }
+  ],
+  "asset_catalog": {
+    "catalog_id": "class-reel",
+    "revision": 3,
+    "assets": [
+      { "asset_id": "hands-camera", "revision": 1, "duration": { "numerator": "12", "denominator": "1" } }
+    ]
+  },
+  "mappings": [
+    {
+      "unit_ref": { "unit_id": "mix", "revision": 2 },
+      "status": "mapped",
+      "asset_ref": { "asset_id": "hands-camera", "revision": 1 },
+      "source_range": {
+        "start": { "numerator": "5", "denominator": "2" },
+        "end": { "numerator": "9", "denominator": "2" }
+      }
+    },
+    {
+      "unit_ref": { "unit_id": "oven", "revision": 1 },
+      "status": "unresolved",
+      "reason": "出爐畫面被遮住。請補拍麵包放上網架的近景。"
+    },
+    {
+      "unit_ref": { "unit_id": "serve", "revision": 1 },
+      "status": "unresolved",
+      "reason": "學員入鏡授權尚未確認。請先核對同意範圍，或另選只拍成品的素材。"
+    }
+  ]
+}

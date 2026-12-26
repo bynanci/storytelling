@@ -1,0 +1,60 @@
+<!-- SPDX-License-Identifier: MIT -->
+# ADR 0015 · Read-only handoff inspection
+
+Engineering design for the [#109](https://github.com/bynanci/storytelling/issues/109)
+prototype, M4-R03.1–5. Reviewed against [the seven author cases](../proposals/m4-03-readonly-reference/acceptance.md)
+and the [accepted Rust SDK](../SDK_CONSUMER_V1.md) at
+`cb2f4d2defb578831d26305d85e21438332ed999`. The app-specific review here is
+engineering self-review. Maintainer acceptance and author observation remain open.
+
+## Decision
+
+Use a second binary, `storytelling-handoff`, in the standalone Rust example.
+Keep the original coverage binary as the default. This keeps the SDK public
+surface, all wire formats, lockfiles and project data unchanged. A plain UTF-8
+report supports keyboard and screen-reader navigation without a terminal UI,
+server or dependency on #108. Keep execution unavailable in every result.
+
+One invocation reads one selection, computes synchronously and exits. Replacing
+an input requires another invocation. There is no previous status to reuse or
+late response to race. Each section is independent. Never infer a relationship
+from matching IDs across sections. A separate plan cannot fill a missing shot.
+Show scope, authority, media, host, receipt and recovery limits even on failure.
+
+- RO-01 · `--narrative FILE` and `--impact LEDGER CHANGE_ID` show origins,
+  affected variants, stale references and declared decisions. Run again to
+  inspect another change.
+- RO-02/03 · `--coverage FILE` distinguishes a valid gap from rejection. Treat
+  reasons as quoted plain text. Escape terminal and direction controls.
+  Omit reasons containing path separators. With `--share`, hide all reasons.
+  Neither option anonymizes IDs. Review the output before sharing it.
+- RO-04 · `--plan REQUEST` displays the SDK's ordered windows or its conflict.
+  Retain the target result and reasons for skipped candidates. A valid
+  duration shortfall can still require editorial attention.
+- RO-05/06 · `--review PROPOSAL SNAPSHOT CONTEXT` prepares and checks a retained
+  bundle. Optional `--against PROPOSAL SNAPSHOT CONTEXT` checks that same bundle
+  against the second set. `--check BUNDLE PROPOSAL SNAPSHOT CONTEXT` checks an
+  existing bundle directly. Never reserialize a selected proposal. Display
+  identifiers only after SDK success. A rejected comparison has no freshness
+  marker. No UI digest calculation, persistent history or inferred approval.
+- RO-07 · Pass explicit regular files only. Check type before and after open.
+  Use the SDK byte limits plus one overflow byte. Pass original buffers to
+  the SDK before presentation parsing. Return stable diagnostics without local
+  file names, raw JSON, asset URIs or free-form system errors. Symlinks can
+  resolve to regular files. Path replacement and waiting on a filesystem
+  are outside this local prototype's guarantees.
+
+Run the [synthetic walkthroughs](../../examples/consumer-sdk-v1/HANDOFF.md)
+with `--demo` or `--demo complete`. No local media or editor
+is accessed. The integration entry is `cargo test --manifest-path
+examples/consumer-sdk-v1/Cargo.toml --locked --test handoff`. Exercise RO-01–07
+through the binary, including synthetic failure paths and input preservation.
+Users can opt into Traditional Chinese with `--zh-tw`. Exit 0 reports completed
+inspection, including valid gaps or stale results. Rejection exits 1, usage 2,
+and local I/O failure 3. Show every independently selected section. The
+follow-up list summarizes completed results and names failed sections.
+See the [test record and remaining gates](../validation/m4-03-handoff.md).
+
+Rollback removes the new entry and tests and restores the example manifest
+and reader. No migration is needed. Keep #109 open for the full workflow and
+the separate #103–106 production authority, host and recovery gates.

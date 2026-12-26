@@ -1,0 +1,84 @@
+<!-- SPDX-License-Identifier: MIT -->
+# 粗剪交接前，找出還要處理的事
+
+[English](HANDOFF.md) · [設計紀錄](../../docs/adr/0015-read-only-handoff.md) · [測試紀錄](../../docs/validation/m4-03-handoff.md)
+
+在專案根目錄使用專案指定的 Rust 工具鏈執行。範例全部採用合成資料，無須影片庫或剪輯軟體。
+
+```sh
+cargo run --quiet --manifest-path examples/consumer-sdk-v1/Cargo.toml --locked --bin storytelling-handoff -- --zh-tw --demo
+```
+
+**先看「待辦」。** 兩個段落中有一段缺少鏡頭，一幅受修訂影響的插畫需要重查，另一份審查因目標版本變更而過期。往下看各區的來源、原因與版本。每區使用獨立資料，即使編號相同，也不會自動把另一份提案當成補拍完成的證據。
+
+以下命令適用於 POSIX shell。執行第一個命令後留在同一目錄，設定三個簡短路徑。Windows 的執行檔名需加 `.exe`。
+
+```sh
+tool=examples/consumer-sdk-v1/target/debug/storytelling-handoff
+samples=examples/consumer-sdk-v1/scenarios
+fixtures=tests/fixtures
+"$tool" --zh-tw --demo complete
+"$tool" --zh-tw --help
+```
+
+第二組示範改用對應齊全的素材，省略修訂紀錄，核對未變更的審查。「可以規劃」只說明素材對應完整。「審查仍適用」只說明審查包符合本次輸入。工具未連接剪輯軟體，也沒有操作權限，兩組示範都無法執行剪輯。
+
+## 製作團隊接下來要做什麼？
+
+### 烘焙課回顧，分派補拍和授權確認
+
+```sh
+"$tool" --zh-tw --coverage "$samples/workshop.json"
+"$tool" --zh-tw --share --coverage "$samples/workshop.json"
+```
+
+`mix@2` 已指定拍攝雙手的畫面，範圍從 2.5 秒到 4.5 秒，含起點、不含終點。其餘兩段需要分開處理。
+
+- 攝影人員依 `oven@1` 的備註，補拍出爐的麵包放上網架的近景。
+- 製作人依 `serve@1` 的備註，查核學員是否同意入鏡，或改選只拍成品的畫面。
+
+這些原因由作者提供。工具無法判定肖像授權，也沒有打開影片確認畫面。第二個命令會省略所有備註，保留兩個待辦編號及診斷位置。
+
+### 市集短片，確認 15 秒內可以放哪些鏡頭
+
+```sh
+"$tool" --zh-tw --plan "$samples/market-recap.json"
+"$tool" --zh-tw --plan "$fixtures/planner-v1/conflicting.json"
+```
+
+陶藝師雙手工作 8 秒，作品特寫 5 秒，共 13 秒。優先選用的訪談長 9 秒，加上雙手畫面就會超過上限，因此未選用。這份提案雖短於目標，仍然有效。若訪談不可少，剪輯師可以另選素材範圍後重新規劃。
+
+第二個命令示範條件互相衝突，預期結束碼為 1。`opening` 同時列在必選和排除清單中。請先回到原始規劃要求確認取捨。這次沒有產生提案。
+
+### 社區報導，確定口述和插畫要改哪幾版
+
+```sh
+"$tool" --zh-tw --narrative "$fixtures/narrative-v1/n03-author-reviewed-v1.json"
+ledger="$fixtures/narrative-v1/n04-revision-history-v1.json"
+"$tool" --zh-tw --impact "$ledger" shared-observation-change
+"$tool" --zh-tw --impact "$ledger" b-only-detail-change
+```
+
+更正誰鎖緊門鉸鏈的螺絲，直接影響口述稿和兩幅插畫。移動想像中的紅傘則只影響近景。請區分「當時受影響」與「最新狀態」。作者曾接受 `C01@1`，目前 `illustration-close@3` 仍須依新版重查。`creative_proposal` 表示想像的細節，`supplied_observation` 表示提供者聲明的觀察。來源標記不代表已查證事實。
+
+### 剪輯交付，找出舊審查過期的原因
+
+```sh
+p="$fixtures/consumer-sdk-v1/proposal-response.json"
+s="$fixtures/openfilm/finite-v1/video-trim.json"
+c="$fixtures/story-review-v1/context.json"
+"$tool" --zh-tw --review "$p" "$s" "$c"
+"$tool" --zh-tw --review "$p" "$s" "$c" --against "$p" "$s" "$samples/next-target.json"
+"$tool" --zh-tw --check docs/validation/m4-01-readonly-sdk/baseline-bundle.stdout "$p" "$s" "$c"
+```
+
+`--review` 用原始提案回應、快照與審查設定在記憶體建立審查包。`--against` 用第二組輸入核對同一包資料。目標版本由 `read-only` 改為 `read-only-next`，原審查包的識別碼仍保留。`--check` 可直接檢查既有審查包。它只能顯示本次輸入的目標版本，原始目標只留下摘要值。
+
+請保留 `plan-story` 的原始回應，連最後的換行也要保留。重新排版 JSON 可能使 `artifact` 發生變更。`--plan` 僅預覽另一份獨立請求，不會替換已審查的提案。
+
+## 檔案、隱私與結束碼
+
+- 繁中請把 `--zh-tw` 放在最前面。要分享時，接著在輸入選項前加上 `--share` 隱藏全部原因。一般模式會將原因加上引號，遇到斜線或反斜線會隱藏整段，以減少意外顯示路徑的機會。因此分數等一般文字也可能被隱藏。其他私人文字可能仍出現在本機。分享前請再確認各種識別碼、版本與摘要值。
+- 明確選取一般檔案。檔名以減號開頭時，請加 `./`。工具會跟隨指向一般檔案的符號連結，請使用可信且無人同時替換檔案的本機目錄。工具不會掃描目錄、上傳、存檔、打開媒體或讀取標準輸入。終端機歷史和重新導向的輸出須自行管理。
+- 每區最多選一次。`--review` 和 `--check` 擇一。每次執行都會重新核對輸入，失敗時不沿用上一次的結果。
+- 結束碼 0 代表檢查完成，包含素材缺漏、未達目標及審查過期。1 代表輸入遭拒或無法顯示，2 代表命令用法有誤，3 代表本機讀寫失敗。多區同時失敗時，優先回報 3。請查看標準輸出中的各區報告。結束碼 0 不提供授權，也不能作為執行剪輯的條件。

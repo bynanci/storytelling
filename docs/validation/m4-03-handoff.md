@@ -1,0 +1,109 @@
+<!-- SPDX-License-Identifier: MIT -->
+# M4-R03 · Read-only handoff verification
+
+2026-12-26 · [#109](https://github.com/bynanci/storytelling/issues/109) · [Run the examples](../../examples/consumer-sdk-v1/HANDOFF.md) · [繁體中文操作指南](../../examples/consumer-sdk-v1/HANDOFF.zh-TW.md)
+
+Baseline `cb2f4d2defb578831d26305d85e21438332ed999`. Linux x86_64, Rust 1.89.0.
+This is an engineering prototype with AI-assisted implementation and self-review.
+The [client decision](../adr/0015-read-only-handoff.md) and automated evidence
+are available for review. Independent author observation, maintainer acceptance
+and production execution remain open.
+
+## Process tests
+
+The [test suite](../../examples/consumer-sdk-v1/tests/handoff.rs) invokes the
+actual executable. The [case definitions](../proposals/m4-03-readonly-reference/acceptance.md)
+predate the app. The original consumers and frozen test inputs remain available.
+
+| Requirement and case | Observed result |
+| --- | --- |
+| M4-R03.1 · RO-01 | `ro01_sources_and_direct_impact_keep_authorship_visible` checks provenance, three directly affected variants versus one, the stale reference and prior author decision. |
+| M4-R03.1/3 · RO-02 | `ro02_valid_gap_and_complete_coverage_have_distinct_outcomes` retains selection order. The walkthrough keeps the missing unit, reason and diagnostic beside an independent plan and a stale review. |
+| M4-R03.1/4 · RO-03 | `ro03_bad_replacements_do_not_inherit_previous_success` exercises duplicate, incompatible and dangling inputs. A new invocation has no previous state. |
+| M4-R03.2 · RO-04 | `ro04_conflict_explains_which_selection_to_revisit_and_keeps_the_gap` checks order, rational times, conflict kind, asset and path. A 15 s market example separately shows a valid 13 s result with an omitted interview. |
+| M4-R03.2/3 · RO-05 | `ro05_compare_the_original_bundle_to_each_change_in_isolation` checks three identities against the frozen SDK baseline. A target revision change stales `context.target_revision`. One extra LF alone stales `artifact`. A change to loss choices has a separate test. |
+| M4-R03.2 · RO-06 | `ro06_invalid_inputs_are_rejected_without_any_freshness_marker` rejects changed OTIO and a mismatched snapshot. No earlier current or stale status survives. |
+| M4-R03.3/4 · RO-07 | `ro07_no_paths_media_or_persistent_state_on_success_error_or_restart` compares file names and bytes before and after success, failed opens and restart. Other tests cover hidden notes, escaped controls, byte limits, diagnostic order and incorrect option combinations. All platforms exercise a Chinese filename with a space. Unix tests byte-preserving argument parsing and Linux also exercises a non-UTF-8 file open. |
+| M4-R03.5 | Both synthetic walkthroughs and two editorial scenarios run via the same entry point as file selections. No overlapping requests exist in this one-shot process. No real participant, editor, media, signer or recovery system was involved. |
+
+## Test-first observations
+
+Run `cargo test --manifest-path examples/consumer-sdk-v1/Cargo.toml --locked --test handoff`
+from the repository root. These observations were made locally before the
+corresponding changes. They are separate from the historical M3 evidence.
+
+1. The original coverage consumer passed its three tests. With a compiling
+   usage-only handoff entry, both initial process cases failed. The walkthrough
+   and valid coverage expected exit 0 but saw 2. The expanded 11 cases all
+   failed before implementation, then all passed. The invalid-ID expectation
+   was checked against SDK-G08 and corrected to `narrative.invalid_shape` at
+   `$.change_id` before the implementation run.
+2. The next 15-case run had 12 passes and three failures. The producer summary,
+   workshop input and specific follow-up for a changed review were missing.
+   The size/precedence regression already passed. All 15 passed after adding
+   the summary, complete walkthrough and workshop example.
+3. The 18-case run had 15 passes and three failures. A 13-second proposal did
+   not explain why the preferred interview was missing, a comparison hid loss
+   choices and an unreadable context did not identify its input set. All 18
+   passed after the changes.
+4. The 21-case run had 19 passes and two failures. A synthetic path in a free-text reason
+   appeared in the local report and the prepared plan identity was absent.
+   After correcting both, all 21 passed on Linux.
+5. [First macOS run](https://github.com/bynanci/storytelling/actions/runs/51954037683/job/160632196127)
+   at `2b3d576` passed 20 cases and failed while copying a synthetic file to
+   a name containing `0xff`. The filesystem returned OS error 92 before the
+   app ran. Preserve that file-open check on Linux, test exact argument bytes
+   before file access on Unix and exercise a real Traditional Chinese filename
+   with spaces on all three platforms. Application behavior did not change.
+
+## Local verification
+
+- The standalone manifest passed `cargo fmt --check`, Clippy with all targets
+  and warnings denied, and `cargo test --locked` in debug and release. Each
+  test run initially had 21 handoff tests and three original coverage tests.
+  With the path correction Linux runs 22 handoff process tests,
+  one Unix argument test and the same three coverage tests. Both guides
+  replayed 13 commands each, including the deliberate conflict with exit 1.
+- `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets
+  --all-features --locked -- -D warnings` passed. Workspace tests with
+  `--locked` passed in debug and release, 362 each with defaults and 385 each
+  with all features. Four ignored tests per run are three manual benchmarks
+  and one isolated FilmCraft host case.
+- Warnings-denied workspace rustdoc with all features and no dependencies,
+  `scripts/test_skill_distribution.py` and the five tests in
+  `scripts/test_cli_file_input.py` with the feature-enabled CLI and original
+  consumer passed. The latter checks the existing executables.
+- A separate local Linux release replay used a previously empty working
+  directory. Repeated English/Chinese, full/note-free and blocked/complete
+  walkthroughs gave identical bytes per pair over 16 invocations. The directory
+  stayed empty. All 14 file argument positions rejected both a directory and
+  an idle FIFO within a five-second process timeout, 28 checks total. The CLI
+  also rejected a 1 GiB sparse file as coverage and bundle, reported both
+  causes in two mixed I/O and domain failures and escaped 20 control, direction
+  and separator characters. These are local observations outside the suite.
+- Use the submitted head's checks for hosted OS results and dependency audit.
+  No hosted result is inferred from the local build.
+
+## Boundaries and risks
+
+- **R02.** The application, documentation and tests are first-party MIT
+  integration. No upstream code, tests or media were imported. See the
+  [sample origins](../../examples/consumer-sdk-v1/scenarios/README.md) and
+  the retained [notices](../../LICENSES/third-party/NOTICE.txt).
+- **R03, R04.** All time values come from the SDK. Only the façade computes
+  freshness. The client displays the immutable compiler output's plan and
+  proposal digest. For supplied bundles it reads the validated record and
+  skips the OTIO body. No action, authority or storage is provided.
+- **R06, R10.** A completed inspection can contain gaps, a duration mismatch
+  or a stale result. The [author protocol](../proposals/m4-03-readonly-reference/acceptance.md#future-author-observation)
+  still requires an independent participant, consent and a private record.
+  Do not show the answer key or the walkthrough guide before that task.
+- **R11 · Privacy.** The standard view quotes author reasons, conservatively omits
+  notes containing slashes and can still show sensitive prose. `--share`
+  suppresses all reasons. Identifiers and digests remain visible. Neither
+  mode is an anonymization guarantee. The reader rejects static nonregular
+  files and does not protect against path replacement or an unresponsive
+  filesystem.
+
+Keep #109 open. Neither the full execution workflow nor the independent
+human or host gates of #103–#106, #111 and #112 have been fulfilled here.
