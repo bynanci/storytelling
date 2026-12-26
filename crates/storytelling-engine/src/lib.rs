@@ -8,6 +8,7 @@ use storytelling_core::time::RationalTime;
 use storytelling_core::wire::{PlanDocumentV1, TimeValue};
 
 pub mod consumer_v1;
+pub mod execution;
 
 mod brief;
 pub use brief::audit_story_brief;

@@ -61,7 +61,7 @@ N10-06A／#129 的[精確時間輸入輔助](docs/adr/0012-draft-exact-video-ran
 | M1-01 → M1-02 → M1-03 | 接續 M0。驗證限定格式的交接後，才執行編輯器測試。 |
 | M2-01 → M2-02 → M2-03 | M2-01 接續 M1-01。需求與測試素材可先準備。 |
 | M3-01/P1 → P2 → M3-02 → M3-03 | P1 需要 M1-03 與 M2-02。P2 將選定提案交給唯讀 OTIO 審閱流程。 |
-| M3-04／#103 → #104 → #105 → #106 | [Execution V1](docs/migration/EXECUTION_CONTRACT_V1.zh-TW.md)已由 [PR #117](https://github.com/bynanci/storytelling/pull/117) 以 `a23a290` 合併為提案文件。W01 授權／實作與實測契約的最終 #103 G2 接受仍待完成，之後才可開始 #104；執行器、復原及宿主驗收各自有門檻。 |
+| M3-04／#103 → #104 → #105 → #106 | [Execution V1](docs/migration/EXECUTION_CONTRACT_V1.zh-TW.md)已由 [PR #117](https://github.com/bynanci/storytelling/pull/117) 以 `a23a290` 合併為提案文件。[W01 純驗證](docs/validation/m3-04-w01.zh-TW.md)已實作。#103 最終契約另審，通過後才能進入 #104。復原和實機驗收各自進行。 |
 | M4 → M5 → v1.0 | 唯讀 SDK 不必等待正式 M3；execution／one-writer app、第二宿主、Beta 與 RC 仍依 #103–#106／#109／#111–#113 的實際驗收順序。 |
 
 [P2 契約](docs/migration/PLANNER_OTIO_REVIEW_V1.md)及 [M3-02 日誌](https://github.com/bynanci/storytelling/pull/56)已納入主分支。[M3-03 隔離測試](docs/validation/m3-03-filmcraft-execution.md)重現了編輯器執行成功、呼叫端卻未收到回覆的情況。逾時後須先讀回專案。若操作仍可能執行，或讀回結果不明，應停止重送。

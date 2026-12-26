@@ -7,6 +7,8 @@ Status: **design for G2 review; no G2 acceptance or production executor**.
 [ADR 0011](../adr/0011-production-execution-contract-v1.md) ·
 [normative proposal](../migration/EXECUTION_CONTRACT_V1.md).
 
+**2026-12-26 update.** The requester authorized [W01 pure checks and tests](m3-04-w01.md) against the design in #117. The following original design record predates that decision. Final #103 review remains pending. No executor is authorized.
+
 ## Baseline audit
 
 Issue #103 is open/ready, #104 is open/blocked on #103, and there were no open
