@@ -1,6 +1,9 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Read-only coverage example · M4-R01
 
+For the read-only rough cut report, see [Handoff scenarios](HANDOFF.md) · [繁體中文交接指南](HANDOFF.zh-TW.md).
+The coverage example below remains the default binary.
+
 From the repository root, run the standalone [Rust SDK](../../docs/SDK_CONSUMER_V1.md)
 consumer against a synthetic regular file.
 

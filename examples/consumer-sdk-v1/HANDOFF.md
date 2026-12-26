@@ -1,0 +1,121 @@
+<!-- SPDX-License-Identifier: MIT -->
+# Check a rough cut before handing it off
+
+[繁體中文](HANDOFF.zh-TW.md) · [Design](../../docs/adr/0014-read-only-handoff.md) · [Test record](../../docs/validation/m4-03-handoff.md)
+
+Run this from the repository root with the pinned Rust toolchain. All examples
+use synthetic data. The walkthrough works without a media library or an editor.
+
+```sh
+cargo run --quiet --manifest-path examples/consumer-sdk-v1/Cargo.toml --locked --bin storytelling-handoff -- --demo
+```
+
+**Read the follow-up list first.** One of two units needs a shot. One affected
+illustration needs another look. A separate review changed with the target
+revision. Each section describes the input named in its heading. Repeated IDs
+across sections do not connect them. You can inspect several inputs at once.
+
+For the remaining examples, use a POSIX shell in the same directory. The
+first command built the executable. On Windows the filename ends in `.exe`.
+
+```sh
+tool=examples/consumer-sdk-v1/target/debug/storytelling-handoff
+samples=examples/consumer-sdk-v1/scenarios
+fixtures=tests/fixtures
+"$tool" --demo complete
+"$tool" --help
+```
+
+The second walkthrough uses a complete coverage example, omits the ledger and
+checks an unchanged review. “Planning ready” describes the supplied mappings.
+“Review current” describes the bundle and declarations. Execute stays
+unavailable in both walkthroughs. There is no editor connection or authority.
+
+## What should the team do next?
+
+### Assign pickup shots for a baking workshop
+
+```sh
+"$tool" --coverage "$samples/workshop.json"
+"$tool" --share --coverage "$samples/workshop.json"
+```
+
+The hands shot covers `mix@2` from 2.5 up to 4.5 seconds. Both remaining
+units need attention. The crew needs a clear view of the bread going onto
+the rack (`oven@1`). For `serve@1` the producer needs to confirm permission
+or select a shot of the food alone. Those instructions are the author's
+Chinese notes. The program does not infer consent or examine the footage.
+The second command omits notes and retains both unit IDs and diagnostic paths.
+
+### Fit a market recap into 15 seconds
+
+```sh
+"$tool" --plan "$samples/market-recap.json"
+"$tool" --plan "$fixtures/planner-v1/conflicting.json"
+```
+
+Eight seconds of the potter's hands plus five of the finished bowl fit.
+The preferred nine-second interview would exceed the cap. `duration-limit`
+explains its omission. The resulting 13-second proposal is valid. If the
+interview is essential, the editor can choose different source windows and
+rerun the planner. Source windows include the start and exclude the end.
+
+The second command deliberately exits 1. The brief both selects and excludes
+`opening`. Resolve that choice at its source. This input yields no proposal.
+
+### Review a shared correction and an illustration change
+
+```sh
+"$tool" --narrative "$fixtures/narrative-v1/n03-author-reviewed-v1.json"
+ledger="$fixtures/narrative-v1/n04-revision-history-v1.json"
+"$tool" --impact "$ledger" shared-observation-change
+"$tool" --impact "$ledger" b-only-detail-change
+```
+
+A correction to who tightened a hinge directly affected the spoken outline
+and two illustrations. Moving an imagined umbrella affects only the close-up.
+Compare the event with the latest status. The earlier author decision on
+`C01@1` remains in the history while `illustration-close@3` needs review.
+`creative_proposal` identifies an invented detail. `supplied_observation`
+identifies the declared origin of an observation. The tool checks no facts.
+
+### Find out why an exported review went stale
+
+```sh
+p="$fixtures/consumer-sdk-v1/proposal-response.json"
+s="$fixtures/openfilm/finite-v1/video-trim.json"
+c="$fixtures/story-review-v1/context.json"
+"$tool" --review "$p" "$s" "$c"
+"$tool" --review "$p" "$s" "$c" --against "$p" "$s" "$samples/next-target.json"
+"$tool" --check docs/validation/m4-01-readonly-sdk/baseline-bundle.stdout "$p" "$s" "$c"
+```
+
+`--review` prepares a bundle in memory from the original response, snapshot
+and context. `--against` checks that bundle against the second set. The
+target changes from `read-only` to `read-only-next`. The original bundle's
+identities stay labeled as such. `--check` opens an existing bundle. Only
+the checked target is available in plain text for that operation.
+
+Use the exact saved `plan-story` response, including its final newline.
+An editor that reformats the JSON can change `artifact`. A request passed to
+`--plan` is a separate preview. It never replaces a reviewed response.
+
+## Handling files and results
+
+- Put `--zh-tw` first for Traditional Chinese. Add `--share` before the input
+  options to hide all free-text reasons. The normal view quotes reasons and
+  hides ones containing either slash to reduce accidental path disclosure.
+  This can hide benign text such as fractions. Other sensitive prose can
+  still appear locally. Check IDs, versions and digests before sharing.
+- Select regular files by path. For a name starting with a dash, prefix
+  `./`. The tool follows symlinks to regular files. Use trusted local
+  directories without concurrent path changes. The tool does not scan,
+  upload, save, reopen media or read stdin. Shell history and redirected
+  output remain under your control.
+- Use each section once. Choose one of `--review` and `--check`. Each run
+  starts from scratch. A rejected comparison cannot reuse an earlier result.
+- Exit 0 means inspection completed, including valid gaps, shortfalls and
+  stale reviews. Exit 1 signals rejection or a display error, 2 a usage
+  mistake and 3 a local I/O error. A local error takes precedence when
+  another section also fails. Read the report on stdout. Never use exit 0
+  as approval or as a signal to execute.
