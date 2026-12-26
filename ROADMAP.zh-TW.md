@@ -48,7 +48,7 @@ N10-06A／#129 的[精確時間輸入輔助](docs/adr/0012-draft-exact-video-ran
 | M1 影片交接 | 限定格式的匯入與 OTIO 匯出已採納。M1-03 已在 Linux 驗證 25 fps 純畫面專案。 | FilmCraft 已實測匯入、CPU 預覽、讀回、存檔與重開。音訊、其他設定與人工驗收仍待測。 |
 | M2 鏡頭規劃 | 限定範圍的條件稽核、固定區間規劃與執行結果比對已採納。完整求解器仍待開發。 | 相同輸入須能重現結果。硬性條件無法滿足時，應指出衝突。 |
 | M3 審閱與執行 | P1 審閱、P2 唯讀交接與 M3-02 操作日誌已採納。M3-03 已有隔離測試。正式執行器仍待驗收。 | 核對授權、提案、成品與操作擁有者。部分完成或結果不明時，需從日誌和實際專案復原。 |
-| M4 用戶端 | #107 唯讀 Rust SDK 已驗收。#108 的 [傳輸提案 #151](https://github.com/bynanci/storytelling/pull/151) 待 G2 決定。[#109 唯讀介面](docs/proposals/m4-03-readonly-reference/README.zh-TW.md)已列出 G0–G1 案例。 | TypeScript 用戶端需要 #108。正式寫入須先通過 #103–#106，並限定單一寫入者。#110 MCP 為選配。 |
+| M4 用戶端 | #107 唯讀 Rust SDK 已驗收。#108 的 [傳輸提案 #151](docs/proposals/m4-02-readonly-transport/README.zh-TW.md) 待 G2 決定。[#109 唯讀介面](docs/proposals/m4-03-readonly-reference/README.zh-TW.md)已列出 G0–G1 案例。 | TypeScript 用戶端需要 #108。正式寫入須先通過 #103–#106，並限定單一寫入者。#110 MCP 為選配。 |
 | M5 測試版 | M5-02／#112 仍受阻於 #109、#111 及已接受的 M3 執行／復原流程。[前瞻式 v1 規程](docs/validation/m5-02-rough-cut-beta-v1.zh-TW.md)僅為設計，Beta 尚未開始。 | 使用結果、實測平台組合與安裝證據。 |
 | v1.0 穩定版 | 尚未排定。 | 採納公開契約、遷移方式、安全、復原及相容性驗收結果。 |
 
