@@ -81,7 +81,7 @@
 
 ## 持續整合與儲存庫政策
 
-CI 的 `Required gates` 彙總品質檢查、依賴稽核與三個平台的 Rust 測試。平台包括 Linux、Windows 與 macOS。工作流程使用唯讀權限。checkout 步驟固定使用指定提交。格式化若改動程式碼，檢查即失敗。[CI 工作流程](../.github/workflows/ci.yml)
+CI 的 `Required gates` 彙總品質檢查、依賴稽核與三個平台的 Rust 測試。平台包括 Linux、Windows 與 macOS。另須通過六項唯讀 SDK 工作，各平台以 Node 22.20.0 與 24.22.1 執行選用式橋接程式、直接 Rust 對照、鎖定依賴的 TypeScript 用戶端和合成範例。工作流程使用唯讀權限。checkout 步驟固定使用指定提交。格式化若改動程式碼，檢查即失敗。[CI 工作流程](../.github/workflows/ci.yml)
 
 分支保護由管理者核准與設定。請記錄儲存庫實際採用的審閱政策。只有一位維護者時，以可執行的方式安排審閱。敏感變更保留人工決策。自動核准不能代替真人審閱。
 
