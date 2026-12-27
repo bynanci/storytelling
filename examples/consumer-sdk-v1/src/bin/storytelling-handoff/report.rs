@@ -146,6 +146,20 @@ No receipt · Readback unavailable · Recovery unavailable",
                 Language::Chinese if role.starts_with("--") => format!("檢查 {role} 選取的檔案。"),
                 Language::Chinese => format!("檢查「{name}」選取的檔案。"),
             },
+            Failure::Rejected(e) if e.code().ends_with(".unsupported_version") => self
+                .lang
+                .text(
+                    "Keep the original file. Ask for a compatible export without editing the version field.",
+                    "保留原檔，請對方匯出相容格式，勿自行修改版本欄位。",
+                )
+                .into(),
+            Failure::Rejected(e) if e.code() == "story_review.invalid_proposal_claims" => self
+                .lang
+                .text(
+                    "Check the proposal version and planning claims against the original export.",
+                    "請對照原始匯出檔，核對提案版本與規劃聲明。",
+                )
+                .into(),
             Failure::Rejected(e) if e.code() == "planner.brief_conflict" => self
                 .lang
                 .text(

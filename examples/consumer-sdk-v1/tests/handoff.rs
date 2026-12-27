@@ -151,6 +151,28 @@ fn ro03_bad_replacements_do_not_inherit_previous_success() {
 }
 
 #[test]
+fn keep_the_original_when_a_document_version_is_unsupported() {
+    let file = fixture("narrative-video-coverage-v1/invalid-version.json");
+    let args = ["--share".as_ref(), "--coverage".as_ref(), file.as_os_str()];
+    let en = inspect(&args, 1);
+    let mut chinese = vec![OsStr::new("--zh-tw")];
+    chinese.extend(args);
+    let zh = inspect(&chinese, 1);
+    for text in [&en, &zh] {
+        assert!(text.contains("video_coverage.unsupported_version  $.schema_version"));
+        assert!(!text.contains("invalid-version.json"));
+    }
+    assert_eq!(
+        first_step(&en),
+        "Keep the original file. Ask for a compatible export without editing the version field."
+    );
+    assert_eq!(
+        first_step(&zh),
+        "保留原檔，請對方匯出相容格式，勿自行修改版本欄位。"
+    );
+}
+
+#[test]
 fn ro04_conflict_explains_which_selection_to_revisit_and_keeps_the_gap() {
     let plan = fixture("planner-v1/valid.json");
     let text = inspect(&["--plan".as_ref(), plan.as_os_str()], 0);
@@ -236,6 +258,31 @@ const SNAPSHOT: &str = include_str!("../../../tests/fixtures/openfilm/finite-v1/
 const CONTEXT: &str = include_str!("../../../tests/fixtures/story-review-v1/context.json");
 const BUNDLE: &str =
     include_str!("../../../docs/validation/m4-01-readonly-sdk/baseline-bundle.stdout");
+
+#[test]
+fn invalid_proposal_claims_are_not_always_a_version_mismatch() {
+    let dir = Workspace::new();
+    let mut proposal: serde_json::Value = serde_json::from_slice(PROPOSAL).unwrap();
+    proposal["planning"]["executable"] = true.into();
+    let p = dir.write("private-proposal", serde_json::to_vec(&proposal).unwrap());
+    let s = dir.write("snapshot", SNAPSHOT);
+    let c = dir.write("context", CONTEXT);
+    let text = inspect(
+        &[
+            "--zh-tw".as_ref(),
+            "--share".as_ref(),
+            "--review".as_ref(),
+            p.as_os_str(),
+            s.as_os_str(),
+            c.as_os_str(),
+        ],
+        1,
+    );
+    assert!(text.contains("story_review.invalid_proposal_claims  $.planning"));
+    let expected = "請對照原始匯出檔，核對提案版本與規劃聲明。";
+    assert_eq!(first_step(&text), expected);
+    assert!(!text.contains("private-proposal") && !text.contains("binding_sha256"));
+}
 
 #[test]
 fn ro05_compare_the_original_bundle_to_each_change_in_isolation() {

@@ -365,6 +365,8 @@ N-R02 的資料契約與 N-01 的試用條件已固定。新增觀察可以補�
 
 **M4-R03.5／SK-R01 · 先給一個起點。** [預設提示](../skills/storytelling/agents/openai.yaml)只要求一份簡短口述大綱。作者明確要求的形式、比較和發想仍須保留。唯讀交接有待辦時先提示一件事，沒有待辦時省略建議。保留完整清單、診斷、精確時間、分享限制與結束碼。[測試紀錄](validation/m4-03-handoff.md#one-starting-point)
 
+**M4-R02.6／M4-R03.4–5** 的[版本交接檢查](validation/m4-client-handoff.zh-TW.md)要求保留原檔和 SDK 診斷，對無效輸入不判定審查是否仍適用，並提示安全的下一步。
+
 <a id="evidence-levels"></a>
 
 ## 驗證能證明什麼

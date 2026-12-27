@@ -159,9 +159,9 @@ jobs:
       - name: Opt-in exact time input and unchanged V1 regressions
         run: cargo test --workspace --all-features --locked
       - name: Independent read-only SDK consumer
-        run: |
-          cargo test --manifest-path examples/consumer-sdk-v1/Cargo.toml --locked
-          cargo run --manifest-path examples/consumer-sdk-v1/Cargo.toml --locked -- tests/fixtures/narrative-video-coverage-v1/valid-unresolved.json
+        run: cargo test --manifest-path examples/consumer-sdk-v1/Cargo.toml --locked
+      - name: Read-only SDK consumer example
+        run: cargo run --manifest-path examples/consumer-sdk-v1/Cargo.toml --locked -- tests/fixtures/narrative-video-coverage-v1/valid-unresolved.json
       - name: Pinned Python for trial recorder
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
