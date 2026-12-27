@@ -990,7 +990,14 @@ fn replay(name: &str, chinese: bool, share: bool) -> String {
     } {
         assert!(text.contains(required), "{text}");
     }
-    for hidden in ["run_root", "/workspace", "://", "Review current", "審查有效"] {
+    for hidden in [
+        "run_root",
+        "/workspace",
+        "://",
+        "Review current",
+        "審查有效",
+        "審查仍適用",
+    ] {
         assert!(!text.contains(hidden), "{text}");
     }
     text
@@ -1093,7 +1100,8 @@ fn archived_demos_do_not_take_files_or_actions() {
     for name in ["import", "lost-reply", "readback"] {
         for flag in ["--coverage", "--execute", "--retry", "--approve"] {
             let demo = OsStr::new("--demo");
-            let args: [&OsStr; 4] = [demo, name.as_ref(), flag.as_ref(), &file];
+            let path = file.as_os_str();
+            let args: [&OsStr; 4] = [demo, name.as_ref(), flag.as_ref(), path];
             let text = inspect(&args, 2);
             assert!(!text.contains("PRIVATE") && !text.contains("applied_observed"));
         }
