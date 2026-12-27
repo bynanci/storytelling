@@ -54,7 +54,7 @@ N10-06A／#129 的[精確時間輸入輔助](docs/adr/0012-draft-exact-video-ran
 | M5 測試版 | M5-02／#112 仍受阻於 #109、#111 及已接受的 M3 執行／復原流程。[前瞻式 v1 規程](docs/validation/m5-02-rough-cut-beta-v1.zh-TW.md)僅為設計，Beta 尚未開始。 | 使用結果、實測平台組合與安裝證據。 |
 | v1.0 穩定版 | 尚未排定。 | 採納公開契約、遷移方式、安全、復原及相容性驗收結果。 |
 
-[#109 Rust 交接原型](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)可獨立於 #108 試用唯讀情境。應用設計仍待審查，也需要獨立作者實測。正式執行取決於 #103–#106 的驗收結果。
+[#109 Rust 交接原型](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)已在 #170 合併。原型交付無需等待真人試用，尚無獨立作者觀察。[#110 選用工具提案](docs/proposals/m4-04-readonly-tools/README.zh-TW.md)只對照公開唯讀介面，G2 仍待決定。正式執行取決於 #103–#106 的驗收結果。
 
 <a id="dependency-path"></a>
 

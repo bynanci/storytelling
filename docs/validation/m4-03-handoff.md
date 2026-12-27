@@ -5,9 +5,18 @@
 
 Baseline `cb2f4d2defb578831d26305d85e21438332ed999`. Linux x86_64, Rust 1.89.0.
 This is an engineering prototype with AI-assisted implementation and self-review.
-The [client decision](../adr/0015-read-only-handoff.md) and automated evidence
-are available for review. Independent author observation, maintainer acceptance
-and production execution remain open.
+The requester delegated the [client decision](../adr/0015-read-only-handoff.md)
+for this read-only prototype and waived waiting for a participant trial.
+[PR #170](https://github.com/bynanci/storytelling/pull/170) merged at
+`a2517d8800295803c2a1658e67e597a3b2ec76d0` after
+[branch 6/6](https://github.com/bynanci/storytelling/actions/runs/51960590656),
+[PR 6/6](https://github.com/bynanci/storytelling/actions/runs/51960595437) and
+[packet 3/3](https://github.com/bynanci/storytelling/actions/runs/51960595480)
+on `9db77cd28dacc5a3dd3eb00ffc043683b71dd019`. On the merge commit,
+[CI 6/6](https://github.com/bynanci/storytelling/actions/runs/51969463115) and
+[packet 3/3](https://github.com/bynanci/storytelling/actions/runs/51969463154)
+passed after a rerun of macOS jobs cancelled before any steps.
+Independent author observation and production execution remain open.
 
 ## Process tests
 

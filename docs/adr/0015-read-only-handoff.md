@@ -5,7 +5,11 @@ Engineering design for the [#109](https://github.com/bynanci/storytelling/issues
 prototype, M4-R03.1–5. Reviewed against [the seven author cases](../proposals/m4-03-readonly-reference/acceptance.md)
 and the [accepted Rust SDK](../SDK_CONSUMER_V1.md) at
 `cb2f4d2defb578831d26305d85e21438332ed999`. The app-specific review here is
-engineering self-review. Maintainer acceptance and author observation remain open.
+engineering self-review. On 2026-12-26 the requester delegated the prototype
+decision and asked to proceed without waiting for a trial. The selected scope
+is explicit local input in a read-only Rust client. [PR #170](https://github.com/bynanci/storytelling/pull/170)
+merged at `a2517d8`. Author observation and production qualification remain separate.
+The [optional tool proposal](0016-readonly-tool-selection.md) does not widen this scope.
 
 ## Decision
 

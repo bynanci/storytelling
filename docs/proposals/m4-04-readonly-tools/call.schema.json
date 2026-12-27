@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Proposed read-only tool call V1",
+  "type": "object",
+  "properties": {
+    "name": {
+      "enum": [
+        "storytelling_query_impact_v1",
+        "storytelling_video_coverage_v1",
+        "storytelling_plan_story_v1",
+        "storytelling_prepare_story_review_v1",
+        "storytelling_check_story_review_v1"
+      ]
+    },
+    "arguments": {
+      "type": "object",
+      "properties": {
+        "selection_id": {
+          "type": "string",
+          "minLength": 36,
+          "maxLength": 36,
+          "pattern": "^sel_[0-9a-f]{32}$"
+        }
+      },
+      "required": [
+        "selection_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "name",
+    "arguments"
+  ],
+  "additionalProperties": false
+}

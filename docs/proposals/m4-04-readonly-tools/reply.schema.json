@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Proposed bounded read-only tool reply V1",
+  "$defs": {
+    "selection": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "pattern": "^sel_[0-9a-f]{32}$"
+    },
+    "evidence": {
+      "type": "string",
+      "minLength": 35,
+      "maxLength": 35,
+      "pattern": "^ev_[0-9a-f]{32}$"
+    },
+    "operation": {
+      "enum": [
+        "storytelling_query_impact_v1",
+        "storytelling_video_coverage_v1",
+        "storytelling_plan_story_v1",
+        "storytelling_prepare_story_review_v1",
+        "storytelling_check_story_review_v1"
+      ]
+    },
+    "success": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "1"
+        },
+        "executable": {
+          "const": false
+        },
+        "approval_granted": {
+          "const": false
+        },
+        "status": {
+          "const": "ok"
+        },
+        "name": {
+          "$ref": "#/$defs/operation"
+        },
+        "selection_id": {
+          "$ref": "#/$defs/selection"
+        },
+        "evidence_ref": {
+          "$ref": "#/$defs/evidence"
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "version",
+        "executable",
+        "approval_granted",
+        "status",
+        "name",
+        "selection_id",
+        "evidence_ref",
+        "result"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": {
+            "name": {
+              "const": "storytelling_query_impact_v1"
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "affected_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                }
+              },
+              "required": [
+                "affected_count"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "name": {
+              "const": "storytelling_video_coverage_v1"
+            },
+            "result": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "ready": {
+                      "const": true
+                    },
+                    "missing_count": {
+                      "const": 0
+                    }
+                  },
+                  "required": [
+                    "ready",
+                    "missing_count"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ready": {
+                      "const": false
+                    },
+                    "missing_count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 512
+                    }
+                  },
+                  "required": [
+                    "ready",
+                    "missing_count"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "name": {
+              "const": "storytelling_plan_story_v1"
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "shot_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                }
+              },
+              "required": [
+                "shot_count"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "name": {
+              "const": "storytelling_prepare_story_review_v1"
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "prepared": {
+                  "const": true
+                }
+              },
+              "required": [
+                "prepared"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "name": {
+              "const": "storytelling_check_story_review_v1"
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "current": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "current"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ]
+    },
+    "diagnostic": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "1"
+        },
+        "executable": {
+          "const": false
+        },
+        "approval_granted": {
+          "const": false
+        },
+        "status": {
+          "const": "domain_error"
+        },
+        "name": {
+          "$ref": "#/$defs/operation"
+        },
+        "selection_id": {
+          "$ref": "#/$defs/selection"
+        },
+        "evidence_ref": {
+          "$ref": "#/$defs/evidence"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 96,
+              "pattern": "^(?!tool\\.)[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)+(?![\\s\\S])"
+            },
+            "path": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "maxLength": 256,
+                  "pattern": "^\\$(?:\\.[a-zA-Z_][a-zA-Z_0-9]*|\\[[0-9]+\\])*(?![\\s\\S])"
+                }
+              ]
+            }
+          },
+          "required": [
+            "code",
+            "path"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "version",
+        "executable",
+        "approval_granted",
+        "status",
+        "name",
+        "selection_id",
+        "evidence_ref",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "rejection": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "1"
+        },
+        "executable": {
+          "const": false
+        },
+        "approval_granted": {
+          "const": false
+        },
+        "status": {
+          "const": "tool_error"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "enum": [
+                "tool.invalid_request",
+                "tool.unavailable",
+                "tool.invalid_result",
+                "tool.limit_exceeded"
+              ]
+            }
+          },
+          "required": [
+            "code"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "version",
+        "executable",
+        "approval_granted",
+        "status",
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/success"
+    },
+    {
+      "$ref": "#/$defs/diagnostic"
+    },
+    {
+      "$ref": "#/$defs/rejection"
+    }
+  ]
+}
