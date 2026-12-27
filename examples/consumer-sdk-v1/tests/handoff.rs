@@ -260,6 +260,31 @@ const BUNDLE: &str =
     include_str!("../../../docs/validation/m4-01-readonly-sdk/baseline-bundle.stdout");
 
 #[test]
+fn invalid_proposal_claims_are_not_always_a_version_mismatch() {
+    let dir = Workspace::new();
+    let mut proposal: serde_json::Value = serde_json::from_slice(PROPOSAL).unwrap();
+    proposal["planning"]["executable"] = true.into();
+    let p = dir.write("private-proposal", serde_json::to_vec(&proposal).unwrap());
+    let s = dir.write("snapshot", SNAPSHOT);
+    let c = dir.write("context", CONTEXT);
+    let text = inspect(
+        &[
+            "--zh-tw".as_ref(),
+            "--share".as_ref(),
+            "--review".as_ref(),
+            p.as_os_str(),
+            s.as_os_str(),
+            c.as_os_str(),
+        ],
+        1,
+    );
+    assert!(text.contains("story_review.invalid_proposal_claims  $.planning"));
+    let expected = "請對照原始匯出檔，核對提案版本與規劃聲明。";
+    assert_eq!(first_step(&text), expected);
+    assert!(!text.contains("private-proposal") && !text.contains("binding_sha256"));
+}
+
+#[test]
 fn ro05_compare_the_original_bundle_to_each_change_in_isolation() {
     let dir = Workspace::new();
     let p = dir.write("proposal", PROPOSAL);

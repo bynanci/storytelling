@@ -18,6 +18,32 @@ M4-R02.2、M4-R02.6、M4-R03.2–4 · [#108](https://github.com/bynanci/storytel
 
 另一項測試同時檢視兩個不同專案。烘焙課仍缺 `oven` 和 `serve`，繁中分享畫面隱藏作者填寫的原因。市集短片在 15 秒內放入 `hands` 和 `bowl`，合計 13 秒，訪談因片長限制而未選用。這份提案不能解決烘焙課的補拍需求。
 
+## 收到不同版本的檔案時
+
+製作人送來有效的 V1 審查包和較新的快照。請保留兩份原檔，向對方索取相容的匯出檔。自行修改版本號無法轉換文件。若提案或規劃要求稽核的聲明有誤，重新建立審查前先核對原始匯出檔與版本。無效的輸入無法判斷審查是否仍適用。若輸入版本受支援，但目標已改變，仍會正常顯示審查過期。
+
+[跨工具測試](../../examples/typescript-consumer-v1/handoff.test.mjs)在十二份合成副本中各改一個位元組。Node 必須回傳領域錯誤且不附成功值。Rust 分享報告必須停用執行、回傳結束碼 1、提供一項處理建議，並顯示相同的錯誤代碼與欄位位置，不顯示本機檔名。下表沿用 SDK 的欄位起點。
+
+| 修改版本的欄位 | 錯誤代碼 | 欄位位置 |
+| --- | --- | --- |
+| 故事文件、修訂紀錄 | `narrative.unsupported_version` | `$.schema_version` |
+| 素材對應 | `video_coverage.unsupported_version` | `$.schema_version` |
+| 素材對應中的故事文件 | `narrative.unsupported_version` | `$.narrative_document.schema_version` |
+| 規劃請求 | `planner.unsupported_version` | `$.schema_version` |
+| 請求中的規劃要求 | `brief.unsupported_version` | `$.brief.schema_version` |
+| 既有審查記錄、審查情境 | `review.unsupported_version` | `$.schema_version` |
+| 提案的規劃結果、規劃要求稽核 | `story_review.invalid_proposal_claims` | `$.planning` |
+| 提案內的計畫 | `plan.unsupported_version` | `$.schema_version` |
+| OpenFilm 快照 | `import.unsupported_version` | `$.schemaVersion` |
+
+五種有變動的審查輸入都測試建立和重開兩條路徑。只有重開時要提供既有審查記錄。測試會確認回到原始輸入後，原審查仍然適用，並比對每份檔案的位元組。另一個 Rust 測試修改 V1 提案的執行聲明。由於同一個聲明錯誤有多種可能成因，工具提示同時核對版本與聲明。Schema 和 SDK 的錯誤代碼均未變更。
+
+### 測試證據與 Windows 結束碼
+
+[先加入測試的版本](https://github.com/bynanci/storytelling/commit/7f7f5f40edb456cd63f6e9b019c653ba432efd65)只提示檢查輸入。[Linux](https://github.com/bynanci/storytelling/actions/runs/52089706466/job/161065497023) 有 27 項通過、1 項失敗。[Windows](https://github.com/bynanci/storytelling/actions/runs/52089706466/job/161065496726) 有 26 項通過，同一項失敗，但同一個 PowerShell 步驟接著執行的示範成功，整個工作顯示通過。將原本兩個命令分成[兩個步驟](../../.github/workflows/ci.yml)後，[測試失敗會在示範前中止工作](https://github.com/bynanci/storytelling/actions/runs/52090175560/job/161066926944)。修正後的執行結果另記於 PR。
+
+本次驗證 [#109](https://github.com/bynanci/storytelling/issues/109) 的開發版本。[#113](https://github.com/bynanci/storytelling/issues/113) 仍需在 beta 後用候選版本重跑，補齊安裝、移轉與回復證據，並另做發布決議。
+
 ## 驗證範圍
 
 程式基準為 [PR #173](https://github.com/bynanci/storytelling/pull/173) · [`12cf37f`](https://github.com/bynanci/storytelling/commit/12cf37fe9dd12e9d78499f9555b8e6821212273e)。[T01–T05 驗證](m4-02-transport.zh-TW.md)涵蓋已合併的套件與橋接程式。原提交通過 27 項檢查，合併後的 15 項（[CI 12/12](https://github.com/bynanci/storytelling/actions/runs/51977305632) · [SK-E06 3/3](https://github.com/bynanci/storytelling/actions/runs/51977305739)）也已通過。這些檢查早於本次新增的交接測試。[Rust 工具紀錄](m4-03-handoff.md)涵蓋獨立的交接工具。[既有六項 SDK 工作](../../.github/workflows/ci.yml)會在原有 TypeScript 測試後建置交接工具，並執行這份比對。本機對工作流程的初次檢查因缺少交接工具建置步驟而失敗。更新後確認新增兩步，若移除這兩步則工作流程和原本一致。程式行為與公開介面沒有改變。

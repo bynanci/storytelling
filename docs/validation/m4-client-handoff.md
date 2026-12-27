@@ -33,6 +33,32 @@ display omits the author's reasons. The independent market recap fits
 `hands` and `bowl` into 13 seconds of a 15-second slot, skipping the
 interview. Its selected shots cannot fill a workshop gap.
 
+## When a sender uses a different version
+
+A producer sends a valid V1 review and a newer snapshot. Keep both originals and ask for a compatible export. Changing a version number cannot convert a document. If the proposal or the audit has inconsistent claims, compare the original export and its versions before preparing a new review. An invalid review has no freshness result. A changed target with supported inputs can still produce an ordinary stale result.
+
+The [cross-client test](../../examples/typescript-consumer-v1/handoff.test.mjs) changes one byte in each of twelve synthetic copies. Node must return a domain error without a value. The shared Rust report must keep Execute unavailable, exit 1, suggest one next step and preserve the same code and field path without printing local filenames. The field paths below use the original SDK's diagnostic roots.
+
+| Changed version field | Diagnostic | Path |
+| --- | --- | --- |
+| Narrative, revision ledger | `narrative.unsupported_version` | `$.schema_version` |
+| Coverage | `video_coverage.unsupported_version` | `$.schema_version` |
+| Narrative within coverage | `narrative.unsupported_version` | `$.narrative_document.schema_version` |
+| Planner request | `planner.unsupported_version` | `$.schema_version` |
+| Brief within request | `brief.unsupported_version` | `$.brief.schema_version` |
+| Supplied review record, context | `review.unsupported_version` | `$.schema_version` |
+| Proposal planning result, brief audit | `story_review.invalid_proposal_claims` | `$.planning` |
+| Plan inside proposal | `plan.unsupported_version` | `$.schema_version` |
+| OpenFilm snapshot | `import.unsupported_version` | `$.schemaVersion` |
+
+The test checks both preparation and reopening for the five changed review inputs. Only reopening takes a previously supplied review record. It verifies that the original bundle is current again on unchanged inputs, and compares all saved bytes. A separate Rust test changes an execution claim in a V1 proposal. The same claims diagnostic can indicate several problems, so the app asks the operator to check both version and claims. No schema or SDK error changes.
+
+### Test evidence and Windows exit status
+
+On the [test-first revision](https://github.com/bynanci/storytelling/commit/7f7f5f40edb456cd63f6e9b019c653ba432efd65), the app suggested a generic input check. [Linux](https://github.com/bynanci/storytelling/actions/runs/52089706466/job/161065497023) had 27 passing tests and one failure. [Windows](https://github.com/bynanci/storytelling/actions/runs/52089706466/job/161065496726) had 26 passing and the same failure, but the following example succeeded in that PowerShell step. The job reported success. Splitting those unchanged commands into [two steps](../../.github/workflows/ci.yml) [allowed the failed test to stop the job](https://github.com/bynanci/storytelling/actions/runs/52090175560/job/161066926944) before the example. The PR records the corrected runs.
+
+This tests development builds for [#109](https://github.com/bynanci/storytelling/issues/109). [#113](https://github.com/bynanci/storytelling/issues/113) still needs a candidate-specific rerun after beta, installation, migration and rollback evidence, and an explicit release decision.
+
 ## Scope and evidence
 
 Runtime baseline [PR #173](https://github.com/bynanci/storytelling/pull/173) · [`12cf37f`](https://github.com/bynanci/storytelling/commit/12cf37fe9dd12e9d78499f9555b8e6821212273e). [T01–T05](m4-02-transport.md)

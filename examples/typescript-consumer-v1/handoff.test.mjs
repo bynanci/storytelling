@@ -174,3 +174,127 @@ test('Rust reopens Node bundles and separates stale inputs from invalid evidence
   assert.deepEqual(readdirSync(dir).sort(), [...saved.keys()].sort());
   for (const [name, bytes] of saved) assert.deepEqual(readFileSync(join(dir, name)), bytes);
 });
+
+// Change one version token in a copy. Preserve every other byte, including the
+// embedded OTIO and final newline. Check the intended field independently.
+function futureVersion(file, parents = [], key = 'schema_version') {
+  const original = readFileSync(file, 'utf8');
+  const expected = JSON.parse(original);
+  const parent = parents.reduce((value, name) => value[name], expected);
+  const from = key === 'schemaVersion' ? '1.0.0' : 1;
+  assert.equal(parent[key], from);
+  parent[key] = key === 'schemaVersion' ? '2.0.0' : 2;
+  const token = key === 'schemaVersion'
+    ? /"schemaVersion"\s*:\s*"1\.0\.0"/g
+    : /"schema_version"\s*:\s*1\b/g;
+  for (const match of original.matchAll(token)) {
+    const offset = match.index + match[0].lastIndexOf('1');
+    const copy = original.slice(0, offset) + '2' + original.slice(offset + 1);
+    const changed = JSON.parse(copy);
+    if (parents.reduce((value, name) => value[name], changed)[key] === parent[key]) {
+      assert.deepEqual(changed, expected);
+      return Buffer.from(copy);
+    }
+  }
+  assert.fail('version token missing from the synthetic file');
+}
+
+test('newer inputs stay intact and cannot establish review freshness', async (t) => {
+  const sdk = client();
+  const directory = mkdtempSync(join(tmpdir(), 'storytelling-versions-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const saved = new Map();
+  function select(bytes) {
+    const name = 'private 版本 ' + saved.size + '.json';
+    const file = join(directory, name);
+    writeFileSync(file, bytes, { flag: 'wx', mode: 0o600 });
+    saved.set(name, Buffer.from(bytes));
+    return file;
+  }
+  function domain(result, code, path) {
+    assert.equal(result.ok, false);
+    assert.equal(result.error.layer, 'domain');
+    assert.equal(result.error.code, code);
+    assert.equal(result.error.path, path);
+    assert.ok(!('value' in result));
+  }
+  function rejected(args, code, path) {
+    const text = screen(['--share', ...args], 1);
+    assert.ok(text.includes(code + '  ' + path + '\n'), text);
+    assert.doesNotMatch(text, /Review current|Review stale|binding_sha256|private 版本/);
+    assert.ok(!text.includes(directory));
+    const steps = text.match(/^Next step  .+$/gm);
+    assert.equal(steps?.length, 1);
+    if (code === 'story_review.invalid_proposal_claims') {
+      assert.match(steps[0], /proposal version and planning claims/);
+    } else {
+      assert.match(steps[0], /Keep the original file\. Ask for a compatible export/);
+    }
+  }
+
+  const coverage = sample('workshop.json');
+  const request = sample('market-recap.json');
+  const narrative = fixture('narrative-v1/n03-author-reviewed-v1.json');
+  const ledger = fixture('narrative-v1/n04-revision-history-v1.json');
+  const id = 'shared-observation-change';
+  const rootVersion = '$.schema_version';
+  const narrativeError = 'narrative.unsupported_version';
+  for (const [flag, bytes, call, code, path] of [
+    ['--narrative', futureVersion(narrative), sdk.renderNarrative, narrativeError, rootVersion],
+    ['--impact', futureVersion(ledger), (b) => sdk.queryImpact(b, id), narrativeError, rootVersion],
+    [
+      '--coverage', futureVersion(coverage), sdk.videoCoverage,
+      'video_coverage.unsupported_version', rootVersion,
+    ],
+    [
+      '--coverage', futureVersion(coverage, ['narrative_document']), sdk.videoCoverage,
+      narrativeError, '$.narrative_document.schema_version',
+    ],
+    ['--plan', futureVersion(request), sdk.planStory, 'planner.unsupported_version', rootVersion],
+    [
+      '--plan', futureVersion(request, ['brief']), sdk.planStory,
+      'brief.unsupported_version', '$.brief.schema_version',
+    ],
+  ]) {
+    const file = select(bytes);
+    domain(await call(bytes), code, path);
+    if (flag === '--impact') domain(await sdk.trackRevisions(bytes), code, path);
+    rejected(flag === '--impact' ? [flag, file, id] : [flag, file], code, path);
+  }
+
+  const proposal = fixture('consumer-sdk-v1/proposal-response.json');
+  const snapshot = fixture('openfilm/finite-v1/video-trim.json');
+  const context = fixture('story-review-v1/context.json');
+  const bundle = join(root, 'docs/validation/m4-01-readonly-sdk/baseline-bundle.stdout');
+  const originals = [bundle, proposal, snapshot, context];
+  const read = (paths) => paths.map((path) => readFileSync(path));
+  const before = read(originals);
+  const check = async () => take(await sdk.checkStoryReview(...read(originals)));
+  assert.equal((await check()).current, true);
+  const claims = 'story_review.invalid_proposal_claims';
+  for (const [index, bytes, code, path] of [
+    [0, futureVersion(bundle, ['review']), 'review.unsupported_version', rootVersion],
+    [1, futureVersion(proposal, ['planning']), claims, '$.planning'],
+    [1, futureVersion(proposal, ['planning', 'brief_audit']), claims, '$.planning'],
+    [1, futureVersion(proposal, ['planning', 'plan']), 'plan.unsupported_version', rootVersion],
+    [
+      2, futureVersion(snapshot, [], 'schemaVersion'),
+      'import.unsupported_version', '$.schemaVersion',
+    ],
+    [3, futureVersion(context), 'review.unsupported_version', rootVersion],
+  ]) {
+    const paths = [...originals];
+    paths[index] = select(bytes);
+    domain(await sdk.checkStoryReview(...read(paths)), code, path);
+    rejected(['--check', ...paths], code, path);
+    if (index !== 0) {
+      domain(await sdk.prepareStoryReview(...read(paths.slice(1))), code, path);
+      rejected(['--review', ...paths.slice(1)], code, path);
+    }
+  }
+  assert.equal((await check()).current, true);
+  assert.match(screen(['--share', '--check', ...originals]), /Review current/);
+  assert.deepEqual(read(originals), before);
+  assert.deepEqual(readdirSync(directory).sort(), [...saved.keys()].sort());
+  for (const [name, bytes] of saved) assert.deepEqual(readFileSync(join(directory, name)), bytes);
+});
