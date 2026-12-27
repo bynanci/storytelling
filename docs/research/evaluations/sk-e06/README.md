@@ -19,7 +19,7 @@ All source IDs/revisions are fixtures. A declared author decision in a fixture d
 
 ## Recheck the five captured answers
 
-Use the [capture integrity record](../../validation/sk-e06-capture-integrity.md) for the six questions in #115, the original file list and the limits of the results. Keep later notes here, outside the captured directory.
+Use the [capture integrity record](../../../validation/sk-e06-capture-integrity.md) for the six questions in #115, the original file list and the limits of the results. Keep later notes here, outside the captured directory.
 
 The [umbrella proposal and two bilingual successor cases](../sk-e06-f01-followup-v1/README.md) preserve the original prompt, key, answer, both reviews and R1 data. The expansion request conflicts with the original key. Integrity checks leave the maintainer’s decision and original scores untouched. Both successors remain unrun and cannot be dispatched.
 
