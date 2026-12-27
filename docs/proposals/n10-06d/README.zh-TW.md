@@ -66,7 +66,10 @@ D 目前交付的是**仍有阻擋項目的審閱資料包**。不得加入 Exec
 | D04 · 簽章有效但缺當前可信授權 | 只記數學有效性；authority 仍 blocked。 |
 | D05 · 審閱 proposal A，卻提供 artifact B | 不將呼叫者 hash 提升為 compiler binding；即使簽章有效仍阻擋。 |
 | D06 · Host／profile／target revision 改動 | 重查 Host／target 及目標綁定的審閱／批准。 |
-| D07–D10 · 遺失回應、部分套用、缺少 quiescence、舊回應晚到 | 保留 unknown／partial 與 quarantine；不重送、Undo 或自動重試。 |
+| D07 · 遺失回覆 | 在取得可信查核結果前，保留 `unknown` 與專案隔離。見[操作手冊 EX14](../../validation/m3-06-recovery/README.zh-TW.md)。 |
+| D08 · 看似符合預期，但舊工作仍可能執行 | 即使畫面正確也保留 `unknown`（EX28）。 |
+| D09 · 尚無新的操作決定或核准 | 保留實際觀察到的 `partial`（EX19）或 `not_applied`（EX20）。部分變更須人工核對。明確未套用也不授予重試權。 |
+| D10 · 舊持有人或前一次嘗試的收據晚到 | 保留目前狀態與證據，遲來的回覆不得覆寫紀錄（EX21）。 |
 | D11 · 假設未來證據完整 | 只能標示 `review_packet_complete`；D 沒有執行動作，實際執行仍須另經接受的邊界。 |
 
 重用 [PR #117 既有案例](https://github.com/bynanci/storytelling/blob/aa6b4cf6bfe86295ad43ad1813e8057130d6d1d1/tests/fixtures/execution-contract-v1/cases.json)：EX14（新批准不能解除 unknown）、EX16（遺失回應與完整相關回讀）、EX19（partial）、EX20（baseline 與正向 quiescence）、EX21（晚到 owner／attempt）、EX37（實際來源位元組改變）。這些仍是未來 runtime 的斷言提案；Python 設計檢查不提供 Host／復原執行證據。D 不重複實作引擎，也不標記上述測試已實作。

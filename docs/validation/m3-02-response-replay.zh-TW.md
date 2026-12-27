@@ -3,6 +3,8 @@
 
 [English](m3-02-response-replay.md) · [日誌契約](../migration/M3-02-OPERATION-JOURNAL.md) · [測試](../../crates/storytelling-journal/tests/journal.rs) · [復原議題 #105](https://github.com/bynanci/storytelling/issues/105)
 
+遇到逾時或遺失回覆，先依[操作手冊](m3-06-recovery/README.zh-TW.md)停止派送，記錄未決嘗試與交接所需的證據。
+
 同一次嘗試先收到結果不明的回覆 C，再回讀到不明確的 D。重新開啟日誌後，舊版只比對嘗試資料列最後保存的 D。重送原回覆 C 會得到 `StaleAttempt`，把 D 當回覆送入反而會成功。兩者都沒有改變重試資格。若派送後中斷、從未收到回覆，第一次不明確的回讀也可能被誤認為回覆。
 
 ## 辨認收據

@@ -3,6 +3,8 @@
 
 [繁體中文](m3-02-response-replay.zh-TW.md) · [Contract](../migration/M3-02-OPERATION-JOURNAL.md) · [Tests](../../crates/storytelling-journal/tests/journal.rs) · [Recovery #105](https://github.com/bynanci/storytelling/issues/105)
 
+For a timeout or a lost reply, use the [operator runbook](m3-06-recovery/README.md) to stop dispatch, identify the unresolved attempt and prepare a private handoff.
+
 An editor reply may be delivered twice. For the current operation and attempt,
 record an unknown response C, then an ambiguous readback D. Reopen the journal.
 Previously the attempt row remembered D. Replaying C failed with `StaleAttempt`

@@ -66,7 +66,10 @@ Do not overwrite an earlier observation with a late reply or update its source r
 | D04 · valid signature without current trusted authorization | Record mathematical validity only; authority remains blocked. |
 | D05 · proposal A reviewed, artifact B supplied | Do not promote caller hashes to compiler binding; block on the mismatch even if the signature verifies. |
 | D06 · changed host/profile/target revision | Host/target and target-bound review/approval evidence must be rechecked. |
-| D07–D10 · lost reply, partial state, missing quiescence, late old reply | Preserve unknown/partial and quarantine, no resend, Undo or automatic retry. |
+| D07 · Lost reply | Keep `unknown` and the project guard until authoritative reconciliation. See [EX14](../../validation/m3-06-recovery/README.md#thirteen-paper-exercises). |
+| D08 · Expected state visible while old work may still run | Keep `unknown` even if the project looks correct (EX28). |
+| D09 · No fresh operator action or approval | Keep the actual `partial` (EX19) or `not_applied` (EX20) observation. A partial effect requires manual reconciliation. A negative observation grants no retry. |
+| D10 · Late receipt from a former owner or attempt | Preserve the current state and evidence. Never overwrite them with the late response (EX21). |
 | D11 · hypothetical future complete evidence | Label only `review_packet_complete`; D still has no execution action. Actual future execution remains a separate accepted boundary. |
 
 Reuse [PR #117's existing cases](https://github.com/bynanci/storytelling/blob/aa6b4cf6bfe86295ad43ad1813e8057130d6d1d1/tests/fixtures/execution-contract-v1/cases.json): EX14 (fresh approval cannot clear unknown), EX16 (lost reply plus complete correlated readback), EX19 (partial), EX20 (baseline plus positive quiescence), EX21 (late owner/attempt), and EX37 (changed actual source bytes). These remain proposed runtime assertions; the Python design-integrity checker supplies no host/recovery execution. D does not duplicate that engine or mark those tests implemented.
