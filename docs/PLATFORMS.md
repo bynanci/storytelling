@@ -40,9 +40,50 @@ npx skills add ./node_modules/@bynanci/storytelling/skills/storytelling --skill 
 
 1. Run `npx skills list`. Check that the list contains `storytelling`.
 2. Commit `package.json` and `package-lock.json`. Other contributors can install the same revision from the lockfile.
-3. After an update, repeat the second command to replace the copy.
+3. For an existing installation, [check the copies](#copy-lifecycle) before updating or restoring.
 
 The first command is sufficient to read the guides or run the Python scripts. Build the optional Rust command-line interface (CLI) separately from source. The install example uses GitHub. Installation by package name requires publication to the npm registry.
+
+<a id="copy-lifecycle"></a>
+
+### Update, restore or remove project copies
+
+A team can install the new package and still see the old starting prompt.
+With `--copy`, Codex and Claude Code each read a separate directory. The
+package version alone cannot identify a development revision.
+
+1. **Before changing anything**, record the approved Git commit, preserve the
+   matching `package.json`, `package-lock.json` and package source, and back up
+   both skill folders outside agent discovery paths. Keep project data and
+   local edits. In a POSIX shell compare each copy with the installed dependency.
+
+   ```sh
+   skill=node_modules/@bynanci/storytelling/skills/storytelling
+   diff -qr "$skill/." .agents/skills/storytelling/.
+   diff -qr "$skill/." .claude/skills/storytelling/.
+   ```
+
+   Stop if a directory is missing, shared, linked or locally changed. Resolve
+   those differences with its owner. This procedure covers two verified
+   project copies only. Skip targets that were never installed.
+2. **Update** the dependency to the approved revision in the project. Review
+   the lockfile change. Repeat the `skills add` command above for the original
+   targets. Compare each folder again. A clean comparison prints nothing.
+3. **Restore** a saved revision in a clean working copy. Restore the matching
+   package manifest and lockfile together, with the original package source
+   available. Run `npm ci` there. It replaces that working copy’s
+   `node_modules`. Compare existing agent copies with the outgoing revision
+   before replacing them. Repeat the copy step from the restored dependency
+   and verify the two folders against it.
+4. **Remove** the npm dependency with `npm uninstall --save-dev @bynanci/storytelling`.
+   Review both package files. The separate agent copies remain. To retire
+   those too, move only the reviewed Storytelling folders to your backup
+   outside the discovery paths. Recheck the project’s skill list. Keep
+   unrelated skills, shared configuration and project files intact.
+
+The [development exercise](validation/sk-d01-copy-lifecycle.md) uses local
+tarballs in disposable projects. It covers neither account-wide installs nor
+the linked preview sync mode below.
 
 <a name="從-npm-依賴同步選用"></a>
 <a name="optional-dependency-sync--選用依賴同步"></a>
