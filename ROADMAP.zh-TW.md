@@ -10,6 +10,8 @@ Storytelling 的第一個跨媒體目標是讓作者能改稿。試想一張活�
 
 ## 現有功能
 
+**減少不必要的選擇。** 起稿時，每項需求先交一份可改的稿子。需要比較時，保留作者指定的版本數。[粗剪交接](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)有待辦時，先指出一件可以處理的事，再列出完整清單。
+
 | 入口 | 可以交付的成果 | 如何查證 |
 | --- | --- | --- |
 | Storytelling Skill | 依受眾、目的與素材起草。可交給支援 Agent Skills 的工具，也可照 Markdown 手動操作。 | [八種敘事樣板](skills/storytelling/references/multimodal-templates.zh-TW.md)與[修傘工作坊](skills/storytelling/references/workshop-demo.zh-TW.md) |

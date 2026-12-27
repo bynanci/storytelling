@@ -12,6 +12,8 @@ See [product tracker #114](https://github.com/bynanci/storytelling/issues/114) f
 
 ## Product objective
 
+**Reduce unnecessary choices.** Start with one editable draft for each requested output. Preserve the requested range when comparing versions. A [rough-cut handoff](examples/consumer-sdk-v1/HANDOFF.md) with open items suggests one next step before listing every item.
+
 | Entry point | What you can do | Evidence |
 | --- | --- | --- |
 | Storytelling skill | Draft from a purpose, an audience and source material. Use an agent or follow the Markdown instructions by hand. | [Eight templates](skills/storytelling/references/multimodal-templates.md) and [workshop](skills/storytelling/references/workshop-demo.md) |

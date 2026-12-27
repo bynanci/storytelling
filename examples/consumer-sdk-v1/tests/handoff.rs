@@ -70,7 +70,14 @@ fn ro02_valid_gap_and_complete_coverage_have_distinct_outcomes() {
         let file = fixture("narrative-video-coverage-v1").join(name);
         let text = inspect(&["--coverage".as_ref(), file.as_os_str()], 0);
         assert!(text.contains(expected), "{text}");
-        assert!(text.find("S02@1").unwrap() < text.find("S03@1").unwrap());
+        // A recommendation can mention a later unit before the ordered rows.
+        let (_, rows) = text.split_once("[Declared coverage]\n").unwrap();
+        assert!(rows.find("\n  S02@1  ").unwrap() < rows.find("\n  S03@1  ").unwrap());
+        if name == "valid-unresolved.json" {
+            assert_eq!(first_step(&text), "Check the missing shot for S03@1.");
+        } else {
+            assert!(!text.contains("Next step"));
+        }
         assert!(text.contains("Media unverified"));
     }
 }
@@ -94,6 +101,10 @@ fn ro01_sources_and_direct_impact_keep_authorship_visible() {
         assert!(shared.contains(id), "{shared}");
     }
     let detail = impact("b-only-detail-change");
+    assert_eq!(
+        first_step(&detail),
+        "Recheck C01@1 in illustration-close@3."
+    );
     assert!(
         !detail.contains("oral@") && !detail.contains("illustration-wide@"),
         "{detail}"
@@ -168,6 +179,10 @@ fn ro04_conflict_explains_which_selection_to_revisit_and_keeps_the_gap() {
         assert!(text.contains(fact), "{text}");
     }
     assert!(!text.contains("Total  ") && !text.contains("Review current"));
+    assert_eq!(
+        first_step(&text),
+        "Resolve the conflicting selections in the brief."
+    );
 }
 
 struct Workspace(PathBuf);
@@ -301,6 +316,10 @@ fn ro05_compare_the_original_bundle_to_each_change_in_isolation() {
     }
     let appended = dir.write("appended", [PROPOSAL, b"\n"].concat());
     let whitespace = compare(&appended, &c);
+    assert_eq!(
+        first_step(&whitespace),
+        "Compare the original proposal bytes, including any final newline."
+    );
     assert!(
         whitespace.contains("Stale fields  artifact\n"),
         "{whitespace}"
@@ -554,11 +573,31 @@ fn a_failed_comparison_leaves_no_summary_of_the_previous_review() {
         )
     };
     let text = check(&next, 0);
+    assert_eq!(
+        first_step(&text),
+        "Check whether read-only-next is the intended target revision."
+    );
+    let other = dir.write(
+        "other",
+        CONTEXT
+            .replace("read-only", "edit-42")
+            .replace("synthetic-project", "second-project"),
+    );
+    let changed = check(&other, 0);
+    assert_eq!(
+        first_step(&changed),
+        "Confirm which project the review belongs to."
+    );
+    assert!(changed.contains("context.project_id, context.target_revision"));
     assert!(
         text.contains("Recheck review  context.target_revision")
             && !text.contains("Prepared target")
     );
     let text = check(&bad, 1);
+    assert_eq!(
+        first_step(&text),
+        "Check the input in [Supplied review bundle]."
+    );
     assert!(
         text.contains("Check input  Supplied review bundle"),
         "{text}"
@@ -619,6 +658,10 @@ fn review_limits_preserve_the_first_sdk_diagnostic() {
 fn market_recap_reports_the_missed_target_and_why_interview_was_skipped() {
     let input = root("examples/consumer-sdk-v1/scenarios/market-recap.json");
     let text = inspect(&["--plan".as_ref(), input.as_os_str()], 0);
+    assert_eq!(
+        first_step(&text),
+        "Compare the 13 s cut with the 15 s target."
+    );
     for fact in [
         "hands  [2/1, 10/1) s",
         "bowl  [1/1, 6/1) s",
@@ -682,6 +725,7 @@ fn review_surfaces_declared_loss_choices_and_the_effect_of_an_artifact_change() 
         "{text}"
     );
     assert!(text.contains("Compare the exact proposal bytes") && !text.contains("Review current"));
+    assert_eq!(first_step(&text), "Recheck the declared loss choices.");
 }
 
 #[test]
@@ -709,6 +753,10 @@ fn invalid_comparisons_identify_which_local_selection_to_fix() {
         "{text}"
     );
     assert!(!text.contains("Prepared target") && !text.contains("Review current"));
+    assert_eq!(
+        first_step(&text),
+        "Check the selected --against context file."
+    );
 }
 
 #[test]
@@ -778,4 +826,137 @@ fn an_explicit_unicode_file_name_with_spaces_stays_private() {
 fn an_explicit_non_unicode_file_name_is_not_converted_to_text() {
     use std::os::unix::ffi::OsStrExt;
     check_file_name(OsStr::from_bytes(b"PRIVATE-TEST-\xff.json"));
+}
+
+// A single recommendation must precede the complete list, in either language.
+fn first_step(text: &str) -> &str {
+    let mut steps = text.lines().filter_map(|line| {
+        line.strip_prefix("Next step  ")
+            .or_else(|| line.strip_prefix("建議先做  "))
+    });
+    let first = steps.next().expect("missing first step");
+    assert!(steps.next().is_none(), "{text}");
+    let list = text
+        .find("[Follow-up]")
+        .or_else(|| text.find("[待辦]"))
+        .unwrap();
+    assert!(text.find(first).unwrap() < list, "{text}");
+    first
+}
+
+#[test]
+fn one_step_for_a_busy_handoff_and_none_for_a_clear_report() {
+    let report = inspect(&["--demo".as_ref()], 0);
+    assert_eq!(
+        first_step(&report),
+        "Check whether read-only-next is the intended target revision."
+    );
+    let zh = inspect(&["--zh-tw".as_ref(), "--demo".as_ref()], 0);
+    assert_eq!(first_step(&zh), "確認這次是否要審查 read-only-next。");
+    for text in [
+        inspect(&["--demo".as_ref(), "complete".as_ref()], 0),
+        inspect(
+            &["--zh-tw".as_ref(), "--demo".as_ref(), "complete".as_ref()],
+            0,
+        ),
+        inspect(&["--help".as_ref()], 0),
+        inspect(&["--unknown".as_ref()], 2),
+    ] {
+        assert!(
+            !text.contains("Next step") && !text.contains("建議先做"),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn the_first_missing_unit_wins_over_a_separate_duration_gap_in_either_order() {
+    let workshop = root("examples/consumer-sdk-v1/scenarios/workshop.json");
+    let market = root("examples/consumer-sdk-v1/scenarios/market-recap.json");
+    let coverage = workshop.as_os_str();
+    let plan = market.as_os_str();
+    for args in [
+        ["--coverage".as_ref(), coverage, "--plan".as_ref(), plan],
+        ["--plan".as_ref(), plan, "--coverage".as_ref(), coverage],
+    ] {
+        let report = inspect(&args, 0);
+        assert_eq!(first_step(&report), "Check the missing shot for oven@1.");
+        assert!(report.contains("serve@1") && report.contains("Check duration"));
+    }
+    let zh = inspect(
+        &[
+            "--zh-tw".as_ref(),
+            "--share".as_ref(),
+            "--coverage".as_ref(),
+            coverage,
+            "--plan".as_ref(),
+            plan,
+        ],
+        0,
+    );
+    assert_eq!(first_step(&zh), "確認 oven@1 缺少的鏡頭。");
+    assert!(zh.contains("serve@1") && zh.contains("請確認片長"));
+    assert!(!zh.contains("請補拍") && !zh.contains("學員入鏡"));
+}
+
+#[test]
+fn a_late_unreadable_selection_takes_priority_without_exposing_the_path() {
+    let dir = Workspace::new();
+    let missing = dir.0.join("PRIVATE-unreadable");
+    let coverage = root("examples/consumer-sdk-v1/scenarios/workshop.json");
+    let report = inspect(
+        &[
+            "--share".as_ref(),
+            "--coverage".as_ref(),
+            coverage.as_os_str(),
+            "--plan".as_ref(),
+            missing.as_os_str(),
+        ],
+        3,
+    );
+    assert_eq!(first_step(&report), "Check the selected request file.");
+    assert!(
+        report.contains("Missing units  2/3")
+            && report.contains("Check input  Independent planner request")
+    );
+    assert!(!report.contains("PRIVATE") && !report.contains("請補拍"));
+}
+
+#[test]
+fn a_fractional_target_stays_exact_in_the_first_step() {
+    let dir = Workspace::new();
+    let input = root("examples/consumer-sdk-v1/scenarios/market-recap.json");
+    let mut request: serde_json::Value = serde_json::from_slice(&fs::read(input).unwrap()).unwrap();
+    request["brief"]["preferences"]["target_duration"] =
+        serde_json::json!({"numerator":"29","denominator":"2"});
+    let file = dir.write("fractional", serde_json::to_vec(&request).unwrap());
+    let report = inspect(
+        &["--zh-tw".as_ref(), "--plan".as_ref(), file.as_os_str()],
+        0,
+    );
+    assert_eq!(
+        first_step(&report),
+        "核對提案片長 13 秒和目標 29/2 秒的差距。"
+    );
+    assert!(report.contains("總長  13/1 s") && report.contains("未達目標  29/2 s"));
+}
+
+#[test]
+fn two_failed_inputs_follow_report_order_without_exposing_either_name() {
+    let dir = Workspace::new();
+    let a = dir.0.join("PRIVATE-A");
+    let b = dir.0.join("PRIVATE-B");
+    let report = inspect(
+        &[
+            "--zh-tw".as_ref(),
+            "--plan".as_ref(),
+            b.as_os_str(),
+            "--coverage".as_ref(),
+            a.as_os_str(),
+        ],
+        3,
+    );
+    assert_eq!(first_step(&report), "檢查「素材對應聲明」選取的檔案。");
+    assert!(!report.contains("PRIVATE"));
+    assert_eq!(report.matches("請檢查輸入").count(), 2);
 }

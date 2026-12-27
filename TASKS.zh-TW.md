@@ -28,6 +28,7 @@
 ## 安裝與散布
 
 - [x] **SK-D01**　在新專案中從 GitHub 安裝 Skill，或透過 npm 加為開發依賴。兩種方式提供相同的 Skill 檔案。[安裝指南](docs/PLATFORMS.zh-TW.md) · [SK-R01 驗收](docs/REQUIREMENTS.zh-TW.md#skill-distribution)
+- [x] **M4-R03.5／SK-R01 · 先給一個起點。** 安裝後的預設提示只要一份大綱。[交接工具](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)有待辦時，先建議一件事，再列全部明細。詳見[自動檢查與限制](docs/validation/m4-03-handoff.md#one-starting-point)。
 
 維護者另行決定是否發布至公開套件登錄站。
 

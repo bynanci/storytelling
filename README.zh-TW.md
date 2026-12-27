@@ -8,6 +8,16 @@ Storytelling 是一套開源敘事工具。作者可以用同一份素材起草�
 
 專案的入口是 **Agent Skill**，也就是 AI 助理可載入的一組指引。你可以在 Codex 或 Claude Code 使用這組指引。你也可以直接閱讀 Markdown，依步驟整理素材。[開啟敘事指引](skills/storytelling/SKILL.zh-TW.md)
 
+**先給素材，說明要給誰看。** 不必先挑樣板或風格，每項需求先拿到一份可修改的稿子。
+
+> 幫我邀請鄰居參加週六的修傘工作坊，提醒大家帶一把傘。
+
+**初稿**
+
+週六一起來修傘吧！請帶一把需要修理的傘來參加社區工作坊。
+
+想比較兩種寫法時，指定兩版就能一起看。只有筆記、沒指定形式時，會先整理成簡短口述大綱。[粗剪交接工具](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)也沿用這個原則，在完整待辦前先指出一件值得先做的事。
+
 <a name="why-storytelling"></a>
 
 ## 為什麼需要 Storytelling？

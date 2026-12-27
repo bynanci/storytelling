@@ -280,6 +280,8 @@ The [distribution test](../scripts/test_skill_distribution.py) creates an npm ta
 It compares the installed files with the source.
 See the [platform guide](PLATFORMS.md) for activation, checks and updates.
 
+**M4-R03.5 / SK-R01 · One starting point.** The [installed starter](../skills/storytelling/agents/openai.yaml) asks for a single short outline. Preserve explicitly requested formats, comparisons and brainstorms. In the read-only app suggest exactly one action when the follow-up list has items, otherwise none. Keep the full list, diagnostics, exact times, share restrictions and exit codes. See the [test record](validation/m4-03-handoff.md#one-starting-point).
+
 <a name="驗證能證明什麼"></a>
 
 ## Evidence levels
