@@ -24,6 +24,14 @@ attempt number, current executor and fence epoch and changes the operation to
 that commit, recovery treats the operation as unknown even if the host call may
 not yet have started. This deliberate false uncertainty prevents a blind replay.
 
+## Renewing an active lease
+
+For one intent, owner and epoch, `renew` can extend the deadline. A valid
+renewal with the same or an earlier deadline succeeds without changing the row.
+A shorter heartbeat cannot release the lease. A request at the deadline is
+already expired. Invalid inputs, stale owners and terminal observations still
+fail before any update. See [the two-connection and restart cases](../validation/m3-02-lease-renewal.md).
+
 ## States and recovery
 
 ```text

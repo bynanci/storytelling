@@ -137,6 +137,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 - [x] **M3-JL02／JL04／JL06 歷史 readback 維護。**[實際 RED／GREEN](docs/validation/m3-02-historical-readback.zh-TW.md)重現舊 NotApplied 在新 ambiguous 後解鎖重試；依種類／operation／attempt 查歷史收據，維持當前 snapshot 與次數預算，17 項日誌測試通過。這是無 Host 的有限修正；最終 hosted 結果見 PR，正式 authority 及 #105 復原仍待完成。
 
 - [x] **M3-JL02／JL04／JL06 回覆重送。** [回歸測試與停止條件](docs/validation/m3-02-response-replay.zh-TW.md)涵蓋回讀後的遲到回覆、重新開啟與舊租約。正式復原仍由 #105 追蹤。
+- [x] **M3-JL03／JL06 續約。** [延遲送達與提早接手測試](docs/validation/m3-02-lease-renewal.zh-TW.md)涵蓋兩個連線與重開資料庫。較短的續約無法提早交出執行權。#105 仍須驗證主機上的請求是否已停止。
 
 - [x] **M3-JL02／M3-JL06 維護。**[首次回讀紀錄修正](docs/validation/m3-02-readback-receipt-collision.zh-TW.md)已由 [PR #137](https://github.com/bynanci/storytelling/pull/137) 以 `5bbe80d` 合併，保存實際 RED／GREEN；最終 head 及合併後各六項 CI 均通過。僅完成 receipt 碰撞修正，不變更執行權限。
 
