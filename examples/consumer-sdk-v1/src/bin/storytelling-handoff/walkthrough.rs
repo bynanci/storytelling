@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Fixed lessons from two independent synthetic runs. No project or journal input.
+//! Fixed historical lessons and a separate practice case. No project or journal input.
 //! The handoff process tests compare these details with the archived evidence.
 use crate::report::{Priority, Report};
 use std::ffi::OsString;
@@ -8,6 +8,7 @@ pub enum Walkthrough {
     Import,
     LostReply,
     Readback,
+    OwnerConflict,
 }
 
 impl Walkthrough {
@@ -22,6 +23,7 @@ impl Walkthrough {
             "import" => Some(Self::Import),
             "lost-reply" => Some(Self::LostReply),
             "readback" => Some(Self::Readback),
+            "owner-conflict" => Some(Self::OwnerConflict),
             _ => None,
         }
     }
@@ -29,16 +31,48 @@ impl Walkthrough {
     pub fn show(self, mut report: Report) -> (String, u8) {
         let language = report.lang;
         let tr = |en, zh| language.text(en, zh);
-        report.line(tr(
-            "Historical walkthrough · synthetic inputs · No edit ran in this session",
-            "歷史示範 · 合成資料 · 本次沒有執行剪輯",
-        ));
-        report.line(tr(
-            "FilmCraft 0.18.0 · Linux · picture only · 25/1 fps",
-            "FilmCraft 0.18.0 · Linux · 僅含畫面 · 25/1 fps",
-        ));
+        if matches!(self, Self::OwnerConflict) {
+            report.line(tr(
+                "Practice only · No live ownership check · No edit ran",
+                "紙上演練 · 未查核實際持有人 · 本次沒有執行剪輯",
+            ));
+        } else {
+            report.line(tr(
+                "Historical walkthrough · synthetic inputs · No edit ran in this session",
+                "歷史示範 · 合成資料 · 本次沒有執行剪輯",
+            ));
+            report.line(tr(
+                "FilmCraft 0.18.0 · Linux · picture only · 25/1 fps",
+                "FilmCraft 0.18.0 · Linux · 僅含畫面 · 25/1 fps",
+            ));
+        }
         let after_header = report.text.len();
         match self {
+            Self::OwnerConflict => {
+                report.line(tr(
+                    "\n[New request] A second editor uses another name for the same project.",
+                    "\n[新請求] 第二位剪輯師改用同一專案的另一個名稱。",
+                ));
+                report.line("EX13 · rejected · execution.writer_conflict");
+                report.line(tr(
+                    "The refusal applies only to the second request.",
+                    "只有第二筆請求遭拒。",
+                ));
+                report.line(tr(
+                    "\n[Earlier attempt] A restart or new approval cannot settle a missing reply.",
+                    "\n[先前嘗試] 重啟或重新核准都不能補上遺失的回覆。",
+                ));
+                report.line("EX14 · unknown · execution.unknown_outcome");
+                let summary = tr(
+                    "Keep the project isolated until the earlier attempt is reconciled.",
+                    "原始嘗試的結果釐清前，請保持專案隔離。",
+                );
+                let step = tr(
+                    "Do not resend. Ask the current owner to check the original attempt.",
+                    "不要重送。請目前的持有人查核原始嘗試。",
+                );
+                report.follow_up(Priority::Review, summary.into(), step.into());
+            }
             Self::Import => {
                 report.line(tr("\n[M1-03 · Successful import]", "\n[M1-03 · 匯入成功]"));
                 report.line(tr(
