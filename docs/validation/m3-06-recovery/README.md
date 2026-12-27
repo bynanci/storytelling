@@ -122,3 +122,5 @@ Run `python3 -B docs/validation/m3-06-recovery/test_runbook.py -v` to compare
 the two tables with the design inventory. See [test scope](checks.md).
 Production interruption tests, actual host observations and independent
 operator evidence remain open under #103–#106.
+
+The [worker exit tests](interruptions.md) exercise temporary SQLite records and a simulated edit. They do not contact a host.
