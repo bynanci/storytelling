@@ -116,6 +116,10 @@ No receipt · Readback unavailable · Recovery unavailable",
             "用法 · 選 --demo 示範，或組合下列獨立區段",
         ));
         self.line("storytelling-handoff [--zh-tw] [--share] (--help | --demo [complete] | ...)");
+        self.line(self.lang.text(
+            "  Historical walkthroughs · --demo import | --demo lost-reply | --demo readback",
+            "  歷史示範 · --demo import | --demo lost-reply | --demo readback",
+        ));
         self.line(
             "  --coverage FILE\n  --impact LEDGER CHANGE_ID\n  --narrative FILE\n  --plan REQUEST",
         );
