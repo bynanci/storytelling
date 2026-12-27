@@ -161,6 +161,7 @@ The user authorized merging completed PRs after all required checks pass on the 
 - <a id="m3-01p2-selected-proposal-to-read-only-otio"></a>[M3-01/P2 OTIO review](docs/delivery/VIDEO_TASK_HISTORY.md#m3-01p2-selected-proposal-to-read-only-otio)
 - <a id="m3-02-sqlite-operation-journal--accepted-bounded-storage-slice"></a>[M3-02 operation journal](docs/delivery/VIDEO_TASK_HISTORY.md#m3-02-sqlite-operation-journal--accepted-bounded-storage-slice)
 - <a id="m3-03-filmcraft-executionreadback--bounded-proof-only"></a>[M3-03 host readback](docs/delivery/VIDEO_TASK_HISTORY.md#m3-03-filmcraft-executionreadback--bounded-proof-only)
+- [M3-07 / #106 support limits and six pending checks](docs/validation/m3-07-filmcraft/README.md). No production write profile. Qualification still depends on #104 and #105.
 - <a id="not-in-the-current-backlog"></a>[Deferred work](docs/delivery/VIDEO_TASK_HISTORY.md#not-in-the-current-backlog)
 - <a id="openfilm-to-rust-transfer-ledger--2026-11-07"></a>[Historical source transfer](docs/delivery/VIDEO_TASK_HISTORY.md#openfilm-to-rust-transfer-ledger--2026-11-07)
 

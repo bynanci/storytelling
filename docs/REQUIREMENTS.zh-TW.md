@@ -280,6 +280,8 @@ The [M3-03 profile](migration/M3-03-ISOLATED-FILMCRAFT.md) and
 test-only execution/readback slice. It does not add a product executor command,
 trusted approval, retry policy or cross-platform FilmCraft support.
 
+[M3-07／#106 支援範圍](validation/m3-07-filmcraft/README.zh-TW.md)區分 M1-H03–04 的預覽與 M3-XE01–06 的單鏡頭證據。六項候選版本檢查仍需實際原生狀態、操作員比對及維護者決議。
+
 | ID | Acceptance | Implementation | Regression evidence |
 | --- | --- | --- | --- |
 | M3-XE01 | Regenerate and freshness-check the selected proposal, snapshot, context and exact OTIO bytes before a synthetic host operation | Pinned integration oracle | `isolated_import_with_lost_reply_is_journaled_unknown_then_resolved_by_native_readback`; machine evidence |
