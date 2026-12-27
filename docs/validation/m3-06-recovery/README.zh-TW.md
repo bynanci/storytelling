@@ -65,3 +65,5 @@
 [回覆重送紀錄](../m3-02-response-replay.zh-TW.md)區分回覆 C 和較晚的不明確回讀 D。重送 C 只會得到目前快照。單獨一筆 D 不能充當回覆。兩者都不授予再次剪輯的權限。
 
 以 `python3 -B docs/validation/m3-06-recovery/test_runbook.py -v` 將兩表與設計案例核對。詳見[測試範圍](checks.md)。正式中斷測試、實機觀察及獨立操作人員證據仍待 #103–#106 完成。
+
+[子程序中斷測試](interruptions.zh-TW.md)使用暫存 SQLite 日誌與模擬剪輯，不連接剪輯器。

@@ -319,3 +319,66 @@ fn duplicate_or_foreign_effects_cannot_look_complete() {
         assert_eq!(observe(&db.0, true).0, ReadbackResult::Ambiguous);
     }
 }
+
+#[test]
+fn failed_event_insert_rolls_back_state_but_never_the_external_effect() {
+    let db = Sandbox::new("storage");
+    let mut j = db.open();
+    j.prepare(&intent(), 100).unwrap();
+    let lease = j.claim(OP, "original", 101, 50).unwrap();
+    let ready = j.get(OP).unwrap().unwrap();
+    let history = j.history(OP).unwrap();
+
+    // Fail the final insert after the attempt and operation rows were updated.
+    let fault = rusqlite::Connection::open(db.0.join("operations.sqlite")).unwrap();
+    fault
+        .execute_batch(
+            "CREATE TRIGGER fail_start BEFORE INSERT ON journal_events
+             WHEN NEW.kind = 'attempt_started' BEGIN
+                 SELECT RAISE(ABORT, 'synthetic marker failure');
+             END;
+             CREATE TRIGGER fail_finish BEFORE INSERT ON journal_events
+             WHEN NEW.kind = 'readback_recorded' BEGIN
+                 SELECT RAISE(ABORT, 'synthetic readback failure');
+             END;",
+        )
+        .unwrap();
+    assert_eq!(
+        try_cut(&mut j, &lease, 102, &db.0),
+        Err(JournalError::Storage)
+    );
+    assert_eq!(j.get(OP).unwrap().unwrap(), ready);
+    assert_eq!(j.history(OP).unwrap(), history);
+    assert_eq!(fs::read(db.0.join("effects")).unwrap(), b"");
+    fault.execute_batch("DROP TRIGGER fail_start").unwrap();
+    assert_eq!(try_cut(&mut j, &lease, 103, &db.0), Ok(1));
+    let response = DispatchResponse::Unknown;
+    let snapshot = j
+        .record_response(&lease, 1, response, 104, &digest(b"lost"))
+        .unwrap();
+    let history = j.history(OP).unwrap();
+    let (result, hash) = observe(&db.0, true);
+    assert_eq!(result, ReadbackResult::Applied);
+    assert_eq!(
+        j.record_readback(&lease, 1, result, 105, &hash),
+        Err(JournalError::Storage)
+    );
+    drop(j);
+    fault.execute_batch("DROP TRIGGER fail_finish").unwrap();
+    drop(fault);
+
+    let mut j = db.open();
+    assert_eq!(j.get(OP).unwrap().unwrap(), snapshot);
+    assert_eq!(snapshot.state, OperationState::OutcomeUnknown);
+    assert_eq!(j.history(OP).unwrap(), history);
+    let current = j.claim(OP, "reader", 200, 50).unwrap();
+    assert_eq!(
+        try_cut(&mut j, &current, 201, &db.0),
+        Err(JournalError::OutcomeRequiresReadback)
+    );
+    let (observed, evidence) = observe(&db.0, true);
+    j.record_readback(&current, 1, observed, 202, &evidence)
+        .unwrap();
+    drop(j);
+    check_final(&db, OperationState::AppliedObserved, b"cut", 1);
+}
