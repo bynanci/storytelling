@@ -178,6 +178,7 @@ Use [#115](https://github.com/bynanci/storytelling/issues/115) as the umbrella. 
 
 - [x] **SK-E06 captured text exercises.** Frozen scoped Skill hashes, five raw responses and filled records, two separate AI reviews, an F01 adjudication draft and the prepared F02 full-layout packet (28 files/79 links) retained. No aggregate success rate or human/Host/G2 acceptance; #115 remains Open.
 
+- [x] **SK-E06 / #115 capture integrity.** [Restore both archived guides](docs/validation/sk-e06-capture-integrity.md), retain follow-up links outside the capture and check all 32 files against the original manifest. No new model or human observation.
 - [x] **SK-E06-F02 offline layout automation.** [Observed RED/GREEN and source review](docs/validation/sk-e06-layout-preflight.md) cover the explicit bounded preflight, 27 layout tests, original 14 packet tests, independent length/CRC checks and linear link scanning. Full Python discovery with an explicit native binary passed 149/149 locally; the three-OS packet workflow includes the new checks. The original packet/answers remain unchanged, can_dispatch stays false, and F01/#121/#122/human/Host gates remain open.
 
 - [ ] **SK-E06-F01 scope adjudication proposal.** [Versioned disposition and two bilingual successor cases](docs/research/evaluations/sk-e06-f01-followup-v1/README.md) preserve original evidence and leave overall applicability disputed; no new dispatch is authorized. Maintainer disposition remains pending; #121/#122 and human/Host gates remain separate.
