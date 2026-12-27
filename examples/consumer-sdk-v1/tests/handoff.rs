@@ -103,6 +103,18 @@ fn distinguishes_document_scope_before_reusing_unit_numbers() {
     assert!(text.contains("unit-1@1 (supplied_observation)"));
     assert!(!text.contains("Different documents or revisions"));
     assert!(!text.contains("Matching labels alone"));
+    let other = inspect(
+        &[
+            "--coverage".as_ref(),
+            coverage.as_os_str(),
+            "--narrative".as_ref(),
+            invalid.as_os_str(),
+        ],
+        1,
+    );
+    assert!(other.contains("unit-1@1  Missing footage"));
+    assert!(!other.contains("Different documents or revisions"));
+    assert!(!other.contains("Matching labels alone"));
     assert_eq!(fs::read(&coverage).unwrap(), source);
     for (path, bytes) in before {
         assert_eq!(fs::read(path).unwrap(), bytes);

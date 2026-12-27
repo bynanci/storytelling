@@ -36,6 +36,7 @@ pub fn narrative(r: &mut Report, bytes: &[u8]) -> Result<()> {
             }
         }
     }
+    r.narrative_source = Some((document.document_id, document.document_revision));
     Ok(())
 }
 
@@ -214,6 +215,7 @@ pub fn coverage(r: &mut Report, bytes: &[u8]) -> Result<()> {
     for diagnostic in result.diagnostics {
         r.line(&format!("  {}  {}", diagnostic.code, diagnostic.path));
     }
+    r.coverage_source = Some((story.document_id.clone(), story.document_revision));
     Ok(())
 }
 
