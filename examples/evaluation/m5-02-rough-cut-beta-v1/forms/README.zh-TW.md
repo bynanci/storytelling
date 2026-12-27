@@ -21,3 +21,12 @@
 - `summary.csv`：附分母報計數；未知不可當成零。
 
 規程定義計算方式與決策門檻。CSV 本身不能證明來源事實、參與者身分或人工核准。
+
+## 核對第二次使用 S 的專案
+
+使用 `follow-up.csv` 私人副本，保留原有 25 欄。未觀察到的資料留白，分開記錄拒絕、未回覆、退出及缺少證據。邀請紀錄或預定分派都無法證明實際場次的情況。
+
+1. 招募前記錄研究採用的時鐘、時區，以及完成第二個條件後第 14–28 天的起訖界線。逐一核對開始時間 `session_start_private` 和結束時間 `session_end_private`。若第 28 天開始、第 29 天才提交，即使只花 45 分鐘以內，仍已超出期限。缺少結束時間時，完成時間尚未核實。另列作者工時秒數與逾時狀態。
+2. 將實際素材包 `actual_pack` 與預定的 `assigned_other_pack` 及主要試用分派比對。原先使用 A 者回訪用 B，原先使用 B 者回訪用 A。使用全新隔離副本。即使開錯包，也保留原分派。
+3. 將實際的 `storytelling_build_sha256`、`host_profile_id` 和 `direct_host_build_sha256` 與私人凍結憑據比對。記錄 `recovery_fixture_unchanged`，以 `recovery_evidence_private_ref` 指向復原觀察紀錄。若資料不符或復原行為改變，以 `deviation_id` 連結到 `deviations.csv` 保留差異。該次不得計為可比較的回流。
+4. 計入安全完成前，核對實際 Storytelling 操作、產物憑據與回訪專用評分表。引用證據只使用私人代碼。保留原始評分，維持主要試用五個名額的統計不變。

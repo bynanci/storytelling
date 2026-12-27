@@ -442,4 +442,4 @@ M0、M1-01 與限定範圍的 M2-01 稽核只支援前兩項。
 
 ## 粗剪試用設計 · M5-02／#112
 
-[規程提案](validation/m5-02-rough-cut-beta-v1.zh-TW.md)保留各評分者的原始紀錄，每個結果只計一次。[判準測試](../examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py)區分未知、實測零、事故審查和建議的優先順序。試用仍待凍結規程及驗收 M3、#109 和 #111。
+[規程提案](validation/m5-02-rough-cut-beta-v1.zh-TW.md)保留各評分者的原始紀錄，每個結果只計一次。[判準測試](../examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py)區分未知、實測零、事故審查和建議的優先順序。回訪另核對實際使用的素材包、場次起訖、建置及復原證據，並保留原計畫。試用仍待凍結規程及驗收 M3、#109 和 #111。

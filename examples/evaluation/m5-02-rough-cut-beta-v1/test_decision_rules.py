@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: MIT
 """Offline consistency checks for the proposed M5-02 thresholds.
 
-All inputs are synthetic aggregate boundary values. No study data, allocation,
+Only synthetic boundaries and the blank public form. No study data, allocation,
 participant records or maintainer decisions are read or written.
 """
+import csv
 import unittest
 from collections import Counter
 from itertools import product
+from pathlib import Path
 
 
 def _recommend(safe, returns, repeated, critical, *, closed=True):
@@ -79,6 +81,116 @@ class ProposedThresholds(unittest.TestCase):
         self.assertEqual(_recommend(2, None, False, "under_review"), "incident_pending")
         self.assertEqual(_recommend(2, None, False, "none"), "narrow")
         self.assertEqual(_recommend(3, None, True, "none"), "narrow")
+
+
+def _return_observed(**facts):
+    """Model a complete synthetic observation, never score a participant record."""
+    yes = (
+        "opted_in", "started", "storytelling_used", "build_matches", "profile_matches",
+        "host_matches", "same_recovery", "safe_complete", "artifact_observed",
+        "recovery_observed",
+    )
+    no = ("timed_out", "withdrawn")
+    times = ("window_start", "start", "end", "window_end")
+    packs = ("primary_pack", "assigned", "actual")
+    # Booleans and relative integer instants here represent facts already checked
+    # by a reviewer. A missing comparison is unknown, never inferred from intent.
+    if any(type(facts.get(k)) is not bool for k in yes + no):
+        return None
+    if any(type(facts.get(k)) is not int for k in times):
+        return None
+    if any(not isinstance(facts.get(k), str) or not facts[k].strip() for k in packs):
+        return None
+    seconds = facts.get("author_seconds")
+    if type(seconds) not in (int, float) or not 0 <= seconds < float("inf"):
+        return None
+    first, start, end, last = (facts[k] for k in times)
+    primary, assigned, actual = (facts[k] for k in packs)
+    return (
+        all(facts[k] for k in yes) and not any(facts[k] for k in no)
+        and first <= start <= end <= last and seconds <= 2700
+        and (primary, assigned) in (("A", "B"), ("B", "A")) and actual == assigned
+    )
+
+
+class FollowUpEvidence(unittest.TestCase):
+    """Synthetic checks for the proposed form. No invitation or participant input."""
+
+    def test_blank_return_form_preserves_existing_columns(self):
+        # Read only the tracked empty template, never a facilitator's private copy.
+        path = Path(__file__).with_name("forms") / "follow-up.csv"
+        rows = list(csv.reader(path.read_text(encoding="utf-8").splitlines(), strict=True))
+        self.assertEqual(len(rows), 1)
+        old = (
+            "anonymous_code,consent_to_followup,invited_on_private,invitation_status,"
+            "contact_attempts,followup_window_start_private,followup_window_end_private,"
+            "assigned_other_pack,planned_order,actual_order,session_started,session_start_private,"
+            "storytelling_action_verified,author_seconds,timeout_2700,withdrawal,project_saved,"
+            "project_reopened,final_duration_seconds,safe_complete,return_outcome,"
+            "artifact_id_private_ref,artifact_sha256,evidence_private_ref,notes_code"
+        ).split(",")
+        self.assertEqual(rows[0][:len(old)], old)
+        self.assertEqual(rows[0][len(old):], [
+            "session_end_private", "actual_pack", "storytelling_build_sha256",
+            "host_profile_id", "direct_host_build_sha256", "recovery_fixture_unchanged",
+            "recovery_evidence_private_ref", "deviation_id",
+        ])
+        self.assertEqual(len(rows[0]), len(set(rows[0])))
+
+    def setUp(self):
+        # Relative instants inside a synthetic window with pre-agreed boundaries.
+        # The real study owner must specify the clock and endpoints before use.
+        self.valid = {
+            "opted_in": True, "started": True, "storytelling_used": True,
+            "window_start": 10, "window_end": 20, "start": 11, "end": 19,
+            "author_seconds": 2620, "primary_pack": "A", "assigned": "B", "actual": "B",
+            "build_matches": True, "profile_matches": True, "host_matches": True,
+            "same_recovery": True, "safe_complete": True, "timed_out": False,
+            "withdrawn": False, "artifact_observed": True, "recovery_observed": True,
+        }
+
+    def test_start_alone_cannot_qualify_a_return(self):
+        self.assertIs(_return_observed(**self.valid), True)
+        for change in ({"start": 9}, {"end": 21}, {"start": 18, "end": 17}):
+            with self.subTest(change=change):
+                self.assertIs(_return_observed(**(self.valid | change)), False)
+
+    def test_unset_timeout_flag_cannot_override_the_cap(self):
+        for seconds in (2701, 2700.1):
+            self.assertIs(_return_observed(**(self.valid | {"author_seconds": seconds})), False)
+        for seconds in (-1, False, "5", float("nan"), float("inf")):
+            self.assertIsNone(_return_observed(**(self.valid | {"author_seconds": seconds})))
+
+    def test_assignment_and_actual_pack_are_separate(self):
+        for change in ({"assigned": "A"}, {"actual": "A"}, {"actual": "C"},
+                       {"primary_pack": "B"}, {"assigned": "A", "actual": "A"}):
+            with self.subTest(change=change):
+                self.assertIs(_return_observed(**(self.valid | change)), False)
+        other = self.valid | {"primary_pack": "B", "assigned": "A", "actual": "A"}
+        self.assertIs(_return_observed(**other), True)
+
+    def test_missing_evidence_and_failed_conditions_are_distinct(self):
+        for field, expected in self.valid.items():
+            with self.subTest(field=field):
+                self.assertIsNone(_return_observed(**(self.valid | {field: None})))
+                if type(expected) is bool:
+                    self.assertIs(_return_observed(**(self.valid | {field: not expected})), False)
+
+    def test_synthetic_checks_do_not_accept_truthy_strings_or_missing_fields(self):
+        for field, value in (("started", "no"), ("timed_out", "0"), ("end", "19"),
+                             ("start", True), ("actual", ""), ("assigned", 1)):
+            with self.subTest(field=field):
+                self.assertIsNone(_return_observed(**(self.valid | {field: value})))
+        self.assertIsNone(_return_observed(started=True, safe_complete=True))
+
+    def test_partial_return_tally_does_not_change_primary_counts(self):
+        for remaining in (None, False, True):
+            slots = [True, True, False, False, remaining]
+            total = None if None in slots else sum(slots)
+            self.assertEqual(_recommend(3, total, False, "none", closed=False), "pending")
+            expected = "pending" if remaining is None else "continue"
+            self.assertEqual(_recommend(3, total, False, "none"), expected)
+            self.assertEqual(_recommend(1, total, False, "none"), "stop")
 
 
 if __name__ == "__main__":
