@@ -46,4 +46,4 @@ The fixture result must remain labeled `synthetic_fixture`. It demonstrates miss
 
 Before any original R1 order rerun, obtain authorized exact drafts, packets, original judge prompt and rubric, and contemporaneous model/settings records. If any item is unavailable, report it as missing and pause the matched comparison. Freeze both order arms and analysis before opening the allocation key. Keep source adjudication or any revised rubric in a separate run ID. No human evidence or product efficacy follows from this model-only protocol.
 
-See [`protocol-v2.json`](protocol-v2.json) for the current machine-readable gate. Issue #121 remains open and blocked until the required original study material is authorized and the eligible rerun and case-level report exist.
+See [`protocol-v2.json`](protocol-v2.json) for the current machine-readable gate. Issue #121 closed on 2026-11-19. The authorized originals, rerun and per-case report are still missing. The [separate inventory check](../sk-e05/README.md) detects omitted cases and entire pairs.
