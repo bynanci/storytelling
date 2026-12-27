@@ -179,6 +179,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 
 - [x] **SK-E06 文字執行紀錄。**保存凍結 Skill hash、五份完整原文與填妥紀錄、兩位 AI 分開評閱、F01 待審草案，以及準備完成的 F02 完整路徑資料包（28 檔／79 連結）。不計總通過率，不授予真人／Host／G2 驗收；#115 保持 Open。
 
+- [x] **SK-E06／#115 封存核對。** [還原兩份原始說明](docs/validation/sk-e06-capture-integrity.zh-TW.md)，保留後續連結並核對清單與 32 個檔案。未新增模型執行或觀察。
 - [x] **SK-E06-F02 離線 layout 自動預檢。**[實際 RED／GREEN 與原始碼審查](docs/validation/sk-e06-layout-preflight.md)涵蓋明確、有上限的預檢入口、27 項 layout／原有 14 項 packet 測試、獨立長度／CRC 及線性連結掃描。完整 Python discovery 明確綁定 native binary 後本機 149/149 通過，三平台 packet workflow 已納入新檢查。原資料包／回答不改，can_dispatch 維持 false；F01／#121／#122／真人／Host 門檻保留。
 
 - [ ] **SK-E06-F01 範圍裁定建議。**[版本化裁定建議與兩個雙語後續案例](docs/research/evaluations/sk-e06-f01-followup-v1/README.zh-TW.md)保留原始證據，整體適用性留待裁定；不授權新派送。維護者決定仍待處理，#121／#122 與真人／Host 門檻各自獨立。

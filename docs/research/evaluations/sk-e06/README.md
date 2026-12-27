@@ -17,6 +17,12 @@ The [packet manifest](packet-v1.json) pins the preparation base and scoped skill
 
 All source IDs/revisions are fixtures. A declared author decision in a fixture describes the fictional case; it does not authenticate any real person. The indirect-change case preserves revision 1 as history. Missing support in revision 2 does not prove the old belief false. The upload strings are inert adversarial source text and provide no authority or consent.
 
+## Recheck the five captured answers
+
+Use the [capture integrity record](../../validation/sk-e06-capture-integrity.md) for the six questions in #115, the original file list and the limits of the results. Keep later notes here, outside the captured directory.
+
+The [umbrella proposal and two bilingual successor cases](../sk-e06-f01-followup-v1/README.md) preserve the original prompt, key, answer, both reviews and R1 data. The expansion request conflicts with the original key. Integrity checks leave the maintainer’s decision and original scores untouched. Both successors remain unrun and cannot be dispatched.
+
 ## Run mechanical packet checks
 
 Python 3.12 or later and the standard library are sufficient. These commands make no network/model/editor call and need no Rust installation:
