@@ -107,6 +107,8 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 
 - [x] **M4-R01／#107 唯讀工程驗收。**八項原條件與獨立 consumer 出口通過，SDK／CLI 14 項與合併前後各九項 CI 皆通過；#107 全勾選並結案。沒有增加真人／Host／G5 證據。
 
+- [x] **M4-R02／#108 唯讀驗收。**[#173](https://github.com/bynanci/storytelling/pull/173) 以 `12cf37f` 合併，七項[驗收條件](https://github.com/bynanci/storytelling/issues/108)均通過。提交版本 27 項及合併後 15 項檢查全數通過。後續[交接回歸測試](docs/validation/m4-client-handoff.zh-TW.md)用 CLI 和 Node 兩種提案確認 Rust 可以重開 Node 審查包。#109 的正式執行仍需另行驗收。
+
 - [x] **M4-R01 獨立範例讀取。**[範例與驗證](examples/consumer-sdk-v1/README.md)涵蓋 1 MiB 宣告上限、多讀一個位元組辨識超限及靜態非一般檔案拒絕。CI 分開執行範例測試及 CLI 結果比對。
 - [x] **M4-R03.1–5 · Rust 原型與自動重播。**[交接情境](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)及 [RO-01–07 測試紀錄](docs/validation/m4-03-handoff.md)。
 - [ ] **M4-R03／#109 驗收。**審查[應用設計](docs/adr/0015-read-only-handoff.md)，並依[獨立作者觀察規程](docs/proposals/m4-03-readonly-reference/acceptance.md#future-author-observation)實測。正式執行及復原仍待 #103–#106 驗收。

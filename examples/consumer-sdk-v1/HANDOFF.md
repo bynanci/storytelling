@@ -100,6 +100,8 @@ Use the exact saved `plan-story` response, including its final newline.
 An editor that reformats the JSON can change `artifact`. A request passed to
 `--plan` is a separate preview. It never replaces a reviewed response.
 
+If a teammate uses the [Node example](../typescript-consumer-v1/README.md#reopen-a-review-in-the-rust-app), run the [two-client check](../../docs/validation/m4-client-handoff.md). Keep the selected response byte for byte, whether or not it has a final newline. A rejected bundle cannot establish freshness.
+
 ## Handling files and results
 
 - Put `--zh-tw` first for Traditional Chinese. Add `--share` before the input

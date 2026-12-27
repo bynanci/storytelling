@@ -109,6 +109,8 @@ See [product tracker #114](https://github.com/bynanci/storytelling/issues/114) f
 
 - [x] **M4-R01 / #107 read-only engineering acceptance.** All eight original criteria and the independent-consumer exit verified; SDK/CLI 14 cases and nine exact-head/post-merge jobs each passed. #107 is fully checked/completed, with no new human/Host/G5 evidence.
 
+- [x] **M4-R02 / #108 read-only acceptance.** [#173](https://github.com/bynanci/storytelling/pull/173) merged at `12cf37f`. All seven [criteria](https://github.com/bynanci/storytelling/issues/108) passed with 27 checks on the submitted revision and 15 after merge. The [separate handoff regression](docs/validation/m4-client-handoff.md) reopens Node bundles in Rust using both CLI and Node proposals. #109 production execution remains gated.
+
 - [x] **M4-R01 · Standalone reader.** [Bounded example and evidence](examples/consumer-sdk-v1/README.md) cover the 1 MiB declaration limit, single overflow byte and rejection of static nonregular files. The CI matrix checks the independent manifest and CLI parity.
 - [x] **M4-R03.1–5 · Rust prototype and automated replay.** Run the [handoff examples](examples/consumer-sdk-v1/HANDOFF.md) and see [RO-01–07 evidence](docs/validation/m4-03-handoff.md).
 - [ ] **M4-R03 / #109 acceptance.** Review the [app decision](docs/adr/0015-read-only-handoff.md) and run the [independent author observation](docs/proposals/m4-03-readonly-reference/acceptance.md#future-author-observation). Full execution and recovery remain gated on #103–#106.

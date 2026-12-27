@@ -80,7 +80,7 @@ The initial preparation authorization covered branches and PRs. The task history
 
 ## CI and repository policy
 
-The `Required gates` job combines quality checks, dependency audit and Rust tests on Linux, Windows and macOS. All six read-only SDK jobs must also pass. Each OS runs Node 22.20.0 and 24.22.1 with the opt-in bridge, direct Rust reference, locked TypeScript client and synthetic example. The workflow uses read-only permissions and a pinned checkout commit. Formatting changes cause the check to fail. See the [CI workflow](../.github/workflows/ci.yml).
+The `Required gates` job combines quality checks, dependency audit and Rust tests on Linux, Windows and macOS. All six read-only SDK jobs must also pass. Each OS runs Node 22.20.0 and 24.22.1 with the opt-in bridge, direct Rust reference, locked TypeScript client, [Rust handoff comparison](validation/m4-client-handoff.md) and synthetic example. The workflow uses read-only permissions and a pinned checkout commit. Formatting changes cause the check to fail. See the [CI workflow](../.github/workflows/ci.yml).
 
 An administrator must authorize and configure branch protection. Document the review policy that the repository actually uses. A sole maintainer needs a review process they can carry out. Sensitive changes need a human decision. Automatic approval cannot establish human review.
 
