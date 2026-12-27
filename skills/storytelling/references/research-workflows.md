@@ -23,10 +23,10 @@ These six workflows are capabilities of the existing `storytelling` skill. They 
 
 1. For long work, outline beats and relevant goals. For a brief work, use a short sequence.
 2. Record occurrence order separately from reveal order; mark who knows each necessary clue.
-3. Draft two alternatives that vary a named choice. Preserve unresolved branches when brainstorming.
+3. Draft one version for a single scene or outline. For a comparison, vary a named choice across the requested versions. Use two when the author asks to compare without specifying a count. Preserve unresolved branches when brainstorming.
 4. Check explicit constraints. When a treatment changes, route through W5: check that an overlay or full-frame replacement still preserves required environmental context and disclosure timing. Keep aesthetic choices open; preserve an ambiguous or open ending when requested.
 
-**Output:** A/B drafts, invariant list and choice notes. **Stop:** both drafts are usable or a constraint conflict needs a decision. **Rules:** ST-R04–ST-R06, ST-R08. **Basis:** P01–P03, P06.
+**Output:** requested draft or alternatives, with shared constraints and relevant choices. **Stop:** the requested work is usable or a constraint conflict needs a decision. **Rules:** ST-R04–ST-R06, ST-R08. **Basis:** P01–P03, P06.
 
 **Try:** a character loses a key before entering a hall, but the audience learns about the loss later. A nonlinear telling is valid. An association A↔B is not an execution prerequisite cycle.
 

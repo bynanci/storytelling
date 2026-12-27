@@ -8,6 +8,16 @@ Storytelling 是一套開源敘事工具。作者可以用同一份素材起草�
 
 專案的入口是 **Agent Skill**，也就是 AI 助理可載入的一組指引。你可以在 Codex 或 Claude Code 使用這組指引。你也可以直接閱讀 Markdown，依步驟整理素材。[開啟敘事指引](skills/storytelling/SKILL.zh-TW.md)
 
+**先給素材，說明要給誰看。** 不必先挑樣板或風格，每項需求先拿到一份可修改的稿子。
+
+> 幫我邀請鄰居參加週六的修傘工作坊，提醒大家帶一把傘。
+
+**初稿**
+
+週六一起來修傘吧！請帶一把需要修理的傘來參加社區工作坊。
+
+想比較兩種寫法時，指定兩版就能一起看。只有筆記、沒指定形式時，會先整理成簡短口述大綱。[粗剪交接工具](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)也沿用這個原則，在完整待辦前先指出一件值得先做的事。
+
 <a name="why-storytelling"></a>
 
 ## 為什麼需要 Storytelling？
@@ -139,7 +149,7 @@ npx skills add ./node_modules/@bynanci/storytelling/skills/storytelling --skill 
 
 ## 快速開始
 
-Rust 整合可使用已接受的[八入口唯讀 V1 facade](docs/SDK_CONSUMER_V1.zh-TW.md)與獨立 consumer 範例。此範圍的[工程驗收](docs/validation/sdk-acceptance-2026-11-17.zh-TW.md)已完成；TypeScript transport、正式執行與發布各自保留門檻。
+Rust 整合可使用已接受的[八入口唯讀 V1 介面](docs/SDK_CONSUMER_V1.zh-TW.md)與[工程驗收紀錄](docs/validation/sdk-acceptance-2026-11-17.zh-TW.md)。[Node.js 範例](examples/typescript-consumer-v1/README.zh-TW.md)示範透過選用式本機程序檢查改稿、列出補拍需求及查核審查狀態。正式執行與發布各自保留門檻。
 
 命令列工具（CLI）可獨立在本機執行。以下範例使用 Rust 1.89.0 與開發版 `0.1.0-dev.0`。執行範例不需要 AI 訂閱、模型金鑰或剪輯器。[Rust 工具鏈安裝程式](https://rustup.rs/)
 

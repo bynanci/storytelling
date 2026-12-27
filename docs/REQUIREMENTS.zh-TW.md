@@ -314,7 +314,9 @@ see the [validation record](validation/m3-03-filmcraft-execution.md).
 | M3-EX07 | Strict bounded wire and deterministic diagnostics | EX24–EX26, EX30–EX36 |
 | M3-EX08 | Existing-format/API/database compatibility; no implicit host calls | All cases and existing regressions |
 
-## 唯讀 TypeScript transport 提案（M4-R02）
+<a id="唯讀-typescript-transport-提案m4-r02"></a>
+
+## 唯讀 TypeScript 傳輸（M4-R02）
 
 M4-R02／[M4-02 #108](https://github.com/bynanci/storytelling/issues/108)對照
 [ADR 0014](adr/0014-readonly-process-transport-v1.md)、
@@ -322,10 +324,11 @@ M4-R02／[M4-02 #108](https://github.com/bynanci/storytelling/issues/108)對照
 [自有 API／views](proposals/m4-02-readonly-transport/types.md)與
 [TS-G01–TS-G12 驗收計畫](proposals/m4-02-readonly-transport/test-plan.md)。
 M4-R02.1–M4-R02.8 涵蓋型別／版本、八入口等價、完整診斷、可攜隱私、
-上限與取消、獨立 consumer、既有回歸及工程成本量測。64 項 runtime 案例
-全部待執行；三份候選 schema、二十一份作者編製範例只是靜態設計資料，
-不能當成產品 GREEN。[G2 採納](validation/m4-02-transport-g2.md)及實際
-G3／G4 證據仍缺。沒有修改公開 V1 domain、CLI 或 digest，#108 維持 Open。
+上限與取消、獨立用戶端、既有回歸及工程成本量測。使用者已採納
+#151 在 `999de22` 的 [G2 設計](validation/m4-02-transport-g2.md)。
+[實作驗證](validation/m4-02-transport.zh-TW.md)將 64 項案例說明對照至
+測試、檢查與量測。[Node.js 用戶端](../examples/typescript-consumer-v1/README.zh-TW.md)
+須指定可信任的本機執行檔。既有八項介面操作、來源格式、識別值和舊 CLI 行為不變。
 
 ## 敘事功能與後續需求
 
@@ -357,6 +360,8 @@ N-R02 的資料契約與 N-01 的試用條件已固定。新增觀察可以補�
 ## Skill 散布
 
 **SK-R01／SK-D01**　使用者可從 GitHub 安裝 Skill，也可用 npm 安裝後啟用。兩種方式須提供相同的指引、參考文件、輔助程式與授權。[散布測試](../scripts/test_skill_distribution.py)會打包實際檔案，在全新專案安裝後逐檔比對。[安裝與更新](PLATFORMS.zh-TW.md)
+
+**M4-R03.5／SK-R01 · 先給一個起點。** [預設提示](../skills/storytelling/agents/openai.yaml)只要求一份簡短口述大綱。作者明確要求的形式、比較和發想仍須保留。唯讀交接有待辦時先提示一件事，沒有待辦時省略建議。保留完整清單、診斷、精確時間、分享限制與結束碼。[測試紀錄](validation/m4-03-handoff.md#one-starting-point)
 
 <a id="evidence-levels"></a>
 

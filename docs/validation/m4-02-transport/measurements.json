@@ -1,0 +1,2023 @@
+{
+  "machine": {
+    "os": "linux",
+    "release": "6.18.64",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "node": "v24.22.1"
+  },
+  "build": {
+    "rustc": "1.89.0",
+    "bridge": "cfa4d3cdb1591dc788850f7d2d81d8b51240a88927481b59a798efb336ba6fc9",
+    "reference": "d425ea689c56f949e9fd870c77fa8ee0f0a356c888e9aa83dd6e14fbd085ece5"
+  },
+  "settings": {
+    "seed": 108,
+    "warmups": 5,
+    "pairs": 30,
+    "timeoutMs": 30000,
+    "order": "alternate first path each pair using (seed + inputIndex + iteration) mod 2"
+  },
+  "inputs": [
+    {
+      "op": "render_narrative",
+      "buffers": [
+        {
+          "sha256": "674f4fbea82152abf8f85b70399341e0615bcd1c0e66b240a6dadf431d632f15",
+          "bytes": 5593
+        }
+      ]
+    },
+    {
+      "op": "track_revisions",
+      "buffers": [
+        {
+          "sha256": "29d51fa72c3ad872d442c45d03ec2458bf948fb7bb4b804b46247de6c4714f6c",
+          "bytes": 8575
+        }
+      ]
+    },
+    {
+      "op": "video_coverage",
+      "buffers": [
+        {
+          "sha256": "9617c26eb53778378a6f53e2a86211c715d870a14a1248a1d73b989494a4c9ad",
+          "bytes": 1848
+        }
+      ]
+    },
+    {
+      "op": "plan_story",
+      "buffers": [
+        {
+          "sha256": "a4fc79fa1f6436666b169fc9815f6a21b3a860491859fc05da83d850d858a257",
+          "bytes": 1545
+        }
+      ]
+    },
+    {
+      "op": "prepare_story_review",
+      "buffers": [
+        {
+          "sha256": "9db66b3384a6cf76b7a6ffdd8578f55db3af840fe001a7c33499f80869d4456b",
+          "bytes": 1573
+        },
+        {
+          "sha256": "33c4e7d19c92f62d771abd4df112ae05a4ec6550767faa07ef3092346dca7941",
+          "bytes": 853
+        },
+        {
+          "sha256": "0a24b9ed115f955acbe461c844d97821d145a13c85c7d1634f2d29d8f854985c",
+          "bytes": 471
+        }
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "op": "render_narrative",
+      "resultSha256": "addee70ec08501e58ab71c191122e3d03d2636b59c037b3aaf0ec7b758973194",
+      "failures": 0,
+      "timeouts": 0,
+      "stats": {
+        "backendMs": {
+          "n": 30,
+          "min": 0.180331,
+          "median": 0.21967,
+          "p95": 0.444578,
+          "max": 0.96498
+        },
+        "copyMs": {
+          "n": 30,
+          "min": 0.01743600000003198,
+          "median": 0.029234000000002425,
+          "p95": 0.09960999999998421,
+          "max": 0.2772170000000074
+        },
+        "rustProcessMs": {
+          "n": 30,
+          "min": 2.2146979999999985,
+          "median": 3.4874954999999943,
+          "p95": 6.628349000000014,
+          "max": 8.976005999999984
+        },
+        "endToEndMs": {
+          "n": 30,
+          "min": 1.9636300000000233,
+          "median": 3.2744255000000067,
+          "p95": 6.301363000000038,
+          "max": 10.893246999999974
+        }
+      },
+      "raw": [
+        {
+          "iteration": 0,
+          "warmup": true,
+          "first": "rust",
+          "copyMs": 0.07381100000000629,
+          "rustProcessMs": 4.3867309999999975,
+          "backendMs": 0.215213,
+          "endToEndMs": 3.876433999999989,
+          "success": true
+        },
+        {
+          "iteration": 1,
+          "warmup": true,
+          "first": "node",
+          "copyMs": 0.03851800000001049,
+          "endToEndMs": 3.9562690000000202,
+          "rustProcessMs": 3.462288000000001,
+          "backendMs": 0.316916,
+          "success": true
+        },
+        {
+          "iteration": 2,
+          "warmup": true,
+          "first": "rust",
+          "copyMs": 0.10162200000002031,
+          "rustProcessMs": 3.081865999999991,
+          "backendMs": 0.179079,
+          "endToEndMs": 3.224193999999983,
+          "success": true
+        },
+        {
+          "iteration": 3,
+          "warmup": true,
+          "first": "node",
+          "copyMs": 0.13316000000000372,
+          "endToEndMs": 3.6841149999999914,
+          "rustProcessMs": 3.4919769999999914,
+          "backendMs": 0.216224,
+          "success": true
+        },
+        {
+          "iteration": 4,
+          "warmup": true,
+          "first": "rust",
+          "copyMs": 0.05118699999999876,
+          "rustProcessMs": 3.0746500000000196,
+          "backendMs": 0.297667,
+          "endToEndMs": 3.273298000000011,
+          "success": true
+        },
+        {
+          "iteration": 5,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.028022000000021308,
+          "endToEndMs": 4.424828999999988,
+          "rustProcessMs": 4.506522000000018,
+          "backendMs": 0.21962,
+          "success": true
+        },
+        {
+          "iteration": 6,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.04784099999997693,
+          "rustProcessMs": 3.4289620000000127,
+          "backendMs": 0.21972,
+          "endToEndMs": 3.1333180000000027,
+          "success": true
+        },
+        {
+          "iteration": 7,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.017966999999998734,
+          "endToEndMs": 4.6103219999999965,
+          "rustProcessMs": 3.662407999999999,
+          "backendMs": 0.209144,
+          "success": true
+        },
+        {
+          "iteration": 8,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.04772199999999316,
+          "rustProcessMs": 3.679307999999992,
+          "backendMs": 0.444578,
+          "endToEndMs": 6.196775000000002,
+          "success": true
+        },
+        {
+          "iteration": 9,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.027962000000002263,
+          "endToEndMs": 4.374192999999991,
+          "rustProcessMs": 6.628349000000014,
+          "backendMs": 0.262254,
+          "success": true
+        },
+        {
+          "iteration": 10,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.04993500000000495,
+          "rustProcessMs": 5.589928999999984,
+          "backendMs": 0.390056,
+          "endToEndMs": 6.301363000000038,
+          "success": true
+        },
+        {
+          "iteration": 11,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.02686999999997397,
+          "endToEndMs": 2.485254999999995,
+          "rustProcessMs": 8.976005999999984,
+          "backendMs": 0.222394,
+          "success": true
+        },
+        {
+          "iteration": 12,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.2772170000000074,
+          "rustProcessMs": 3.2001980000000003,
+          "backendMs": 0.205038,
+          "endToEndMs": 5.506219000000044,
+          "success": true
+        },
+        {
+          "iteration": 13,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.03480200000001332,
+          "endToEndMs": 10.893246999999974,
+          "rustProcessMs": 4.345029000000011,
+          "backendMs": 0.348333,
+          "success": true
+        },
+        {
+          "iteration": 14,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.04770200000001523,
+          "rustProcessMs": 3.546028999999976,
+          "backendMs": 0.197447,
+          "endToEndMs": 3.086838,
+          "success": true
+        },
+        {
+          "iteration": 15,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.03002499999996644,
+          "endToEndMs": 2.5218189999999936,
+          "rustProcessMs": 3.0852250000000367,
+          "backendMs": 0.217507,
+          "success": true
+        },
+        {
+          "iteration": 16,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.033540999999956966,
+          "rustProcessMs": 2.4162699999999973,
+          "backendMs": 0.302094,
+          "endToEndMs": 2.704633000000001,
+          "success": true
+        },
+        {
+          "iteration": 17,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.01944900000000871,
+          "endToEndMs": 4.984839999999963,
+          "rustProcessMs": 4.1089640000000145,
+          "backendMs": 0.217607,
+          "success": true
+        },
+        {
+          "iteration": 18,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.09960999999998421,
+          "rustProcessMs": 2.792836999999963,
+          "backendMs": 0.218819,
+          "endToEndMs": 3.4301229999999805,
+          "success": true
+        },
+        {
+          "iteration": 19,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.020210000000020045,
+          "endToEndMs": 3.9787579999999707,
+          "rustProcessMs": 3.6644259999999917,
+          "backendMs": 0.321152,
+          "success": true
+        },
+        {
+          "iteration": 20,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.031126999999969485,
+          "rustProcessMs": 2.983743000000004,
+          "backendMs": 0.187011,
+          "endToEndMs": 2.473226000000011,
+          "success": true
+        },
+        {
+          "iteration": 21,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.031677000000001954,
+          "endToEndMs": 2.309455000000014,
+          "rustProcessMs": 2.620838000000049,
+          "backendMs": 0.215133,
+          "success": true
+        },
+        {
+          "iteration": 22,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.025058000000001357,
+          "rustProcessMs": 6.234747999999968,
+          "backendMs": 0.96498,
+          "endToEndMs": 3.3443660000000364,
+          "success": true
+        },
+        {
+          "iteration": 23,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.02391499999998814,
+          "endToEndMs": 3.4940900000000283,
+          "rustProcessMs": 2.8840529999999944,
+          "backendMs": 0.210957,
+          "success": true
+        },
+        {
+          "iteration": 24,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.02852300000000696,
+          "rustProcessMs": 2.5942079999999805,
+          "backendMs": 0.198448,
+          "endToEndMs": 3.861060000000009,
+          "success": true
+        },
+        {
+          "iteration": 25,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.019489000000021406,
+          "endToEndMs": 2.695910999999967,
+          "rustProcessMs": 2.676001000000042,
+          "backendMs": 0.220671,
+          "success": true
+        },
+        {
+          "iteration": 26,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.02994499999999789,
+          "rustProcessMs": 2.941379999999981,
+          "backendMs": 0.217447,
+          "endToEndMs": 2.8080590000000143,
+          "success": true
+        },
+        {
+          "iteration": 27,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.01743600000003198,
+          "endToEndMs": 4.84342700000002,
+          "rustProcessMs": 5.339583000000005,
+          "backendMs": 0.322364,
+          "success": true
+        },
+        {
+          "iteration": 28,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.0475219999999581,
+          "rustProcessMs": 3.7083319999999844,
+          "backendMs": 0.381042,
+          "endToEndMs": 3.1792370000000005,
+          "success": true
+        },
+        {
+          "iteration": 29,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.021042000000022654,
+          "endToEndMs": 1.9636300000000233,
+          "rustProcessMs": 3.2678410000000326,
+          "backendMs": 0.243105,
+          "success": true
+        },
+        {
+          "iteration": 30,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.03471199999995633,
+          "rustProcessMs": 2.2146979999999985,
+          "backendMs": 0.180331,
+          "endToEndMs": 2.1298550000000205,
+          "success": true
+        },
+        {
+          "iteration": 31,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.01869800000002897,
+          "endToEndMs": 3.3557330000000434,
+          "rustProcessMs": 3.375706999999977,
+          "backendMs": 0.202204,
+          "success": true
+        },
+        {
+          "iteration": 32,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.028272000000015396,
+          "rustProcessMs": 5.2200129999999945,
+          "backendMs": 0.190937,
+          "endToEndMs": 2.6485889999999586,
+          "success": true
+        },
+        {
+          "iteration": 33,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.025258000000007996,
+          "endToEndMs": 3.204484999999977,
+          "rustProcessMs": 5.235095999999999,
+          "backendMs": 0.330277,
+          "success": true
+        },
+        {
+          "iteration": 34,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.06799200000000383,
+          "rustProcessMs": 3.300609999999949,
+          "backendMs": 0.348358,
+          "endToEndMs": 2.804273999999964,
+          "success": true
+        }
+      ]
+    },
+    {
+      "op": "track_revisions",
+      "resultSha256": "1185414af5d81be0b3a7f2140846923cdeacbe599f085af49e4b02e431cc8a70",
+      "failures": 0,
+      "timeouts": 0,
+      "stats": {
+        "backendMs": {
+          "n": 30,
+          "min": 0.283165,
+          "median": 0.34794250000000004,
+          "p95": 0.973933,
+          "max": 1.711972
+        },
+        "copyMs": {
+          "n": 30,
+          "min": 0.025608000000033826,
+          "median": 0.04146700000001147,
+          "p95": 0.16069100000004255,
+          "max": 0.1786180000000286
+        },
+        "rustProcessMs": {
+          "n": 30,
+          "min": 2.3162099999999555,
+          "median": 3.646634000000006,
+          "p95": 6.362754999999993,
+          "max": 6.567848000000026
+        },
+        "endToEndMs": {
+          "n": 30,
+          "min": 2.796997999999917,
+          "median": 4.162794500000018,
+          "p95": 8.195434999999975,
+          "max": 8.482444999999984
+        }
+      },
+      "raw": [
+        {
+          "iteration": 0,
+          "warmup": true,
+          "first": "node",
+          "copyMs": 0.034431999999981144,
+          "endToEndMs": 3.5071199999999862,
+          "rustProcessMs": 2.712265000000002,
+          "backendMs": 0.406471,
+          "success": true
+        },
+        {
+          "iteration": 1,
+          "warmup": true,
+          "first": "rust",
+          "copyMs": 0.041131000000007134,
+          "rustProcessMs": 2.7135569999999802,
+          "backendMs": 0.294983,
+          "endToEndMs": 3.5955430000000206,
+          "success": true
+        },
+        {
+          "iteration": 2,
+          "warmup": true,
+          "first": "node",
+          "copyMs": 0.020981000000006134,
+          "endToEndMs": 2.359275000000025,
+          "rustProcessMs": 2.596800999999971,
+          "backendMs": 0.333561,
+          "success": true
+        },
+        {
+          "iteration": 3,
+          "warmup": true,
+          "first": "rust",
+          "copyMs": 0.027290999999991072,
+          "rustProcessMs": 3.137002999999993,
+          "backendMs": 0.305199,
+          "endToEndMs": 4.757527999999979,
+          "success": true
+        },
+        {
+          "iteration": 4,
+          "warmup": true,
+          "first": "node",
+          "copyMs": 0.044265999999993255,
+          "endToEndMs": 6.89363800000001,
+          "rustProcessMs": 3.7621930000000248,
+          "backendMs": 0.336556,
+          "success": true
+        },
+        {
+          "iteration": 5,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.04315500000001293,
+          "rustProcessMs": 3.278616999999997,
+          "backendMs": 0.435925,
+          "endToEndMs": 4.454206999999997,
+          "success": true
+        },
+        {
+          "iteration": 6,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.026429000000007363,
+          "endToEndMs": 3.780661000000009,
+          "rustProcessMs": 3.189422000000036,
+          "backendMs": 0.360972,
+          "success": true
+        },
+        {
+          "iteration": 7,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.035132999999973435,
+          "rustProcessMs": 3.0074880000000803,
+          "backendMs": 0.337126,
+          "endToEndMs": 3.278365000000008,
+          "success": true
+        },
+        {
+          "iteration": 8,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.032789999999977226,
+          "endToEndMs": 3.23901699999999,
+          "rustProcessMs": 4.088092999999958,
+          "backendMs": 0.358589,
+          "success": true
+        },
+        {
+          "iteration": 9,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.16069100000004255,
+          "rustProcessMs": 3.6804200000000264,
+          "backendMs": 0.312209,
+          "endToEndMs": 4.940526999999975,
+          "success": true
+        },
+        {
+          "iteration": 10,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.029925000000048385,
+          "endToEndMs": 3.3060179999999946,
+          "rustProcessMs": 3.732046999999966,
+          "backendMs": 0.334913,
+          "success": true
+        },
+        {
+          "iteration": 11,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.04132199999992281,
+          "rustProcessMs": 4.380402000000004,
+          "backendMs": 0.344768,
+          "endToEndMs": 6.739521999999965,
+          "success": true
+        },
+        {
+          "iteration": 12,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.09021500000005744,
+          "endToEndMs": 2.796997999999917,
+          "rustProcessMs": 2.8725160000000187,
+          "backendMs": 0.336957,
+          "success": true
+        },
+        {
+          "iteration": 13,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.04729099999997288,
+          "rustProcessMs": 2.960472999999979,
+          "backendMs": 0.50895,
+          "endToEndMs": 3.2666080000000193,
+          "success": true
+        },
+        {
+          "iteration": 14,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.036924999999996544,
+          "endToEndMs": 3.5245760000000246,
+          "rustProcessMs": 3.761963000000037,
+          "backendMs": 0.353621,
+          "success": true
+        },
+        {
+          "iteration": 15,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.05895800000007512,
+          "rustProcessMs": 6.567848000000026,
+          "backendMs": 0.454373,
+          "endToEndMs": 4.3906169999999065,
+          "success": true
+        },
+        {
+          "iteration": 16,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.02907300000003943,
+          "endToEndMs": 5.100725000000011,
+          "rustProcessMs": 3.372867000000042,
+          "backendMs": 0.323867,
+          "success": true
+        },
+        {
+          "iteration": 17,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.05342000000007374,
+          "rustProcessMs": 2.7685300000000552,
+          "backendMs": 0.283165,
+          "endToEndMs": 4.262523999999985,
+          "success": true
+        },
+        {
+          "iteration": 18,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.049575000000004366,
+          "endToEndMs": 4.385620000000017,
+          "rustProcessMs": 6.362754999999993,
+          "backendMs": 0.973933,
+          "success": true
+        },
+        {
+          "iteration": 19,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.04548899999997502,
+          "rustProcessMs": 2.7099319999999807,
+          "backendMs": 0.383797,
+          "endToEndMs": 4.565089000000057,
+          "success": true
+        },
+        {
+          "iteration": 20,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.027081000000066524,
+          "endToEndMs": 3.415542000000073,
+          "rustProcessMs": 4.219820000000027,
+          "backendMs": 1.711972,
+          "success": true
+        },
+        {
+          "iteration": 21,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.1786180000000286,
+          "rustProcessMs": 4.44235900000001,
+          "backendMs": 0.323696,
+          "endToEndMs": 3.321260000000052,
+          "success": true
+        },
+        {
+          "iteration": 22,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.02733100000000377,
+          "endToEndMs": 4.877193000000034,
+          "rustProcessMs": 3.6128479999999854,
+          "backendMs": 0.338349,
+          "success": true
+        },
+        {
+          "iteration": 23,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.041602000000011685,
+          "rustProcessMs": 4.2970470000000205,
+          "backendMs": 0.341934,
+          "endToEndMs": 4.4435660000000325,
+          "success": true
+        },
+        {
+          "iteration": 24,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.034602000000063526,
+          "endToEndMs": 4.011246000000028,
+          "rustProcessMs": 3.4475100000000793,
+          "backendMs": 0.738109,
+          "success": true
+        },
+        {
+          "iteration": 25,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.04133200000001125,
+          "rustProcessMs": 2.7340980000000172,
+          "backendMs": 0.337677,
+          "endToEndMs": 4.063065000000051,
+          "success": true
+        },
+        {
+          "iteration": 26,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.05337999999994736,
+          "endToEndMs": 3.8267960000000585,
+          "rustProcessMs": 3.5881259999999884,
+          "backendMs": 0.351117,
+          "success": true
+        },
+        {
+          "iteration": 27,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.05024500000001808,
+          "rustProcessMs": 4.372033999999985,
+          "backendMs": 0.315504,
+          "endToEndMs": 4.400972999999908,
+          "success": true
+        },
+        {
+          "iteration": 28,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.026208999999994376,
+          "endToEndMs": 3.742513000000031,
+          "rustProcessMs": 3.057553999999982,
+          "backendMs": 0.33286,
+          "success": true
+        },
+        {
+          "iteration": 29,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.044085999999992964,
+          "rustProcessMs": 2.3162099999999555,
+          "backendMs": 0.300191,
+          "endToEndMs": 3.674301000000014,
+          "success": true
+        },
+        {
+          "iteration": 30,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.025979000000006636,
+          "endToEndMs": 3.0440640000000485,
+          "rustProcessMs": 3.577765999999997,
+          "backendMs": 0.692781,
+          "success": true
+        },
+        {
+          "iteration": 31,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.07675499999993463,
+          "rustProcessMs": 4.797747999999956,
+          "backendMs": 0.336786,
+          "endToEndMs": 5.366823999999951,
+          "success": true
+        },
+        {
+          "iteration": 32,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.025608000000033826,
+          "endToEndMs": 8.195434999999975,
+          "rustProcessMs": 4.484923999999978,
+          "backendMs": 0.356185,
+          "success": true
+        },
+        {
+          "iteration": 33,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.048862999999983,
+          "rustProcessMs": 5.459437999999977,
+          "backendMs": 0.387902,
+          "endToEndMs": 8.482444999999984,
+          "success": true
+        },
+        {
+          "iteration": 34,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.03666499999997086,
+          "endToEndMs": 5.251711,
+          "rustProcessMs": 3.844135999999935,
+          "backendMs": 0.428614,
+          "success": true
+        }
+      ]
+    },
+    {
+      "op": "video_coverage",
+      "resultSha256": "5b82ce5708b7ed6011701bd61c5032deeb325d4865dc2eb1003999a380154e86",
+      "failures": 0,
+      "timeouts": 0,
+      "stats": {
+        "backendMs": {
+          "n": 30,
+          "min": 0.134032,
+          "median": 0.1957395,
+          "p95": 0.588625,
+          "max": 8.650673
+        },
+        "copyMs": {
+          "n": 30,
+          "min": 0.010166000000026543,
+          "median": 0.03144699999995737,
+          "p95": 0.08388600000012048,
+          "max": 3.530463999999938
+        },
+        "rustProcessMs": {
+          "n": 30,
+          "min": 1.7761390000000574,
+          "median": 2.935720500000002,
+          "p95": 18.72597600000006,
+          "max": 62.69021299999997
+        },
+        "endToEndMs": {
+          "n": 30,
+          "min": 1.7747759999999744,
+          "median": 3.288247999999953,
+          "p95": 13.387180000000058,
+          "max": 27.232613000000015
+        }
+      },
+      "raw": [
+        {
+          "iteration": 0,
+          "warmup": true,
+          "first": "rust",
+          "copyMs": 0.02379499999995005,
+          "rustProcessMs": 5.101341000000048,
+          "backendMs": 0.20649,
+          "endToEndMs": 4.173460999999975,
+          "success": true
+        },
+        {
+          "iteration": 1,
+          "warmup": true,
+          "first": "node",
+          "copyMs": 0.025068000000032953,
+          "endToEndMs": 3.548652000000061,
+          "rustProcessMs": 4.625259000000028,
+          "backendMs": 0.232319,
+          "success": true
+        },
+        {
+          "iteration": 2,
+          "warmup": true,
+          "first": "rust",
+          "copyMs": 0.07326000000000477,
+          "rustProcessMs": 3.538016999999968,
+          "backendMs": 0.168513,
+          "endToEndMs": 4.5576939999999695,
+          "success": true
+        },
+        {
+          "iteration": 3,
+          "warmup": true,
+          "first": "node",
+          "copyMs": 0.021542000000067674,
+          "endToEndMs": 10.687192000000096,
+          "rustProcessMs": 3.502032999999983,
+          "backendMs": 0.189334,
+          "success": true
+        },
+        {
+          "iteration": 4,
+          "warmup": true,
+          "first": "rust",
+          "copyMs": 0.04555800000002819,
+          "rustProcessMs": 2.66608599999995,
+          "backendMs": 0.289935,
+          "endToEndMs": 3.746332999999936,
+          "success": true
+        },
+        {
+          "iteration": 5,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.035963999999921725,
+          "endToEndMs": 2.994378999999981,
+          "rustProcessMs": 2.360025999999948,
+          "backendMs": 0.188153,
+          "success": true
+        },
+        {
+          "iteration": 6,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.026159999999890715,
+          "rustProcessMs": 2.1296800000000076,
+          "backendMs": 0.250437,
+          "endToEndMs": 2.339695000000006,
+          "success": true
+        },
+        {
+          "iteration": 7,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.01492299999995339,
+          "endToEndMs": 2.2191139999999905,
+          "rustProcessMs": 2.761158000000023,
+          "backendMs": 0.185769,
+          "success": true
+        },
+        {
+          "iteration": 8,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.028403000000025713,
+          "rustProcessMs": 2.733656999999994,
+          "backendMs": 0.145949,
+          "endToEndMs": 6.3888299999999845,
+          "success": true
+        },
+        {
+          "iteration": 9,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.019128999999907137,
+          "endToEndMs": 5.510613999999919,
+          "rustProcessMs": 4.687724000000003,
+          "backendMs": 0.250206,
+          "success": true
+        },
+        {
+          "iteration": 10,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.043485000000032414,
+          "rustProcessMs": 2.659426000000053,
+          "backendMs": 0.152158,
+          "endToEndMs": 3.544405999999981,
+          "success": true
+        },
+        {
+          "iteration": 11,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.02243300000009185,
+          "endToEndMs": 2.555289000000016,
+          "rustProcessMs": 2.0794839999999795,
+          "backendMs": 0.182014,
+          "success": true
+        },
+        {
+          "iteration": 12,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.031847999999968124,
+          "rustProcessMs": 1.9701909999999998,
+          "backendMs": 0.135433,
+          "endToEndMs": 2.234418000000005,
+          "success": true
+        },
+        {
+          "iteration": 13,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.011396999999988111,
+          "endToEndMs": 1.9578720000000658,
+          "rustProcessMs": 3.3823119999999562,
+          "backendMs": 0.234903,
+          "success": true
+        },
+        {
+          "iteration": 14,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.031045999999946616,
+          "rustProcessMs": 2.0225189999999884,
+          "backendMs": 0.141072,
+          "endToEndMs": 1.959793999999988,
+          "success": true
+        },
+        {
+          "iteration": 15,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.010166000000026543,
+          "endToEndMs": 1.7747759999999744,
+          "rustProcessMs": 1.9418080000000373,
+          "backendMs": 0.196515,
+          "success": true
+        },
+        {
+          "iteration": 16,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.01788699999997334,
+          "rustProcessMs": 1.7761390000000574,
+          "backendMs": 0.134032,
+          "endToEndMs": 2.034155999999939,
+          "success": true
+        },
+        {
+          "iteration": 17,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.011988000000087595,
+          "endToEndMs": 1.9215070000000196,
+          "rustProcessMs": 2.4111330000000635,
+          "backendMs": 0.200711,
+          "success": true
+        },
+        {
+          "iteration": 18,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.021081999999978507,
+          "rustProcessMs": 2.6381129999999757,
+          "backendMs": 0.264327,
+          "endToEndMs": 13.387180000000058,
+          "success": true
+        },
+        {
+          "iteration": 19,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.03650500000003376,
+          "endToEndMs": 9.669334000000049,
+          "rustProcessMs": 62.69021299999997,
+          "backendMs": 8.650673,
+          "success": true
+        },
+        {
+          "iteration": 20,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 3.530463999999938,
+          "rustProcessMs": 18.72597600000006,
+          "backendMs": 0.588625,
+          "endToEndMs": 27.232613000000015,
+          "success": true
+        },
+        {
+          "iteration": 21,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.06544800000006035,
+          "endToEndMs": 4.156038999999964,
+          "rustProcessMs": 3.9022130000000743,
+          "backendMs": 0.195424,
+          "success": true
+        },
+        {
+          "iteration": 22,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.04201299999999719,
+          "rustProcessMs": 2.750878000000057,
+          "backendMs": 0.147602,
+          "endToEndMs": 3.5517170000000533,
+          "success": true
+        },
+        {
+          "iteration": 23,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.07145700000000943,
+          "endToEndMs": 3.304489999999987,
+          "rustProcessMs": 3.2864289999999983,
+          "backendMs": 0.237537,
+          "success": true
+        },
+        {
+          "iteration": 24,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.030526000000008935,
+          "rustProcessMs": 2.4236969999999474,
+          "backendMs": 0.140862,
+          "endToEndMs": 3.7899039999999786,
+          "success": true
+        },
+        {
+          "iteration": 25,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.027672000000166008,
+          "endToEndMs": 3.097874000000047,
+          "rustProcessMs": 4.470667000000049,
+          "backendMs": 0.210266,
+          "success": true
+        },
+        {
+          "iteration": 26,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.04219399999988127,
+          "rustProcessMs": 3.3862679999999727,
+          "backendMs": 0.238718,
+          "endToEndMs": 2.488117999999986,
+          "success": true
+        },
+        {
+          "iteration": 27,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.019530000000031578,
+          "endToEndMs": 2.0075359999998454,
+          "rustProcessMs": 4.1662189999999555,
+          "backendMs": 0.254813,
+          "success": true
+        },
+        {
+          "iteration": 28,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.04048099999999977,
+          "rustProcessMs": 3.286988000000065,
+          "backendMs": 0.181823,
+          "endToEndMs": 4.834208999999873,
+          "success": true
+        },
+        {
+          "iteration": 29,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.08388600000012048,
+          "endToEndMs": 9.263924000000088,
+          "rustProcessMs": 3.668682000000217,
+          "backendMs": 0.196055,
+          "success": true
+        },
+        {
+          "iteration": 30,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.04137200000013763,
+          "rustProcessMs": 3.2026209999999082,
+          "backendMs": 0.188493,
+          "endToEndMs": 7.759430000000066,
+          "success": true
+        },
+        {
+          "iteration": 31,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.07143699999983255,
+          "endToEndMs": 3.2720059999999194,
+          "rustProcessMs": 3.1102829999999813,
+          "backendMs": 0.191357,
+          "success": true
+        },
+        {
+          "iteration": 32,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.028462999999874228,
+          "rustProcessMs": 2.541052000000036,
+          "backendMs": 0.138328,
+          "endToEndMs": 2.757983999999851,
+          "success": true
+        },
+        {
+          "iteration": 33,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.05677600000012717,
+          "endToEndMs": 3.5937699999999495,
+          "rustProcessMs": 4.738894999999957,
+          "backendMs": 0.20619,
+          "success": true
+        },
+        {
+          "iteration": 34,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.049645000000055006,
+          "rustProcessMs": 6.909361999999874,
+          "backendMs": 0.221042,
+          "endToEndMs": 3.3665980000000673,
+          "success": true
+        }
+      ]
+    },
+    {
+      "op": "plan_story",
+      "resultSha256": "a3cb503276312cf7821a997756aa26c657e794d491c0cf856f5cf8768078e977",
+      "failures": 0,
+      "timeouts": 0,
+      "stats": {
+        "backendMs": {
+          "n": 30,
+          "min": 0.087592,
+          "median": 0.1352485,
+          "p95": 0.284107,
+          "max": 1.305942
+        },
+        "copyMs": {
+          "n": 30,
+          "min": 0.01312999999981912,
+          "median": 0.024351999999908003,
+          "p95": 0.12052099999982602,
+          "max": 0.1543619999999919
+        },
+        "rustProcessMs": {
+          "n": 30,
+          "min": 1.8079559999998764,
+          "median": 2.59214750000001,
+          "p95": 3.7529879999999594,
+          "max": 5.689358999999968
+        },
+        "endToEndMs": {
+          "n": 30,
+          "min": 1.9065640000001167,
+          "median": 2.774022500000001,
+          "p95": 6.582335000000057,
+          "max": 7.23295300000018
+        }
+      },
+      "raw": [
+        {
+          "iteration": 0,
+          "warmup": true,
+          "first": "node",
+          "copyMs": 0.02317500000003747,
+          "endToEndMs": 2.7205579999999827,
+          "rustProcessMs": 5.291150000000016,
+          "backendMs": 0.149846,
+          "success": true
+        },
+        {
+          "iteration": 1,
+          "warmup": true,
+          "first": "rust",
+          "copyMs": 0.04372499999999491,
+          "rustProcessMs": 3.1509849999999915,
+          "backendMs": 0.145489,
+          "endToEndMs": 4.819011000000046,
+          "success": true
+        },
+        {
+          "iteration": 2,
+          "warmup": true,
+          "first": "node",
+          "copyMs": 0.041142000000036205,
+          "endToEndMs": 2.7403269999999793,
+          "rustProcessMs": 2.505104000000074,
+          "backendMs": 0.148443,
+          "success": true
+        },
+        {
+          "iteration": 3,
+          "warmup": true,
+          "first": "rust",
+          "copyMs": 0.05456200000003264,
+          "rustProcessMs": 2.204531999999972,
+          "backendMs": 0.087051,
+          "endToEndMs": 2.6221599999998944,
+          "success": true
+        },
+        {
+          "iteration": 4,
+          "warmup": true,
+          "first": "node",
+          "copyMs": 0.013689999999996871,
+          "endToEndMs": 2.785605999999916,
+          "rustProcessMs": 4.31245899999999,
+          "backendMs": 0.14636,
+          "success": true
+        },
+        {
+          "iteration": 5,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.03295000000002801,
+          "rustProcessMs": 2.6299320000000534,
+          "backendMs": 0.114572,
+          "endToEndMs": 3.076432000000068,
+          "success": true
+        },
+        {
+          "iteration": 6,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.016013999999813677,
+          "endToEndMs": 2.841429000000062,
+          "rustProcessMs": 3.37553099999991,
+          "backendMs": 0.154452,
+          "success": true
+        },
+        {
+          "iteration": 7,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.038817999999992026,
+          "rustProcessMs": 3.1932369999999537,
+          "backendMs": 0.267883,
+          "endToEndMs": 3.119037000000162,
+          "success": true
+        },
+        {
+          "iteration": 8,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.016765000000077634,
+          "endToEndMs": 6.582335000000057,
+          "rustProcessMs": 2.9973039999999855,
+          "backendMs": 0.149094,
+          "success": true
+        },
+        {
+          "iteration": 9,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.03900900000007823,
+          "rustProcessMs": 2.3766860000000634,
+          "backendMs": 0.114652,
+          "endToEndMs": 2.6735970000002,
+          "success": true
+        },
+        {
+          "iteration": 10,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.07282899999995607,
+          "endToEndMs": 2.362814999999955,
+          "rustProcessMs": 2.946427999999969,
+          "backendMs": 0.239559,
+          "success": true
+        },
+        {
+          "iteration": 11,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.048732999999856474,
+          "rustProcessMs": 2.2844669999999496,
+          "backendMs": 0.107802,
+          "endToEndMs": 2.400973000000022,
+          "success": true
+        },
+        {
+          "iteration": 12,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.01654499999995096,
+          "endToEndMs": 2.4741619999999784,
+          "rustProcessMs": 2.7326859999998305,
+          "backendMs": 0.144947,
+          "success": true
+        },
+        {
+          "iteration": 13,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.030956000000060158,
+          "rustProcessMs": 2.166054000000031,
+          "backendMs": 0.102884,
+          "endToEndMs": 2.809551000000056,
+          "success": true
+        },
+        {
+          "iteration": 14,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.019318999999995867,
+          "endToEndMs": 3.763144000000011,
+          "rustProcessMs": 5.689358999999968,
+          "backendMs": 0.284107,
+          "success": true
+        },
+        {
+          "iteration": 15,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.043475999999827764,
+          "rustProcessMs": 3.244194000000107,
+          "backendMs": 0.13979,
+          "endToEndMs": 2.9459659999999985,
+          "success": true
+        },
+        {
+          "iteration": 16,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.02063100000009399,
+          "endToEndMs": 2.6181689999998525,
+          "rustProcessMs": 3.113738999999896,
+          "backendMs": 0.148053,
+          "success": true
+        },
+        {
+          "iteration": 17,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.1543619999999919,
+          "rustProcessMs": 2.9711449999999786,
+          "backendMs": 0.124718,
+          "endToEndMs": 3.0197069999999258,
+          "success": true
+        },
+        {
+          "iteration": 18,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.01939900000002126,
+          "endToEndMs": 2.7234410000000935,
+          "rustProcessMs": 2.5543629999999666,
+          "backendMs": 0.15976,
+          "success": true
+        },
+        {
+          "iteration": 19,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.031145999999807827,
+          "rustProcessMs": 2.21015599999987,
+          "backendMs": 0.105879,
+          "endToEndMs": 3.2574990000000525,
+          "success": true
+        },
+        {
+          "iteration": 20,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.12052099999982602,
+          "endToEndMs": 7.23295300000018,
+          "rustProcessMs": 3.7529879999999594,
+          "backendMs": 0.151588,
+          "success": true
+        },
+        {
+          "iteration": 21,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.03707499999995889,
+          "rustProcessMs": 3.1239029999999275,
+          "backendMs": 0.125809,
+          "endToEndMs": 2.738493999999946,
+          "success": true
+        },
+        {
+          "iteration": 22,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.018317000000024564,
+          "endToEndMs": 2.1447729999999865,
+          "rustProcessMs": 2.0284679999999753,
+          "backendMs": 0.127271,
+          "success": true
+        },
+        {
+          "iteration": 23,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.02064099999984137,
+          "rustProcessMs": 1.8777919999999995,
+          "backendMs": 0.087592,
+          "endToEndMs": 2.0000350000000253,
+          "success": true
+        },
+        {
+          "iteration": 24,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.013259999999945649,
+          "endToEndMs": 1.9065640000001167,
+          "rustProcessMs": 2.082108999999946,
+          "backendMs": 0.130707,
+          "success": true
+        },
+        {
+          "iteration": 25,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.022764999999935753,
+          "rustProcessMs": 1.8079559999998764,
+          "backendMs": 0.095784,
+          "endToEndMs": 2.124612999999954,
+          "success": true
+        },
+        {
+          "iteration": 26,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.01312999999981912,
+          "endToEndMs": 2.1183229999999185,
+          "rustProcessMs": 2.161096999999927,
+          "backendMs": 0.162253,
+          "success": true
+        },
+        {
+          "iteration": 27,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.0379969999999048,
+          "rustProcessMs": 2.151002999999946,
+          "backendMs": 0.102814,
+          "endToEndMs": 3.0141289999999117,
+          "success": true
+        },
+        {
+          "iteration": 28,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.017316000000164422,
+          "endToEndMs": 3.104994999999917,
+          "rustProcessMs": 2.3748180000000048,
+          "backendMs": 0.169674,
+          "success": true
+        },
+        {
+          "iteration": 29,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.025938999999880252,
+          "rustProcessMs": 2.8520650000000387,
+          "backendMs": 0.104157,
+          "endToEndMs": 2.3714930000001004,
+          "success": true
+        },
+        {
+          "iteration": 30,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.020571000000018103,
+          "endToEndMs": 2.9538080000002083,
+          "rustProcessMs": 3.0274590000001353,
+          "backendMs": 0.148223,
+          "success": true
+        },
+        {
+          "iteration": 31,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.03184800000008181,
+          "rustProcessMs": 2.4364109999999073,
+          "backendMs": 0.114803,
+          "endToEndMs": 2.823703000000023,
+          "success": true
+        },
+        {
+          "iteration": 32,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.020800999999892156,
+          "endToEndMs": 3.1376439999999093,
+          "rustProcessMs": 2.5096799999998893,
+          "backendMs": 0.141472,
+          "success": true
+        },
+        {
+          "iteration": 33,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.027460999999902924,
+          "rustProcessMs": 2.3236410000001797,
+          "backendMs": 0.103625,
+          "endToEndMs": 2.6026610000001256,
+          "success": true
+        },
+        {
+          "iteration": 34,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.019118000000162283,
+          "endToEndMs": 2.214337000000114,
+          "rustProcessMs": 3.454179999999951,
+          "backendMs": 1.305942,
+          "success": true
+        }
+      ]
+    },
+    {
+      "op": "prepare_story_review",
+      "resultSha256": "84416d26144f3a7236ac094e7ad05245c0570306abb99abeb410a5b0d47feade",
+      "failures": 0,
+      "timeouts": 0,
+      "stats": {
+        "backendMs": {
+          "n": 30,
+          "min": 0.282384,
+          "median": 0.3975125,
+          "p95": 1.065291,
+          "max": 1.665072
+        },
+        "copyMs": {
+          "n": 30,
+          "min": 0.015323000000080356,
+          "median": 0.030260499999940293,
+          "p95": 0.06130199999984143,
+          "max": 0.12978500000008353
+        },
+        "rustProcessMs": {
+          "n": 30,
+          "min": 2.113295999999991,
+          "median": 3.0349650000000565,
+          "p95": 5.220467999999983,
+          "max": 8.110546000000113
+        },
+        "endToEndMs": {
+          "n": 30,
+          "min": 2.1606759999999667,
+          "median": 3.2978650000000016,
+          "p95": 8.991624000000002,
+          "max": 10.048913999999968
+        }
+      },
+      "raw": [
+        {
+          "iteration": 0,
+          "warmup": true,
+          "first": "rust",
+          "copyMs": 0.02619900000013331,
+          "rustProcessMs": 3.3272890000000643,
+          "backendMs": 0.48631,
+          "endToEndMs": 3.008491000000049,
+          "success": true
+        },
+        {
+          "iteration": 1,
+          "warmup": true,
+          "first": "node",
+          "copyMs": 0.021813000000065585,
+          "endToEndMs": 3.546689000000015,
+          "rustProcessMs": 2.574249000000009,
+          "backendMs": 0.393762,
+          "success": true
+        },
+        {
+          "iteration": 2,
+          "warmup": true,
+          "first": "rust",
+          "copyMs": 0.03315999999995256,
+          "rustProcessMs": 2.424812999999858,
+          "backendMs": 0.460451,
+          "endToEndMs": 2.9032230000000254,
+          "success": true
+        },
+        {
+          "iteration": 3,
+          "warmup": true,
+          "first": "node",
+          "copyMs": 0.01850800000011077,
+          "endToEndMs": 1.9912219999998797,
+          "rustProcessMs": 2.409058999999843,
+          "backendMs": 0.357186,
+          "success": true
+        },
+        {
+          "iteration": 4,
+          "warmup": true,
+          "first": "rust",
+          "copyMs": 0.02911299999982475,
+          "rustProcessMs": 4.156310000000076,
+          "backendMs": 0.329465,
+          "endToEndMs": 2.662399999999934,
+          "success": true
+        },
+        {
+          "iteration": 5,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.01978000000008251,
+          "endToEndMs": 3.257154000000128,
+          "rustProcessMs": 4.195383999999876,
+          "backendMs": 0.488324,
+          "success": true
+        },
+        {
+          "iteration": 6,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.039238999999952284,
+          "rustProcessMs": 4.783627000000024,
+          "backendMs": 0.41927,
+          "endToEndMs": 4.187300999999934,
+          "success": true
+        },
+        {
+          "iteration": 7,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.06130199999984143,
+          "endToEndMs": 2.696491000000151,
+          "rustProcessMs": 2.699787000000015,
+          "backendMs": 0.360562,
+          "success": true
+        },
+        {
+          "iteration": 8,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.02347500000018954,
+          "rustProcessMs": 2.113295999999991,
+          "backendMs": 0.368203,
+          "endToEndMs": 2.7490409999998064,
+          "success": true
+        },
+        {
+          "iteration": 9,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.016734999999926004,
+          "endToEndMs": 2.868930999999975,
+          "rustProcessMs": 4.02503200000001,
+          "backendMs": 1.065291,
+          "success": true
+        },
+        {
+          "iteration": 10,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.03545399999984511,
+          "rustProcessMs": 2.6137069999999767,
+          "backendMs": 0.289826,
+          "endToEndMs": 3.271724999999833,
+          "success": true
+        },
+        {
+          "iteration": 11,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.04056100000002516,
+          "endToEndMs": 3.2023719999999685,
+          "rustProcessMs": 2.7591959999999744,
+          "backendMs": 0.358198,
+          "success": true
+        },
+        {
+          "iteration": 12,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.027000000000043656,
+          "rustProcessMs": 4.785314999999855,
+          "backendMs": 0.309815,
+          "endToEndMs": 5.309101999999939,
+          "success": true
+        },
+        {
+          "iteration": 13,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.02648999999996704,
+          "endToEndMs": 4.460806999999932,
+          "rustProcessMs": 3.559218000000101,
+          "backendMs": 0.484147,
+          "success": true
+        },
+        {
+          "iteration": 14,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.03681600000004437,
+          "rustProcessMs": 2.989947999999913,
+          "backendMs": 0.28636,
+          "endToEndMs": 2.4864310000000387,
+          "success": true
+        },
+        {
+          "iteration": 15,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.016986000000088097,
+          "endToEndMs": 2.1606759999999667,
+          "rustProcessMs": 2.4288289999999506,
+          "backendMs": 0.355484,
+          "success": true
+        },
+        {
+          "iteration": 16,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.05383099999994556,
+          "rustProcessMs": 2.58872899999983,
+          "backendMs": 0.282384,
+          "endToEndMs": 2.772805999999946,
+          "success": true
+        },
+        {
+          "iteration": 17,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.018698000000085813,
+          "endToEndMs": 2.410671999999977,
+          "rustProcessMs": 2.3975729999999658,
+          "backendMs": 0.389765,
+          "success": true
+        },
+        {
+          "iteration": 18,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.0278520000001663,
+          "rustProcessMs": 2.4019100000000435,
+          "backendMs": 0.324458,
+          "endToEndMs": 2.9644040000000587,
+          "success": true
+        },
+        {
+          "iteration": 19,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.015824000000066007,
+          "endToEndMs": 3.2423109999999724,
+          "rustProcessMs": 3.661822000000029,
+          "backendMs": 0.626902,
+          "success": true
+        },
+        {
+          "iteration": 20,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.037585999999919295,
+          "rustProcessMs": 3.19342800000004,
+          "backendMs": 0.469886,
+          "endToEndMs": 2.437994000000117,
+          "success": true
+        },
+        {
+          "iteration": 21,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.024045999999998457,
+          "endToEndMs": 3.32400500000017,
+          "rustProcessMs": 3.0441240000000107,
+          "backendMs": 0.396796,
+          "success": true
+        },
+        {
+          "iteration": 22,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.03432099999986349,
+          "rustProcessMs": 4.6728850000001785,
+          "backendMs": 0.327553,
+          "endToEndMs": 3.6283469999998488,
+          "success": true
+        },
+        {
+          "iteration": 23,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.02412600000002385,
+          "endToEndMs": 4.780243000000155,
+          "rustProcessMs": 3.6792789999999513,
+          "backendMs": 0.42565,
+          "success": true
+        },
+        {
+          "iteration": 24,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.033179999999902066,
+          "rustProcessMs": 2.6224100000001727,
+          "backendMs": 0.329635,
+          "endToEndMs": 8.991624000000002,
+          "success": true
+        },
+        {
+          "iteration": 25,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.02546800000004623,
+          "endToEndMs": 10.048913999999968,
+          "rustProcessMs": 5.220467999999983,
+          "backendMs": 0.409745,
+          "success": true
+        },
+        {
+          "iteration": 26,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.04986500000018168,
+          "rustProcessMs": 5.174774999999954,
+          "backendMs": 1.665072,
+          "endToEndMs": 4.724749999999858,
+          "success": true
+        },
+        {
+          "iteration": 27,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.029483999999911248,
+          "endToEndMs": 3.0825620000000526,
+          "rustProcessMs": 3.0258060000001024,
+          "backendMs": 0.480883,
+          "success": true
+        },
+        {
+          "iteration": 28,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.03103699999996934,
+          "rustProcessMs": 2.6093600000001516,
+          "backendMs": 0.449004,
+          "endToEndMs": 3.4887120000000778,
+          "success": true
+        },
+        {
+          "iteration": 29,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.020921000000043932,
+          "endToEndMs": 3.610239999999976,
+          "rustProcessMs": 2.6702969999998913,
+          "backendMs": 0.41265,
+          "success": true
+        },
+        {
+          "iteration": 30,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.03514199999995071,
+          "rustProcessMs": 3.8061179999999695,
+          "backendMs": 0.40615,
+          "endToEndMs": 5.9020479999999225,
+          "success": true
+        },
+        {
+          "iteration": 31,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.12978500000008353,
+          "endToEndMs": 3.4088420000000497,
+          "rustProcessMs": 2.9137029999999413,
+          "backendMs": 0.393571,
+          "success": true
+        },
+        {
+          "iteration": 32,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.044916999999941254,
+          "rustProcessMs": 2.4138570000000072,
+          "backendMs": 0.293792,
+          "endToEndMs": 2.5105020000000877,
+          "success": true
+        },
+        {
+          "iteration": 33,
+          "warmup": false,
+          "first": "node",
+          "copyMs": 0.015323000000080356,
+          "endToEndMs": 3.653024000000187,
+          "rustProcessMs": 8.110546000000113,
+          "backendMs": 0.434003,
+          "success": true
+        },
+        {
+          "iteration": 34,
+          "warmup": false,
+          "first": "rust",
+          "copyMs": 0.037475999999969645,
+          "rustProcessMs": 3.6500939999998536,
+          "backendMs": 0.398229,
+          "endToEndMs": 4.129395000000159,
+          "success": true
+        }
+      ]
+    }
+  ],
+  "memory": {
+    "method": "process.resourceUsage().maxRSS in KiB, entire Node measurement process",
+    "nodeKiB": 78736,
+    "childKiB": null
+  }
+}

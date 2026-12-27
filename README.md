@@ -4,6 +4,16 @@
 
 Storytelling helps authors turn source material into stories for a specific audience. Start with the [Agent Skill](skills/storytelling/SKILL.md), a set of instructions an AI assistant can load. You can also follow the instructions yourself. Use notes, images, recordings, descriptions, or transcripts to draft a spoken account, scene, illustration brief, or script.
 
+**Start with your notes.** Ask for the result you need, in your own words. The default is one draft for each requested output. A template or style choice can wait.
+
+> Invite neighbors to Saturday’s umbrella repair workshop. Ask them to bring one umbrella.
+
+**Draft**
+
+Join us on Saturday for the neighborhood repair workshop. Bring one umbrella that needs fixing.
+
+If you ask for two approaches, you’ll get both. If you only have notes, the Skill starts with a short spoken outline. In the [rough-cut walkthrough](examples/consumer-sdk-v1/HANDOFF.md), the same principle puts one suggested action above the full list of open items.
+
 <a name="為什麼需要-storytelling"></a>
 
 ## Why Storytelling?
@@ -121,7 +131,7 @@ Research-backed guidance is available as [14 editorial rules and six workflows](
 
 ## Quick start
 
-Rust integrators can use the accepted [eight-operation read-only V1 facade](docs/SDK_CONSUMER_V1.md) and standalone consumer example. [Engineering acceptance](docs/validation/sdk-acceptance-2026-11-17.md) is complete for this scope; TypeScript transport, production execution and publication retain their own gates.
+Rust integrators can use the accepted [eight-operation read-only V1 facade](docs/SDK_CONSUMER_V1.md) and its [engineering acceptance record](docs/validation/sdk-acceptance-2026-11-17.md). The [Node.js example](examples/typescript-consumer-v1/README.md) shows how to inspect changes, list pickups and check a review using the opt-in local transport. Production execution and publication retain their own gates.
 
 Try the [read-only handoff walkthrough](examples/consumer-sdk-v1/HANDOFF.md) to find missing footage, inspect changed drafts and see why a review went stale.
 

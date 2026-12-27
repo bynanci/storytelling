@@ -1,0 +1,29 @@
+{
+  "base": "33a362c978a87767961695529fa57f29c0854a58",
+  "argv": [
+    "target/debug/storytelling",
+    "sdk-readonly-v1"
+  ],
+  "rust": "rustc 1.89.0 (29483883e 2025-08-04)",
+  "platform": "Linux",
+  "tests": "cargo test --offline --locked -p storytelling-cli --test readonly_transport",
+  "test_blob": "05b58b93b7c24a953db44d7346110d80c22cb1a1",
+  "receipts": [
+    {
+      "fixture": "docs/proposals/m4-02-readonly-transport/examples/valid-describe.request.bin",
+      "bytes": 154,
+      "sha256": "031808917d0c0dac621fd640505df2aee542cf2b0e53cc3a73dbe4eef6f4acce",
+      "exit": 2,
+      "stdout_hex": "7b226572726f72223a7b22636f6465223a22636c692e7573616765222c2270617468223a2224227d2c226f6b223a66616c73657d0a",
+      "stderr_hex": ""
+    },
+    {
+      "fixture": "docs/proposals/m4-02-readonly-transport/examples/valid-unresolved.request.bin",
+      "bytes": 2046,
+      "sha256": "09367ecfe538096d57742e972beb446275d56c1d77ce172265eb8b7230baebd3",
+      "exit": 2,
+      "stdout_hex": "7b226572726f72223a7b22636f6465223a22636c692e7573616765222c2270617468223a2224227d2c226f6b223a66616c73657d0a",
+      "stderr_hex": ""
+    }
+  ]
+}

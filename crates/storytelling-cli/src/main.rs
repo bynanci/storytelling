@@ -1,3 +1,6 @@
+#[cfg(feature = "readonly-transport")]
+mod readonly_transport;
+
 use serde_json::{Value, json};
 use std::ffi::{OsStr, OsString};
 use std::fs::File;
@@ -623,6 +626,10 @@ fn story_review_command(args: &[OsString]) -> ExitCode {
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
+    #[cfg(feature = "readonly-transport")]
+    if args.len() == 1 && args[0] == OsStr::new("sdk-readonly-v1") {
+        return readonly_transport::run();
+    }
     #[cfg(feature = "draft-video-input")]
     if args
         .first()

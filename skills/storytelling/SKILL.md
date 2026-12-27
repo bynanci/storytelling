@@ -20,6 +20,10 @@ An agent can load this folder. An author can follow the same instructions by han
 
 ## Work from the material
 
+**Start with one usable draft per requested output.** Choose a reversible opening, structure or tone that fits the audience. Skip the menu of styles and templates. When the author requests alternatives, a comparison or a brainstorm, give the requested range. If asked to choose, recommend one and explain the deciding constraint.
+
+Ask one focused question only when a missing decision blocks useful work. Preserve uncertainty about facts, rights and consent. A suggestion never records approval. When the draft is usable and no decision is pending, finish there.
+
 1. Identify the audience, purpose and required details. Keep the author's constraints and creative choices.
 2. If notes arrive without a format, start with a short spoken outline. If both material and premise are missing, ask for one.
 3. Distinguish supplied details, interpretations and ideas for one version. Ground factual accounts in the sources. In fiction, develop the premise and preserve established details.
@@ -80,7 +84,7 @@ Keep contract results, editorial proposals and human observations separate. A so
 
 ## Choose a medium and treatment
 
-Use the [templates](references/multimodal-templates.md) to select a form. The [workshop](references/workshop-demo.md) supplies a notice, image and sound. For a style comparison, use the same audience, facts and hard constraints. Change an observable choice such as the reveal, focal point or first sound.
+Use the [templates](references/multimodal-templates.md) as a drafting aid for the requested form. The [workshop](references/workshop-demo.md) supplies a notice, image and sound. For a style comparison, use the same audience, facts and hard constraints. Change an observable choice such as the reveal, focal point or first sound.
 
 | Form | Deliver |
 | --- | --- |

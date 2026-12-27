@@ -59,6 +59,20 @@ and local I/O failure 3. Show every independently selected section. The
 follow-up list summarizes completed results and names failed sections.
 See the [test record and remaining gates](../validation/m4-03-handoff.md).
 
+## How to choose a first step
+
+Put a single suggestion after the scope and authority warnings and before
+the full follow-up list. A failed selection comes first because its section
+has no reliable result. Next, check stale review inputs before spending time
+on a superseded version. Then show a missing shot, a stale variant source or
+a duration difference, in that order. A gap blocks planning while a duration
+difference can be valid. Keep the first item in report order for ties.
+
+Use only SDK-checked identifiers, times, fixed roles and diagnostics. Keep
+each suggestion with its summary so a failed comparison discards both.
+A recommendation never links independent inputs, changes the selected cut,
+grants authority or resolves any item. Omit it on an empty list.
+
 Rollback removes the new entry and tests and restores the example manifest
 and reader. No migration is needed. Keep #109 open for the full workflow and
 the separate #103–106 production authority, host and recovery gates.
