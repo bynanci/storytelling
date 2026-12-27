@@ -42,7 +42,101 @@ def result(op, state):
             "status": "ok", "result": state}
 
 
+def decode(raw, kind):
+    """Exercise the proposed byte rules on offline examples, before JSON Schema."""
+    if len(raw) > {"call": 1024, "reply": 2048}[kind]:
+        raise OverflowError("byte limit")
+    text = raw.decode("utf-8")
+    # Cap nesting before json.loads can recurse. Leave JSON grammar to the decoder.
+    depth = 0
+    quoted = escaped = False
+    for char in text:
+        if escaped:
+            escaped = False
+        elif quoted and char == "\\":
+            escaped = True
+        elif char == '"':
+            quoted = not quoted
+        elif not quoted and char in "[{":
+            depth += 1
+            if depth > 4:
+                raise OverflowError("depth limit")
+        elif not quoted and char in "]}":
+            depth -= 1
+            if depth < 0:
+                raise ValueError("unexpected closing delimiter")
+
+    def reject_number(token):
+        raise ValueError("expected unsigned decimal integer")
+
+    def count(token):
+        if token.startswith("-"):
+            return reject_number(token)
+        return int(token)
+
+    obj = json.loads(text, object_pairs_hook=unique, parse_int=count,
+                     parse_float=reject_number, parse_constant=reject_number)
+    if not isinstance(obj, dict):
+        raise ValueError("expected object")
+    # Check decoded names and values, including surrogates introduced by escapes.
+    json.dumps(obj, ensure_ascii=False).encode("utf-8")
+    return obj
+
+
 class ToolDesign(unittest.TestCase):
+    def test_byte_budgets_before_schema(self):
+        for kind, document, limit in (
+            ("call", call("plan_story"), 1024),
+            ("reply", result("plan_story", {"shot_count": 1}), 2048),
+        ):
+            contract = schema(kind)
+            raw = json.dumps(document).encode().ljust(limit)
+            self.assertEqual(decode(raw, kind), document)
+            contract.validate(decode(raw, kind))
+            with self.assertRaises(ValueError):
+                decode(b"", kind)
+            for over in (raw + b" ", b"\xff" + raw):
+                with self.subTest(kind=kind, first=over[:1]), self.assertRaises(OverflowError):
+                    decode(over, kind)
+            # Whitespace is invisible to a shape check after decoding.
+            contract.validate(json.loads(raw + b" "))
+
+    def test_utf8_object_and_decoded_names(self):
+        raw = json.dumps(call("query_impact")).encode()
+        self.assertEqual(decode(raw.replace(b"name", b"n\\u0061me"), "call"), call("query_impact"))
+        for bad in (
+            b"\xef\xbb\xbf" + raw, b'{"x":"\xff"}', b'{"x":"\\ud800"}', b'{"\\udfff":0}',
+            b'{"name":0,"name":1}', b'{"x":{"name":0,"n\\u0061me":1}}',
+            raw + raw, b"[]", b"true", b"1", b"null",
+        ):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                decode(bad, "call")
+        self.assertEqual(decode(b'{"x":"\\ud83d\\ude00"}', "call"), {"x": "\U0001f600"})
+
+    def test_container_depth_outside_strings(self):
+        four = {"x": [{"y": ['"[[[[[', '\\', '}]', 0]}]}
+        self.assertEqual(decode(json.dumps(four).encode(), "call"), four)
+        for bad in (b'{"x":[{"y":[{}]}]}', b'{"x":' + b"[" * 1000 + b"]" * 1000 + b"}"):
+            with self.subTest(size=len(bad)), self.assertRaises(OverflowError):
+                decode(bad, "reply")
+
+    def test_original_count_tokens(self):
+        contract = schema("reply")
+        raw = json.dumps(result("query_impact", {"affected_count": 0})).encode()
+        self.assertEqual(raw.count(b": 0"), 1)
+        for token in (b"-0", b"0.0", b"0e0", b"-1", b"NaN", b"Infinity", b"-Infinity"):
+            candidate = raw.replace(b": 0", b": " + token)
+            if token in (b"-0", b"0.0", b"0e0"):
+                contract.validate(json.loads(candidate))
+            with self.subTest(token=token), self.assertRaises(ValueError):
+                decode(candidate, "reply")
+        for value in (0, 1, 4294967295, 4294967296):
+            doc = decode(raw.replace(b": 0", b": %d" % value), "reply")
+            self.assertEqual(contract.is_valid(doc), value <= 4294967295)
+        for count in (0, 1, 511, 512, 513):
+            state = {"ready": count == 0, "missing_count": count}
+            self.assertEqual(contract.is_valid(result("video_coverage", state)), count <= 512)
+
     def test_request_set_and_public_operations(self):
         contract = schema("call")
         document = (ROOT.parents[1] / "SDK_CONSUMER_V1.md").read_text(encoding="utf-8")
@@ -110,8 +204,6 @@ class ToolDesign(unittest.TestCase):
             contract.validate({**denied, "error": {"code": code}})
         self.assertFalse(contract.is_valid({**denied, "error": {"code": "tool.retry"}}))
 
-
-
     def test_recorded_initial_shapes_still_expose_three_gaps(self):
         original = read("initial-check.json")["initial_schemas"]
         call_schema, reply_schema = [Draft202012Validator(s) for s in original]
@@ -143,8 +235,9 @@ class ToolDesign(unittest.TestCase):
                          [call(op)["name"] for op in (*OPS, "check_story_review")])
         self.assertEqual(len({e["reply"]["evidence_ref"] for e in items}), len(items))
         for item in items:
-            request.validate(item["call"])
-            response.validate(item["reply"])
+            for kind, contract in (("call", request), ("reply", response)):
+                raw = json.dumps(item[kind], separators=(",", ":")).encode()
+                contract.validate(decode(raw, kind))
             self.assertTrue(linked(item))
             for other in items:
                 if item is not other:

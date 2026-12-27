@@ -14,7 +14,7 @@ path, wrong result kind and private diagnostic path should have been rejected.
 This is a design comparison. There has never been a #110 runtime test here.
 
 After the schemas were closed, four tests passed. The
-[offline suite](../proposals/m4-04-readonly-tools/test_design.py) now has six
+[offline suite](../proposals/m4-04-readonly-tools/test_design.py) then had six
 passing tests, including comparison with the original sketch and checking
 six fixed examples. It checks schema validity, the exact operation list,
 shape, bounds, literal false authority flags, a retained missing shot and
@@ -30,6 +30,30 @@ python3 -B docs/proposals/m4-04-readonly-tools/test_design.py -v
 python3 -B scripts/check_repo.py
 git diff --check
 ```
+
+## Byte-level design checks on 2026-12-27 UTC
+
+A shape check loses the spelling of a number and the original byte length.
+For example, decoding `-0`, `0.0` and `0e0` yields values that satisfy the
+integer schema for `affected_count`. A valid call padded to 1,025 bytes with
+spaces also passes that schema after ordinary decoding.
+
+Four additional tests ran first against a comparison helper using only
+`json.loads(raw.decode("utf-8"), object_pairs_hook=unique)`. The original
+six passed. The four new methods reported 17 failing subtests and two errors
+across the ten methods. For example, the decoder read invalid UTF-8 before
+rejecting excess length. This comparison used a test helper, never a tool.
+
+All ten passed after adding byte and depth checks, object and Unicode checks,
+and original numeric token checks to the offline suite. The tests cover
+1,024/1,025 input bytes, 2,048/2,049 output bytes, four and five containers,
+escaped duplicate names, surrogate pairs and isolated surrogates, a BOM,
+noncanonical numbers and the 512-row coverage limit. The six pairs go
+through a compact JSON encoding and the same checks. The run used Python
+3.12.16 with jsonschema 4.26.0 and in-memory copies of the repository files
+on `dc10c84` with this proposal. Use the same test command above on a checkout.
+The proposed schemas are unchanged. A future adapter still needs independent
+tests against its own parser, error mapping, access checks and lifecycle.
 
 ## Cross-check the examples with the current Rust UI
 

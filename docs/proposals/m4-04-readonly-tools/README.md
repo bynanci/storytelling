@@ -95,6 +95,14 @@ A session is never an argument and no output can authorize another operation.
    on retained application bytes. Backend allocation and process limits need
    separate measurement.
 
+## Check the proposal offline
+
+The [design tests](../../validation/m4-04-tool-design.md#byte-level-design-checks-on-2026-12-27-utc)
+exercise the original bytes as well as the decoded examples. A reply written
+with `0e0` for the number of affected drafts fails the spelling rule even
+though its value is zero. An otherwise valid call padded to 1,025 bytes also
+fails. These checks run on synthetic examples only.
+
 ## Review before implementation
 
 Decide whether these five abbreviated replies suffice for the stated tasks.
