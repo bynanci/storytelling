@@ -40,10 +40,7 @@ impl Walkthrough {
         let after_header = report.text.len();
         match self {
             Self::Import => {
-                report.line(tr(
-                    "\n[M1-03 · Successful import]",
-                    "\n[M1-03 · 匯入成功]",
-                ));
+                report.line(tr("\n[M1-03 · Successful import]", "\n[M1-03 · 匯入成功]"));
                 report.line(tr(
                     "The saved project reopened with all 3 clips in order.",
                     "剪輯器儲存並重新開啟隔離專案，3 段素材的順序都相同。",
@@ -58,10 +55,7 @@ impl Walkthrough {
                 ));
             }
             Self::LostReply | Self::Readback => {
-                report.line(tr(
-                    "\n[M3-03 · Lost reply]",
-                    "\n[M3-03 · 回覆遺失]",
-                ));
+                report.line(tr("\n[M3-03 · Lost reply]", "\n[M3-03 · 回覆遺失]"));
                 report.line("m3-03-import-proposal-a");
                 report.line(tr(
                     "One attempt. The host exited successfully. The test withheld the reply.",
@@ -86,13 +80,8 @@ impl Walkthrough {
                         "After readback · applied_observed · 1 clip online, 25 frames",
                         "回讀後 · applied_observed · 1 段素材在線，共 25 格",
                     ));
-                    report.line(tr(
-                        "Readback event SHA-256",
-                        "回讀事件所記錄的 SHA-256",
-                    ));
-                    report.line(
-                        "aa0af3eb475f6fc7b54b161e3f1d4151c9f09adcd77129a97a1b131e2b5cd6c3",
-                    );
+                    report.line(tr("Readback event SHA-256", "回讀事件所記錄的 SHA-256"));
+                    report.line("aa0af3eb475f6fc7b54b161e3f1d4151c9f09adcd77129a97a1b131e2b5cd6c3");
                     report.line(tr(
                         "Retries 0 · Undo 0 · Late reply rejected",
                         "重試 0 次 · 復原剪輯 0 次 · 拒絕遲到回覆",

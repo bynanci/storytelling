@@ -151,3 +151,38 @@ cue and two posters still gets all three. These are examples to inspect,
 without a model trial, participant observation, time-saved claim or editor
 access. Revert the presentation, guidance and tests together to restore the
 previous defaults. No persisted data, SDK API or wire format changes.
+
+## Historical walkthroughs
+
+Base [`b01d0aa`](https://github.com/bynanci/storytelling/commit/b01d0aa9e7cf6c2f9147733c1fe33f12ce6348be).
+For M4-R03.5 / #109, run the [three views](../../examples/consumer-sdk-v1/HANDOFF.md#should-i-resend-an-import-when-the-reply-goes-missing)
+and the handoff test command above. An editor deciding whether to resend
+should see only the saved unknown state and one action. The next view shows
+the existing observation on explicit request. It never executes recovery.
+
+The normal project uses the [M1-03 receipt](../../tests/oracles/filmcraft-25-v1/evidence.json).
+The lost-reply project uses a separate [M3-03 receipt](../../tests/oracles/m3-03-filmcraft-v1/evidence.json).
+Recomputing the archived SHA-256 values with Python 3.12 matched both
+published records, `139244e9…70ff` and `669202f4…dbee`. The displayed
+readback hash comes from the fourth import event in M3-03. It identifies
+the recorded observation. The full evidence file has its own digest.
+
+The first test change at `31cb939` passed a PathBuf where the test expected
+an OsStr. That compile error supplies no behavioral result. At [`9ba2713`](https://github.com/bynanci/storytelling/actions/runs/52086117998/job/161053942160)
+the existing 27 Linux tests passed and the four new ones failed. Three
+commands returned usage exit 2 instead of 0, and help lacked the new mode.
+With the views implemented at [`6d42ed1`](https://github.com/bynanci/storytelling/actions/runs/52086462095/job/161055101440),
+all 31 passed on Linux. [Windows](https://github.com/bynanci/storytelling/actions/runs/52086462095/job/161055101496)
+and [macOS](https://github.com/bynanci/storytelling/actions/runs/52086462095/job/161055101523)
+passed 30 each. The non-Unicode filename test is Linux-only.
+A separate format check reported three layout
+differences in the new module. The final PR includes those formatting
+corrections and tracks checks on the submitted revision.
+
+Tests read the original synthetic records and run the binary in English
+and Traditional Chinese. They check the clip and frame counts, order,
+operator warning, digest, repeatability after the answer is shown, rejected
+mixed arguments and unchanged working directory contents. Full records and
+machine paths stay out of the views. These checks supply no new operator
+observation, live host call, authorization, production receipt, recovery
+after an app restart or #106 qualification.
