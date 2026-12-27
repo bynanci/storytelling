@@ -217,7 +217,7 @@ cargo run --locked -p storytelling-cli -- plan-story tests/fixtures/planner-v1/v
 | 交換剪輯資料 | 接受指定格式的單一連續畫面軌。支援靜態圖片與影片硬切。影片匯出須明確選擇只保留畫面。可交付 OpenTimelineIO（OTIO）檔案。 |
 | 審閱剪輯提案 | 儲存審閱紀錄。以目前輸入比對該紀錄。可將選定剪點匯出為 OTIO。 |
 
-剪輯器整合測試涵蓋 Linux 上的 25 fps 專案。驗證項目包括儲存後重開、重新匯入與 45 格 CPU 預覽。另一項測試在匯入回應遺失後讀回專案狀態。正式環境的寫入仍在規劃中。音訊交接與全解析度輸出仍待驗證。[CLI 指南與輸入格式](https://github.com/bynanci/storytelling/blob/main/docs/CLI_GUIDE.zh-TW.md) · [剪輯器與版本紀錄（英文）](https://github.com/bynanci/storytelling/blob/main/docs/migration/records/M1-03.md) · [復原測試（英文）](https://github.com/bynanci/storytelling/blob/main/docs/validation/m3-03-filmcraft-execution.md)
+Linux 上的 FilmCraft CLI 0.18.0 曾以每秒 25 格的合成專案驗證儲存後重開、重新匯入及 45 格、192×108 的 CPU 預覽。另一個單鏡頭測試在程序成功結束後刻意扣住回覆，再讀回專案狀態。所有平台均未開放正式寫入，音訊交接與全解析度輸出仍待驗證。[支援範圍與驗收清單](https://github.com/bynanci/storytelling/blob/main/docs/validation/m3-07-filmcraft/README.zh-TW.md) · [CLI 指南與輸入格式](https://github.com/bynanci/storytelling/blob/main/docs/CLI_GUIDE.zh-TW.md) · [剪輯器與版本紀錄（英文）](https://github.com/bynanci/storytelling/blob/main/docs/migration/records/M1-03.md) · [復原測試（英文）](https://github.com/bynanci/storytelling/blob/main/docs/validation/m3-03-filmcraft-execution.md)
 
 <a name="architecture-and-contributions"></a>
 

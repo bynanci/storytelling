@@ -209,6 +209,8 @@ The caller supplies executor IDs and timestamps. Journal fencing cannot stop a h
 
 The [M3-03 profile](migration/M3-03-ISOLATED-FILMCRAFT.md) and [work index](migration/m3-03-filmcraft-work-index.json) cover a test of host execution and readback. The product executor command, trusted approval, retry policy and cross-platform FilmCraft support remain separate requirements.
 
+The [M3-07 / #106 support limits](validation/m3-07-filmcraft/README.md) distinguish the M1-H03–04 preview from M3-XE01–06 single-clip evidence. All six candidate checks still require native observations, operator comparison and a maintainer decision.
+
 | ID | Acceptance | Implementation | Regression evidence |
 | --- | --- | --- | --- |
 | M3-XE01 | Regenerate and freshness-check the selected proposal, snapshot, context and exact OTIO bytes before a synthetic host operation | Pinned integration oracle | `isolated_import_with_lost_reply_is_journaled_unknown_then_resolved_by_native_readback`, plus machine evidence |
