@@ -71,7 +71,14 @@ fn try_cut(
 fn observe(dir: &Path, stopped: bool) -> (ReadbackResult, String) {
     let bytes = fs::read(dir.join("effects")).unwrap();
     let evidence = digest(&[&[u8::from(stopped)][..], bytes.as_slice()].concat());
-    (ReadbackResult::Ambiguous, evidence)
+    // "stopped" is supplied by the fixture, never inferred from a lease or exit.
+    let result = match (stopped, bytes.as_slice()) {
+        (true, b"") => ReadbackResult::NotApplied,
+        (true, b"cut") => ReadbackResult::Applied,
+        (true, b"cu") => ReadbackResult::Partial,
+        _ => ReadbackResult::Ambiguous,
+    };
+    (result, evidence)
 }
 
 // Re-enter just this ignored helper in the private directory created by the parent.
@@ -184,7 +191,10 @@ fn check_final(db: &Sandbox, state: OperationState, effects: &[u8], count: u32) 
 #[test]
 fn only_a_stopped_unmodified_target_can_enter_a_second_attempt() {
     use OperationState::*;
-    let cases = [("before-call", OutcomeUnknown), ("after-marker", Dispatching)];
+    let cases = [
+        ("before-call", OutcomeUnknown),
+        ("after-marker", Dispatching),
+    ];
     for (case, state) in cases {
         let db = interrupt(case, state, b"");
         let mut j = db.open();
