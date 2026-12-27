@@ -151,6 +151,28 @@ fn ro03_bad_replacements_do_not_inherit_previous_success() {
 }
 
 #[test]
+fn keep_the_original_when_a_document_version_is_unsupported() {
+    let file = fixture("narrative-video-coverage-v1/invalid-version.json");
+    let args = ["--share".as_ref(), "--coverage".as_ref(), file.as_os_str()];
+    let en = inspect(&args, 1);
+    let mut chinese = vec![OsStr::new("--zh-tw")];
+    chinese.extend(args);
+    let zh = inspect(&chinese, 1);
+    for text in [&en, &zh] {
+        assert!(text.contains("video_coverage.unsupported_version  $.schema_version"));
+        assert!(!text.contains("invalid-version.json"));
+    }
+    assert_eq!(
+        first_step(&en),
+        "Keep the original file. Ask for a compatible export without editing the version field."
+    );
+    assert_eq!(
+        first_step(&zh),
+        "保留原檔，請對方匯出相容格式，勿自行修改版本欄位。"
+    );
+}
+
+#[test]
 fn ro04_conflict_explains_which_selection_to_revisit_and_keeps_the_gap() {
     let plan = fixture("planner-v1/valid.json");
     let text = inspect(&["--plan".as_ref(), plan.as_os_str()], 0);
