@@ -960,3 +960,158 @@ fn two_failed_inputs_follow_report_order_without_exposing_either_name() {
     assert!(!report.contains("PRIVATE"));
     assert_eq!(report.matches("請檢查輸入").count(), 2);
 }
+
+// Compare the displayed subset with the archived fixtures in tests only.
+// Neither the binary nor the output should embed the full host reports.
+fn saved_proof(name: &str) -> serde_json::Value {
+    let file = root("tests/oracles").join(name).join("evidence.json");
+    serde_json::from_slice(&fs::read(file).unwrap()).unwrap()
+}
+
+fn replay(name: &str, chinese: bool, share: bool) -> String {
+    let mut args = Vec::new();
+    if chinese {
+        args.push(OsStr::new("--zh-tw"));
+    }
+    if share {
+        args.push(OsStr::new("--share"));
+    }
+    args.extend([OsStr::new("--demo"), OsStr::new(name)]);
+    let text = inspect(&args, 0);
+    for required in if chinese {
+        ["歷史示範", "無操作授權", "無復原功能", "本次沒有執行剪輯"]
+    } else {
+        [
+            "Historical walkthrough",
+            "Authority unavailable",
+            "Recovery unavailable",
+            "No edit ran in this session",
+        ]
+    } {
+        assert!(text.contains(required), "{text}");
+    }
+    for hidden in [
+        "run_root",
+        "/workspace",
+        "://",
+        "Review current",
+        "審查有效",
+        "審查仍適用",
+    ] {
+        assert!(!text.contains(hidden), "{text}");
+    }
+    text
+}
+
+#[test]
+fn successful_import_has_a_separate_reopened_three_clip_record() {
+    let proof = saved_proof("filmcraft-25-v1");
+    assert_eq!(proof["status"], "passed");
+    assert_eq!(proof["encoded"]["frames"], 45);
+    assert_eq!(proof["encoded"]["fps"], "25/1");
+    let mapping = &proof["source_to_native_mapping"];
+    assert_eq!(mapping.as_array().unwrap().len(), 3);
+    assert_eq!(mapping, &proof["readback_to_native_mapping"]);
+    let stages = proof["checked_stages"].as_array().unwrap();
+    assert!(stages.iter().any(|v| v == "native-reopen"));
+    for chinese in [true, false] {
+        let text = replay("import", chinese, false);
+        let facts = if chinese {
+            ["3 段", "45 格", "重新開啟", "僅含畫面"]
+        } else {
+            ["3 clips", "45 frames", "reopened", "picture only"]
+        };
+        for fact in facts {
+            assert!(text.contains(fact), "{text}");
+        }
+        for fact in ["M1-03", "25/1", "FilmCraft 0.18.0", "Linux"] {
+            assert!(text.contains(fact), "{text}");
+        }
+        assert!(!text.contains("M3-03") && !text.contains("m3-03-import"));
+    }
+}
+
+#[test]
+fn lost_reply_stops_before_the_answer_and_shows_one_safe_action() {
+    let proof = saved_proof("m3-03-filmcraft-v1");
+    let loss = &proof["lost_ack_reconciliation"];
+    assert_eq!(loss["state_before_readback"], "outcome_unknown");
+    assert_eq!(loss["host_process_exit"], "success");
+    assert_eq!(proof["freshness_approval_granted"], false);
+    for chinese in [true, false] {
+        let before = replay("lost-reply", chinese, true);
+        for fact in ["M3-03", "m3-03-import-proposal-a", "outcome_unknown"] {
+            assert!(before.contains(fact), "{before}");
+        }
+        let step = if chinese {
+            "不要重送。用 --demo readback 查看當時的回讀紀錄。"
+        } else {
+            "Do not resend. Use --demo readback to inspect the saved observation."
+        };
+        assert_eq!(first_step(&before), step);
+        assert!(!before.contains("applied_observed"));
+        assert!(!before.contains("aa0af3eb") && !before.contains("M1-03"));
+        let later = replay("readback", chinese, true);
+        assert!(later.contains("applied_observed"));
+        assert_eq!(before, replay("lost-reply", chinese, true));
+    }
+}
+
+#[test]
+fn readback_shows_one_clip_and_the_recorded_digest_without_a_new_call() {
+    let proof = saved_proof("m3-03-filmcraft-v1");
+    let operation = &proof["import_operation"];
+    assert_eq!(operation["state"], "applied_observed");
+    assert_eq!(operation["attempt_count"], 1);
+    assert_eq!(proof["retry_count"], 0);
+    assert_eq!(proof["undo_count"], 0);
+    assert_eq!(proof["host_readback"]["duration_frames"], 25);
+    assert_eq!(proof["host_readback"]["clip_count"], 1);
+    assert_eq!(
+        proof["lost_ack_reconciliation"]["late_response_rejected"],
+        true
+    );
+    let recorded = &operation["events"][3];
+    assert_eq!(recorded["kind"], "readback_recorded");
+    let hash = recorded["evidence_sha256"].as_str().unwrap();
+    for chinese in [true, false] {
+        let text = replay("readback", chinese, false);
+        let facts = if chinese {
+            ["1 段", "25 格", "重試 0", "拒絕遲到回覆"]
+        } else {
+            ["1 clip", "25 frames", "Retries 0", "Late reply rejected"]
+        };
+        for fact in facts {
+            assert!(text.contains(fact), "{text}");
+        }
+        assert!(text.contains(hash) && hash.len() == 64);
+        assert!(text.contains(operation["operation_id"].as_str().unwrap()));
+        assert!(text.contains("applied_observed") && !text.contains("M1-03"));
+        assert!(!text.contains("[Follow-up]") && !text.contains("[待辦]"));
+    }
+}
+
+#[test]
+fn archived_demos_do_not_take_files_or_actions() {
+    assert!(inspect(&["--help".as_ref()], 0).contains("lost-reply"));
+    let dir = Workspace::new();
+    let file = dir.write("PRIVATE", "not a selection");
+    let before = dir.contents();
+    for name in ["import", "lost-reply", "readback"] {
+        for flag in ["--coverage", "--execute", "--retry", "--approve"] {
+            let demo = OsStr::new("--demo");
+            let path = file.as_os_str();
+            let args: [&OsStr; 4] = [demo, name.as_ref(), flag.as_ref(), path];
+            let text = inspect(&args, 2);
+            assert!(!text.contains("PRIVATE") && !text.contains("applied_observed"));
+        }
+        let output = Command::new(env!("CARGO_BIN_EXE_storytelling-handoff"))
+            .current_dir(&dir.0)
+            .args(["--demo", name])
+            .output()
+            .unwrap();
+        assert!(output.status.success() && output.stderr.is_empty());
+        assert_eq!(output.stdout, replay(name, false, false).as_bytes());
+    }
+    assert_eq!(before, dir.contents());
+}

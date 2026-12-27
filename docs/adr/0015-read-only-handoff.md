@@ -76,3 +76,23 @@ grants authority or resolves any item. Omit it on an empty list.
 Rollback removes the new entry and tests and restores the example manifest
 and reader. No migration is needed. Keep #109 open for the full workflow and
 the separate #103–106 production authority, host and recovery gates.
+
+## Rehearsing a missing reply
+
+A team handing off a rough cut needs to see why it should pause even when
+the editor process exited successfully. Add three fixed, standalone views
+to the existing `--demo` mode. Show the successful three-clip import from
+[M1-03](../migration/records/M1-03.md) separately from the lost reply and
+later observation in [M3-03](../validation/m3-03-filmcraft-execution.md).
+Stop at the unknown state until a user explicitly selects the readback view.
+
+Each view accepts only a lesson name after `--demo`. Language and sharing
+flags retain their usual positions. Keep the current session's read-only
+warnings above the historical facts. The examples use a fixed subset of
+public facts, with the full saved reports available only to the tests.
+The binary has no replay file loader, recovery action, command dispatch,
+project scan, stored session or permission to issue an edit. It never treats
+an old observation as evidence about the user's current selection.
+
+Remove the three views, their dispatch and tests to roll back. Preserve
+the existing synthetic walkthroughs and archived evidence.

@@ -37,6 +37,41 @@ checks an unchanged review. “Planning ready” describes the supplied mappings
 “Review current” describes the bundle and declarations. Execute stays
 unavailable in both walkthroughs. There is no editor connection or authority.
 
+## Should I resend an import when the reply goes missing?
+
+Use these three views to rehearse a handoff. They show saved results from
+two independent synthetic projects. No file, media, journal or editor is
+opened. The warnings at the top describe the current session.
+
+```sh
+"$tool" --demo import
+"$tool" --demo lost-reply
+```
+
+In [the first project](../../docs/migration/records/M1-03.md), three clips
+reopened in order. Its scaled preview contained 45 frames. That result says
+nothing about a different project.
+
+Pause at `outcome_unknown` in the [second project](../../docs/validation/m3-03-filmcraft-execution.md).
+The host exited successfully, but the caller did not receive the answer.
+**Do not resend.** Another import could put the same shot on the timeline
+twice. Ask the team which saved observation could settle that question,
+then look at the next view.
+
+```sh
+"$tool" --demo readback
+```
+
+Match the operation ID. The saved readback records one online clip, 25
+frames, no retry and a rejected late reply. Compare the displayed SHA-256
+with the fourth event under `import_operation` in the
+[archived report](../../tests/oracles/m3-03-filmcraft-v1/evidence.json).
+Running `--demo lost-reply` again starts at the same decision point.
+
+These fixed examples cannot diagnose a current project. For a real incident
+use the [recovery runbook](../../docs/validation/m3-06-recovery/README.md).
+An exit code of zero here means the lesson was displayed.
+
 ## What should the team do next?
 
 ### Assign pickup shots for a baking workshop

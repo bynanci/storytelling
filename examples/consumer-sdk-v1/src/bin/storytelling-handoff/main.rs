@@ -6,6 +6,7 @@ mod report;
 mod review;
 mod selection;
 mod views;
+mod walkthrough;
 
 use report::{Language, Report};
 use selection::Selection;
@@ -22,6 +23,9 @@ fn run() -> (String, u8) {
     let share = argv.next_if(|arg| arg == "--share").is_some();
     let args: Vec<_> = argv.collect();
     let mut report = Report::new(lang, share);
+    if let Some(lesson) = walkthrough::Walkthrough::parse(&args) {
+        return lesson.show(report);
+    }
     let tr = |en, zh| lang.text(en, zh);
     let Some(selection) = Selection::parse(&args) else {
         let help = args.len() == 1 && args[0] == "--help";
