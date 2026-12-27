@@ -235,6 +235,8 @@ These are proposed requirements, not implemented test results. [ADR 0011](adr/00
 | M3-EX07 | Strict bounded wire and deterministic diagnostics | EX24–EX26, EX30–EX36 |
 | M3-EX08 | Existing-format/API/database compatibility; no implicit host calls | All cases and existing regressions |
 
+The [M3-06 / #105 runbook](validation/m3-06-recovery/README.md) maps M3-EX04–06 to operator decisions. [Four documentation checks](validation/m3-06-recovery/checks.md) cover 13 expected outcomes. Host interruptions and duplicate prevention still need actual evidence.
+
 <a name="敘事功能與後續需求"></a>
 
 ## Remaining breadth and future requirements
