@@ -361,6 +361,8 @@ N-R02 的資料契約與 N-01 的試用條件已固定。新增觀察可以補�
 
 **SK-R01／SK-D01**　使用者可從 GitHub 安裝 Skill，也可用 npm 安裝後啟用。兩種方式須提供相同的指引、參考文件、輔助程式與授權。[散布測試](../scripts/test_skill_distribution.py)會打包實際檔案，在全新專案安裝後逐檔比對。[安裝與更新](PLATFORMS.zh-TW.md)
 
+**M4-R03.5／SK-R01 · 先給一個起點。** [預設提示](../skills/storytelling/agents/openai.yaml)只要求一份簡短口述大綱。作者明確要求的形式、比較和發想仍須保留。唯讀交接有待辦時先提示一件事，沒有待辦時省略建議。保留完整清單、診斷、精確時間、分享限制與結束碼。[測試紀錄](validation/m4-03-handoff.md#one-starting-point)
+
 <a id="evidence-levels"></a>
 
 ## 驗證能證明什麼
@@ -413,8 +415,6 @@ M0、M1-01 與限定範圍的 M2-01 稽核只支援前兩項。
 ## 唯讀交接原型 · M4-R03／[#109](https://github.com/bynanci/storytelling/issues/109)
 
 [ADR 0015](adr/0015-read-only-handoff.md) 定義[命令入口](../examples/consumer-sdk-v1/src/bin/storytelling-handoff/main.rs)。M4-R03.1–4 要求分開顯示來源、修訂影響、素材缺漏與規劃結果，審查時保留原始回應，說明執行限制並保護檔案路徑。M4-R03.5 區分 [RO-01–07 程序測試](../examples/consumer-sdk-v1/tests/handoff.rs)和獨立作者觀察。詳見[驗證紀錄與待補證據](validation/m4-03-handoff.md)。
-
-**M4-R03.5／SK-R01 · 先給一個起點。** [預設提示](../skills/storytelling/agents/openai.yaml)只要求一份簡短口述大綱。作者明確要求的形式、比較和發想仍須保留。唯讀交接有待辦時先提示一件事，沒有待辦時省略建議。保留完整清單、診斷、精確時間、分享限制與結束碼。[測試紀錄](validation/m4-03-handoff.md#one-starting-point)
 
 ## 評估診斷維護
 

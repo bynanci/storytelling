@@ -10,6 +10,8 @@ Storytelling 的第一個跨媒體目標是讓作者能改稿。試想一張活�
 
 ## 現有功能
 
+**減少不必要的選擇。** 起稿時，每項需求先交一份可改的稿子。需要比較時，保留作者指定的版本數。[粗剪交接](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)有待辦時，先指出一件可以處理的事，再列出完整清單。
+
 | 入口 | 可以交付的成果 | 如何查證 |
 | --- | --- | --- |
 | Storytelling Skill | 依受眾、目的與素材起草。可交給支援 Agent Skills 的工具，也可照 Markdown 手動操作。 | [八種敘事樣板](skills/storytelling/references/multimodal-templates.zh-TW.md)與[修傘工作坊](skills/storytelling/references/workshop-demo.zh-TW.md) |
@@ -52,7 +54,7 @@ N10-06A／#129 的[精確時間輸入輔助](docs/adr/0012-draft-exact-video-ran
 | M5 測試版 | M5-02／#112 仍受阻於 #109、#111 及已接受的 M3 執行／復原流程。[前瞻式 v1 規程](docs/validation/m5-02-rough-cut-beta-v1.zh-TW.md)僅為設計，Beta 尚未開始。 | 使用結果、實測平台組合與安裝證據。 |
 | v1.0 穩定版 | 尚未排定。 | 採納公開契約、遷移方式、安全、復原及相容性驗收結果。 |
 
-[#109 Rust 交接原型](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)可獨立於 #108 使用。有待辦時先提示一件事，並保留各區唯讀結果。應用設計仍待審查，也需要獨立作者實測。正式執行取決於 #103–#106 的驗收結果。
+[#109 Rust 交接原型](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)可獨立於 #108 試用唯讀情境。應用設計仍待審查，也需要獨立作者實測。正式執行取決於 #103–#106 的驗收結果。
 
 <a id="dependency-path"></a>
 

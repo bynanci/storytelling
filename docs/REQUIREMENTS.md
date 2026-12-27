@@ -280,6 +280,8 @@ The [distribution test](../scripts/test_skill_distribution.py) creates an npm ta
 It compares the installed files with the source.
 See the [platform guide](PLATFORMS.md) for activation, checks and updates.
 
+**M4-R03.5 / SK-R01 · One starting point.** The [installed starter](../skills/storytelling/agents/openai.yaml) asks for a single short outline. Preserve explicitly requested formats, comparisons and brainstorms. In the read-only app suggest exactly one action when the follow-up list has items, otherwise none. Keep the full list, diagnostics, exact times, share restrictions and exit codes. See the [test record](validation/m4-03-handoff.md#one-starting-point).
+
 <a name="驗證能證明什麼"></a>
 
 ## Evidence levels
@@ -369,8 +371,6 @@ identity digests and legacy CLI behavior stay unchanged.
 ## Read-only handoff prototype · M4-R03 / [#109](https://github.com/bynanci/storytelling/issues/109)
 
 [ADR 0015](adr/0015-read-only-handoff.md) defines the [executable](../examples/consumer-sdk-v1/src/bin/storytelling-handoff/main.rs). M4-R03.1–4 require separate source, impact, coverage, planning and byte-preserving review views with visible execution limits and private path handling. M4-R03.5 separates the [RO-01–07 process tests](../examples/consumer-sdk-v1/tests/handoff.rs) from author observation. See the [verification record and remaining evidence](validation/m4-03-handoff.md).
-
-**M4-R03.5 / SK-R01 · One starting point.** The [installed starter](../skills/storytelling/agents/openai.yaml) asks for a single short outline. Preserve explicitly requested formats, comparisons and brainstorms. In the read-only app suggest exactly one action when the follow-up list has items, otherwise none. Keep the full list, diagnostics, exact times, share restrictions and exit codes. See the [test record](validation/m4-03-handoff.md#one-starting-point).
 
 ## Rough-cut pilot design · M5-02 / #112
 
