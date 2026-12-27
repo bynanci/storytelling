@@ -66,6 +66,10 @@ echo "SK-D01: update dependency between same-version tarballs"
 npm install --offline --save-dev --no-audit --no-fund "$work/revision-b"/*.tgz
 diff -qr "$work/pack-b/skills/storytelling/." "$installed_skill/."
 check_copies "$source_skill"
+refresh_verified_copies() {
+  "${skills[@]}" add "./$installed_skill" --skill storytelling -a codex claude-code --copy -y
+}
+refresh_verified_copies
 check_copies "$installed_skill"
 
 echo "SK-D01: restore the original dependency and verify both agent copies"
@@ -74,6 +78,7 @@ cp "$work/lock-a.json" package-lock.json
 npm ci --offline --no-audit --no-fund
 diff -qr "$source_skill/." "$installed_skill/."
 check_copies "$work/pack-b/skills/storytelling"
+refresh_verified_copies
 check_copies "$installed_skill"
 cmp package-lock.json "$work/lock-a.json"
 
