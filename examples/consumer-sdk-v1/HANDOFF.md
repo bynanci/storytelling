@@ -10,10 +10,16 @@ use synthetic data. The walkthrough works without a media library or an editor.
 cargo run --quiet --manifest-path examples/consumer-sdk-v1/Cargo.toml --locked --bin storytelling-handoff -- --demo
 ```
 
-**Read the follow-up list first.** One of two units needs a shot. One affected
-illustration needs another look. A separate review changed with the target
-revision. Each section describes the input named in its heading. Repeated IDs
-across sections do not connect them. You can inspect several inputs at once.
+**Start with the suggested step.** The demo says “Check whether read-only-next
+is the intended target revision.” Confirm the version before spending time
+reviewing a cut that may have changed. The full list below still shows the
+missing shot and the illustration that needs a source check. Each section
+describes its own selection. Matching IDs never connect separate inputs.
+
+The report points to one item in this order. Check a failed input first,
+then a stale review, missing footage, a variant with an outdated source, or
+a duration mismatch. Ties follow the report order. When nothing needs
+attention, the suggestion and list both disappear.
 
 For the remaining examples, use a POSIX shell in the same directory. The
 first command built the executable. On Windows the filename ends in `.exe`.
@@ -40,6 +46,7 @@ unavailable in both walkthroughs. There is no editor connection or authority.
 "$tool" --share --coverage "$samples/workshop.json"
 ```
 
+The first step names `oven@1`, the first gap in the selected order.
 The hands shot covers `mix@2` from 2.5 up to 4.5 seconds. Both remaining
 units need attention. The crew needs a clear view of the bread going onto
 the rack (`oven@1`). For `serve@1` the producer needs to confirm permission

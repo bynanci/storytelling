@@ -4,6 +4,16 @@
 
 Storytelling helps authors turn source material into stories for a specific audience. Start with the [Agent Skill](skills/storytelling/SKILL.md), a set of instructions an AI assistant can load. You can also follow the instructions yourself. Use notes, images, recordings, descriptions, or transcripts to draft a spoken account, scene, illustration brief, or script.
 
+**Start with your notes.** Ask for the result you need, in your own words. The default is one draft for each requested output. A template or style choice can wait.
+
+> Invite neighbors to Saturday’s umbrella repair workshop. Ask them to bring one umbrella.
+
+**Draft**
+
+Join us on Saturday for the neighborhood repair workshop. Bring one umbrella that needs fixing.
+
+If you ask for two approaches, you’ll get both. If you only have notes, the Skill starts with a short spoken outline. In the [rough-cut walkthrough](examples/consumer-sdk-v1/HANDOFF.md), the same principle puts one suggested action above the full list of open items.
+
 <a name="為什麼需要-storytelling"></a>
 
 ## Why Storytelling?

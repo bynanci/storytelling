@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-use crate::report::{Report, Result};
+use crate::report::{Language, Priority, Report, Result};
 use storytelling_engine::consumer_v1 as sdk;
 
 fn source(report: &mut Report, tag: &sdk::NarrativeSourceTagV1) {
@@ -57,6 +57,7 @@ pub fn impact(r: &mut Report, bytes: &[u8], id: &str) -> Result<()> {
         r.line(lang.text("No directly affected variants", "沒有直接受影響的版本"));
     }
     let mut recheck = 0;
+    let mut first_recheck = None;
     for id in &event.affected_variants {
         if let Some(variant) = history
             .current_variants
@@ -69,8 +70,16 @@ pub fn impact(r: &mut Report, bytes: &[u8], id: &str) -> Result<()> {
                 variant.revision,
                 variant.status
             ));
-            if !variant.stale_source_refs.is_empty() {
+            if let Some(stale) = variant.stale_source_refs.first() {
                 recheck += 1;
+                first_recheck.get_or_insert_with(|| {
+                    let source = format!("{}@{}", stale.unit_id, stale.revision);
+                    let draft = format!("{id}@{}", variant.revision);
+                    match lang {
+                        Language::English => format!("Recheck {source} in {draft}."),
+                        Language::Chinese => format!("重查 {draft} 引用的 {source}。"),
+                    }
+                });
             }
             for stale in &variant.stale_source_refs {
                 r.line(&format!(
@@ -97,18 +106,31 @@ pub fn impact(r: &mut Report, bytes: &[u8], id: &str) -> Result<()> {
             ));
         }
     }
-    if recheck > 0 {
-        r.follow_up(format!(
-            "{}  {recheck}/{}",
-            lang.text("Recheck variants", "需重查的版本"),
-            event.affected_variants.len()
-        ));
+    if let Some(step) = first_recheck {
+        r.follow_up(
+            Priority::Variant,
+            format!(
+                "{}  {recheck}/{}",
+                lang.text("Recheck variants", "需重查的版本"),
+                event.affected_variants.len()
+            ),
+            step,
+        );
     }
     Ok(())
 }
 
 fn time(value: &sdk::TimeValue) -> String {
     format!("{}/{}", value.numerator, value.denominator)
+}
+
+// Only simplify whole seconds in the prompt. Preserve every exact time below it.
+fn prompt_time(value: &sdk::TimeValue) -> String {
+    if value.denominator == "1" {
+        value.numerator.clone()
+    } else {
+        time(value)
+    }
 }
 
 fn window(range: &sdk::SourceRange) -> String {
@@ -141,6 +163,7 @@ pub fn coverage(r: &mut Report, bytes: &[u8]) -> Result<()> {
         ));
     }
     let mut missing = 0;
+    let mut first_missing = None;
     for mapping in &result.mappings {
         let unit = &mapping.unit_ref;
         let id = format!("{}@{}", unit.unit_id, unit.revision);
@@ -153,6 +176,7 @@ pub fn coverage(r: &mut Report, bytes: &[u8]) -> Result<()> {
             ));
         } else {
             missing += 1;
+            first_missing.get_or_insert_with(|| id.clone());
             r.line(&format!(
                 "  {id}  {}",
                 lang.text("Missing footage", "缺少素材")
@@ -172,12 +196,20 @@ pub fn coverage(r: &mut Report, bytes: &[u8]) -> Result<()> {
             }
         }
     }
-    if missing > 0 {
-        r.follow_up(format!(
-            "{}  {missing}/{}",
-            lang.text("Missing units", "缺素材段落"),
-            result.mappings.len()
-        ));
+    if let Some(id) = first_missing {
+        let step = match lang {
+            Language::English => format!("Check the missing shot for {id}."),
+            Language::Chinese => format!("確認 {id} 缺少的鏡頭。"),
+        };
+        r.follow_up(
+            Priority::Coverage,
+            format!(
+                "{}  {missing}/{}",
+                lang.text("Missing units", "缺素材段落"),
+                result.mappings.len()
+            ),
+            step,
+        );
     }
     for diagnostic in result.diagnostics {
         r.line(&format!("  {}  {}", diagnostic.code, diagnostic.path));
@@ -216,10 +248,19 @@ pub fn plan(r: &mut Report, bytes: &[u8]) -> Result<()> {
         };
         let status = format!("{label}  {} s", time(target));
         if matches!(result.target_status, Above | Below) {
-            r.follow_up(format!(
-                "{}  {status}",
-                lang.text("Check duration", "請確認片長")
-            ));
+            let actual = prompt_time(&result.total_duration);
+            let goal = prompt_time(target);
+            let step = match lang {
+                Language::English => {
+                    format!("Compare the {actual} s cut with the {goal} s target.")
+                }
+                Language::Chinese => format!("核對提案片長 {actual} 秒和目標 {goal} 秒的差距。"),
+            };
+            r.follow_up(
+                Priority::Duration,
+                format!("{}  {status}", lang.text("Check duration", "請確認片長")),
+                step,
+            );
         }
         r.line(&status);
     }

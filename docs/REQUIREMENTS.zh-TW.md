@@ -414,6 +414,8 @@ M0、M1-01 與限定範圍的 M2-01 稽核只支援前兩項。
 
 [ADR 0015](adr/0015-read-only-handoff.md) 定義[命令入口](../examples/consumer-sdk-v1/src/bin/storytelling-handoff/main.rs)。M4-R03.1–4 要求分開顯示來源、修訂影響、素材缺漏與規劃結果，審查時保留原始回應，說明執行限制並保護檔案路徑。M4-R03.5 區分 [RO-01–07 程序測試](../examples/consumer-sdk-v1/tests/handoff.rs)和獨立作者觀察。詳見[驗證紀錄與待補證據](validation/m4-03-handoff.md)。
 
+**M4-R03.5／SK-R01 · 先給一個起點。** [預設提示](../skills/storytelling/agents/openai.yaml)只要求一份簡短口述大綱。作者明確要求的形式、比較和發想仍須保留。唯讀交接有待辦時先提示一件事，沒有待辦時省略建議。保留完整清單、診斷、精確時間、分享限制與結束碼。[測試紀錄](validation/m4-03-handoff.md#one-starting-point)
+
 ## 評估診斷維護
 
 **SK-EVAL-R1 算術診斷**將 W4／W5／W6 追溯至[獨立精確報告](research/evaluations/r1-robustness/README.zh-TW.md)、`scripts/r1_robustness.py` 與 `scripts/test_r1_robustness.py` 的十項回歸。分析單位仍為四十個目的性案例；560 個相關評分與列舉分組不增加參與者。條件界限不是信賴區間或分組來源證明，#121／#122 保留原證據門檻。

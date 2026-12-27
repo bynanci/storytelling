@@ -107,3 +107,38 @@ corresponding changes. They are separate from the historical M3 evidence.
 
 Keep #109 open. Neither the full execution workflow nor the independent
 human or host gates of #103–#106, #111 and #112 have been fulfilled here.
+
+## One starting point
+
+2026-12-27 · M4-R03.5 / SK-R01 · baseline [fd770ec](https://github.com/bynanci/storytelling/commit/fd770ec26b8721e06cda18d59e23693aea3475dd).
+AI-assisted engineering and self-review on Linux, Rust 1.89.0. Reuse the
+[existing synthetic exercises](../../examples/consumer-sdk-v1/HANDOFF.md).
+The report retains the read-only warnings, all follow-ups and each section.
+The [decision](../adr/0015-read-only-handoff.md#how-to-choose-a-first-step)
+controls display only.
+
+| Reproduction | Observations |
+| --- | --- |
+| `cargo test --locked --manifest-path examples/consumer-sdk-v1/Cargo.toml --test handoff` | The initial 25 cases had nine failures for missing suggestions. Adding the loss-choice check made ten fail. The first implementation passed 24. A first-step mention of S03 preceded the ordered S02/S03 rows. The order assertion now checks the actual rows in the coverage section, with a separate check for the suggestion. All 25 passed. Five of the next 27 cases failed on revision, label or duration wording. All 27 passed after identifying the checked target, localizing the selection and simplifying whole seconds in the suggestion. Fractional seconds stay exact. |
+| `cd examples/typescript-consumer-v1 && node --test handoff.test.mjs` | Both cases initially failed on missing suggestions. Both passed on 22.20.0 and 24.22.1, along with 24 SDK tests per runtime. They check a shared workshop list, current and stale reviews, the final newline and a damaged OTIO copy. |
+| `python3 scripts/test_skill_distribution.py` | An offline pack and clean install exposed the old request for two extra illustrations. The new installed starter asks for one short spoken outline. The test passed on Node 24.22.1. This checks shipped configuration only. |
+
+The standalone debug and release suites each passed 31 tests. Workspace
+default and all-feature tests passed 368 and 400 respectively in both modes,
+with four existing ignores per run. Both manifests passed formatting,
+warnings-denied Clippy and rustdoc. Repository checks and all 50 SK-E06
+packet, layout and F01 follow-up tests passed. Historical records stay pinned.
+
+An additional local comparison ran both binaries on 528 combinations of
+coverage, impact, independent plan and review selections, demos and usage
+in two languages with sharing on and off. Of those, 500 produced exactly
+one suggestion and 28 produced none. After removing only that line and its
+blank separator, every original report, exit code and empty stderr matched.
+This comparison was a local probe outside the checked-in suites.
+
+The [drafting instructions](../../skills/storytelling/SKILL.md) retain
+requested alternatives. An invitation gets one draft. A request for a radio
+cue and two posters still gets all three. These are examples to inspect,
+without a model trial, participant observation, time-saved claim or editor
+access. Revert the presentation, guidance and tests together to restore the
+previous defaults. No persisted data, SDK API or wire format changes.

@@ -63,6 +63,7 @@ test('a separate market plan cannot fill workshop pickups in either consumer', a
   assert.equal(planning.executable, false);
   const text = screen(['--zh-tw', '--share', '--coverage', workshop, '--plan', market]);
   assert.match(text, /缺素材段落  2\/3/);
+  assert.deepEqual(text.match(/^建議先做  .+$/gm), ['建議先做  確認 oven@1 缺少的鏡頭。']);
   assert.match(text, /暫停規劃/);
   for (const m of missing) {
     assert.ok(text.includes(m.unit_ref.unit_id + '@1  缺少素材'));
@@ -135,6 +136,10 @@ test('Rust reopens Node bundles and separates stale inputs from invalid evidence
       }
       const text = screen(['--share', '--check', bundle, selected, snapshot, target]);
       assert.equal(text.includes('Review current'), stale.length === 0);
+      const steps = text.match(/^Next step  .+$/gm) ?? [];
+      assert.equal(steps.length, stale.length);
+      if (stale[0] === 'artifact') assert.match(steps[0], /original proposal bytes/);
+      if (stale[0] === 'context.target_revision') assert.match(steps[0], /target revision/);
       assert.equal(text.includes('Review stale'), stale.length !== 0);
       if (stale.length) assert.ok(text.includes('Stale fields  ' + stale[0] + '\n'));
       for (const id of [
@@ -164,6 +169,7 @@ test('Rust reopens Node bundles and separates stale inputs from invalid evidence
     const failed = screen(['--share', '--check', invalid, source, snapshot, context], 1);
     assert.ok(failed.includes('story_review.artifact_digest_mismatch  $.otio'));
     assert.doesNotMatch(failed, /Review current|Review stale/);
+    assert.match(failed, /^Next step  Check the original review bundle\.$/m);
   }
   assert.deepEqual(readdirSync(dir).sort(), [...saved.keys()].sort());
   for (const [name, bytes] of saved) assert.deepEqual(readFileSync(join(dir, name)), bytes);

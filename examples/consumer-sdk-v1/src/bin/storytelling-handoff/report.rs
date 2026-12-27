@@ -31,10 +31,26 @@ impl From<SdkErrorV1> for Failure {
 
 pub type Result<T> = std::result::Result<T, Failure>;
 
+// Presentation order only. No section supplies inputs or authority to another.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Priority {
+    Input,
+    Review,
+    Coverage,
+    Variant,
+    Duration,
+}
+
+struct FollowUp {
+    priority: Priority,
+    summary: String,
+    step: String,
+}
+
 pub struct Report {
     pub text: String,
     pub exit: u8,
-    pending: Vec<String>,
+    pending: Vec<FollowUp>,
     pub lang: Language,
     pub share: bool,
 }
@@ -72,14 +88,23 @@ No receipt · Readback unavailable · Recovery unavailable",
         self.text.push('\n');
     }
 
-    pub fn follow_up(&mut self, line: String) {
-        self.pending.push(line);
+    pub fn follow_up(&mut self, priority: Priority, summary: String, step: String) {
+        self.pending.push(FollowUp {
+            priority,
+            summary,
+            step,
+        });
     }
 
     pub fn finish(mut self, after_header: usize) -> (String, u8) {
-        if !self.pending.is_empty() {
+        // Keep the full list in report order. Break ties by that same order.
+        if let Some(first) = self.pending.iter().min_by_key(|item| item.priority) {
+            let label = self.lang.text("Next step", "建議先做");
             let title = self.lang.text("Follow-up", "待辦");
-            let summary = format!("\n[{title}]\n  {}\n", self.pending.join("\n  "));
+            let mut summary = format!("\n{label}  {}\n\n[{title}]\n", first.step);
+            for item in self.pending {
+                summary.push_str(&format!("  {}\n", item.summary));
+            }
             self.text.insert_str(after_header, &summary);
         }
         (self.text, self.exit)
@@ -110,10 +135,41 @@ No receipt · Readback unavailable · Recovery unavailable",
         // Never leave a partial result visible after a failed comparison.
         self.text.truncate(start);
         self.pending.truncate(previous);
-        self.follow_up(format!(
-            "{}  {name}",
-            self.lang.text("Check input", "請檢查輸入")
-        ));
+        let step = match &error {
+            // The role is supplied by the caller. Never display a local path.
+            Failure::Read(role) => match self.lang {
+                Language::English => format!("Check the selected {role} file."),
+                Language::Chinese if role.starts_with("--") => format!("檢查 {role} 選取的檔案。"),
+                Language::Chinese => format!("檢查「{name}」選取的檔案。"),
+            },
+            Failure::Rejected(e) if e.code() == "planner.brief_conflict" => self
+                .lang
+                .text(
+                    "Resolve the conflicting selections in the brief.",
+                    "釐清規劃要求中互相衝突的選項。",
+                )
+                .into(),
+            Failure::Rejected(e) if e.code() == "story_review.artifact_digest_mismatch" => self
+                .lang
+                .text("Check the original review bundle.", "核對原始審查包。")
+                .into(),
+            Failure::Presentation => self
+                .lang
+                .text(
+                    "Check the review details before handoff.",
+                    "交接前請核對審查明細。",
+                )
+                .into(),
+            Failure::Rejected(_) => match self.lang {
+                Language::English => format!("Check the input in [{name}]."),
+                Language::Chinese => format!("檢查「{name}」的輸入。"),
+            },
+        };
+        self.follow_up(
+            Priority::Input,
+            format!("{}  {name}", self.lang.text("Check input", "請檢查輸入")),
+            step,
+        );
         match error {
             Failure::Read(role) => {
                 self.exit = 3;

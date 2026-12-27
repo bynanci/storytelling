@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-use crate::report::{Failure, Report, Result};
+use crate::report::{Failure, Language, Priority, Report, Result};
 use crate::selection::{Input, Set};
 use serde_json::{Value, value::RawValue};
 use std::collections::BTreeMap;
@@ -33,7 +33,7 @@ impl Selected {
     }
 
     // Read the display fields only after the SDK validates this exact context.
-    fn describe(&self, r: &mut Report, role: &str) -> Result<()> {
+    fn describe(&self, r: &mut Report, role: &str) -> Result<String> {
         let context =
             serde_json::from_slice::<Value>(&self.context).map_err(|_| Failure::Presentation)?;
         let field = |key: &str| {
@@ -42,7 +42,8 @@ impl Selected {
                 .and_then(Value::as_str)
                 .ok_or(Failure::Presentation)
         };
-        r.line(&format!("{role}  {}", field("/target_revision")?));
+        let target = field("/target_revision")?;
+        r.line(&format!("{role}  {target}"));
         r.line(&format!(
             "  {}  {}  {}  {}  {}",
             r.lang.text("Declared project and host", "聲明的專案與主機"),
@@ -64,7 +65,7 @@ impl Selected {
                 &losses.join(", ")
             }
         ));
-        Ok(())
+        Ok(target.to_owned())
     }
 }
 
@@ -106,7 +107,7 @@ fn prepared_plan(r: &mut Report, bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
-fn freshness(r: &mut Report, result: sdk::ReviewFreshnessReportV1) {
+fn freshness(r: &mut Report, result: sdk::ReviewFreshnessReportV1, target: &str) {
     let lang = r.lang;
     if result.current {
         r.line(lang.text(
@@ -114,11 +115,48 @@ fn freshness(r: &mut Report, result: sdk::ReviewFreshnessReportV1) {
             "審查仍適用 · 僅表示聲明相符，尚未授權",
         ));
     } else {
-        r.follow_up(format!(
-            "{}  {}",
-            lang.text("Recheck review", "重審欄位"),
-            result.stale_fields.join(", ")
-        ));
+        let changed = |name: &str| result.stale_fields.iter().any(|field| field == name);
+        let step = if changed("context.project_id") {
+            lang.text(
+                "Confirm which project the review belongs to.",
+                "確認這份審查屬於哪個專案。",
+            )
+            .into()
+        } else if changed("context.target_revision") {
+            match lang {
+                Language::English => {
+                    format!("Check whether {target} is the intended target revision.")
+                }
+                Language::Chinese => format!("確認這次是否要審查 {target}。"),
+            }
+        } else if changed("context.loss_choices") {
+            lang.text(
+                "Recheck the declared loss choices.",
+                "重查聲明接受的轉換限制。",
+            )
+            .into()
+        } else if result.stale_fields.len() == 1 && changed("artifact") {
+            lang.text(
+                "Compare the original proposal bytes, including any final newline.",
+                "比對原始提案的位元組，留意檔尾換行。",
+            )
+            .into()
+        } else {
+            lang.text(
+                "Recheck the changed review inputs.",
+                "重查有變更的審查輸入。",
+            )
+            .into()
+        };
+        r.follow_up(
+            Priority::Review,
+            format!(
+                "{}  {}",
+                lang.text("Recheck review", "重審欄位"),
+                result.stale_fields.join(", ")
+            ),
+            step,
+        );
         r.line(lang.text(
             "Review stale · review the changed inputs before handoff",
             "審查已過期 · 交接前請重查變更的輸入",
@@ -128,7 +166,7 @@ fn freshness(r: &mut Report, result: sdk::ReviewFreshnessReportV1) {
             lang.text("Stale fields", "變更欄位"),
             result.stale_fields.join(", ")
         ));
-        if result.stale_fields.iter().any(|field| field == "artifact") {
+        if changed("artifact") {
             r.line(lang.text(
                 "Compare the exact proposal bytes, snapshot and review choices. Even a final newline can matter.",
                 "請比對原始提案、快照和審查選項。提案末尾多一個換行也可能改變匯出結果。",
@@ -147,11 +185,13 @@ pub fn prepare(r: &mut Report, original: Set<'_>, against: Option<Set<'_>>) -> R
     let current = comparison.as_ref().unwrap_or(&selected);
     let result = current.compare(prepared.bundle_json())?;
     let lang = r.lang;
-    selected.describe(r, lang.text("Prepared target", "建立時目標版本"))?;
-    if comparison.is_some() {
-        current.describe(r, lang.text("Checked target", "本次核對目標版本"))?;
-    }
-    freshness(r, result);
+    let original_target = selected.describe(r, lang.text("Prepared target", "建立時目標版本"))?;
+    let target = if comparison.is_some() {
+        current.describe(r, lang.text("Checked target", "本次核對目標版本"))?
+    } else {
+        original_target
+    };
+    freshness(r, result, &target);
     r.line(&format!(
         "{}  {} bytes",
         lang.text("Prepared OTIO", "原始 OTIO"),
@@ -170,8 +210,8 @@ pub fn check(r: &mut Report, bundle: Input<'_>, current: Set<'_>) -> Result<()> 
     // The original target was hashed in this bundle, so only label today's input.
     let review =
         serde_json::from_str(member(&bytes, "review")?).map_err(|_| Failure::Presentation)?;
-    selected.describe(r, r.lang.text("Checked target", "本次核對目標版本"))?;
-    freshness(r, result);
+    let target = selected.describe(r, r.lang.text("Checked target", "本次核對目標版本"))?;
+    freshness(r, result, &target);
     r.line(
         r.lang
             .text("Supplied bundle identities", "既有審查包識別碼"),

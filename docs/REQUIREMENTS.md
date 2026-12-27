@@ -370,6 +370,8 @@ identity digests and legacy CLI behavior stay unchanged.
 
 [ADR 0015](adr/0015-read-only-handoff.md) defines the [executable](../examples/consumer-sdk-v1/src/bin/storytelling-handoff/main.rs). M4-R03.1–4 require separate source, impact, coverage, planning and byte-preserving review views with visible execution limits and private path handling. M4-R03.5 separates the [RO-01–07 process tests](../examples/consumer-sdk-v1/tests/handoff.rs) from author observation. See the [verification record and remaining evidence](validation/m4-03-handoff.md).
 
+**M4-R03.5 / SK-R01 · One starting point.** The [installed starter](../skills/storytelling/agents/openai.yaml) asks for a single short outline. Preserve explicitly requested formats, comparisons and brainstorms. In the read-only app suggest exactly one action when the follow-up list has items, otherwise none. Keep the full list, diagnostics, exact times, share restrictions and exit codes. See the [test record](validation/m4-03-handoff.md#one-starting-point).
+
 ## Rough-cut pilot design · M5-02 / #112
 
 The [proposed protocol](validation/m5-02-rough-cut-beta-v1.md) preserves individual scores and counts each outcome once. [Boundary tests](../examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py) separate unknowns, measured zeros, incident review and ordered recommendations. A protocol freeze, accepted M3, #109 and #111 are prerequisites for the trial.

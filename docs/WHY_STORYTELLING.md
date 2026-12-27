@@ -5,6 +5,8 @@
 
 [繁體中文](WHY_STORYTELLING.zh-TW.md) · [Project guide](../README.md)
 
+**Help authors get started with fewer decisions.** AI can produce more options than a person needs. For an invitation, give the author one draft they can change. If they ask for a comparison, keep the facts fixed and explain which choice changes the result. During [rough-cut handoff](../examples/consumer-sdk-v1/HANDOFF.md), surface one concrete step and keep the remaining evidence visible. The author retains the decisions about meaning, consent and release. Whether this saves authors time remains an open question.
+
 Two neighbors repair a gate. A community report can open with who held the gate and who adjusted the hinge. An illustration can show only their hands. A spoken account can open with the result: “This time the gate cleared the ground.”
 
 Each version directs attention to a different detail. Suppose the notes name the wrong neighbor. The speaker must revise the account, and the illustrator must change any captions that name the neighbors. A drawing of the hinge alone can stay. Storytelling helps the author keep these choices and trace them to the source.
