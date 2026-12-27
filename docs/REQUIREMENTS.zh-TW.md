@@ -416,7 +416,7 @@ M0、M1-01 與限定範圍的 M2-01 稽核只支援前兩項。
 
 ## 唯讀交接原型 · M4-R03／[#109](https://github.com/bynanci/storytelling/issues/109)
 
-[ADR 0015](adr/0015-read-only-handoff.md) 定義[命令入口](../examples/consumer-sdk-v1/src/bin/storytelling-handoff/main.rs)。M4-R03.1–4 要求分開顯示來源、修訂影響、素材缺漏與規劃結果，審查時保留原始回應，說明執行限制並保護檔案路徑。M4-R03.5 的[獨立歷史示範](validation/m4-03-handoff.md#historical-walkthroughs)涵蓋匯入成功、回覆遺失與後續回讀。另區分 [RO-01–07 程序測試](../examples/consumer-sdk-v1/tests/handoff.rs)和獨立作者觀察。詳見[驗證紀錄與待補證據](validation/m4-03-handoff.md)。
+[ADR 0015](adr/0015-read-only-handoff.md) 定義[命令入口](../examples/consumer-sdk-v1/src/bin/storytelling-handoff/main.rs)。M4-R03.1–4 要求分開顯示來源、修訂影響、素材缺漏與規劃結果，審查時保留原始回應，說明執行限制並保護檔案路徑。M4-R03.5 的[獨立歷史示範](validation/m4-03-handoff.md#historical-walkthroughs)涵蓋匯入成功、回覆遺失與後續回讀。另區分 [RO-01–07 程序測試](../examples/consumer-sdk-v1/tests/handoff.rs)和獨立作者觀察。詳見[驗證紀錄與待補證據](validation/m4-03-handoff.md)。[兩位剪輯師的演練](validation/m4-03-handoff.md#two-editors)分開顯示遭拒的新請求及結果不明的原始嘗試。
 
 ## 選用的唯讀工具設計 · M4-R04／[#110](https://github.com/bynanci/storytelling/issues/110)
 

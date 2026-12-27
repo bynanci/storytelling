@@ -144,6 +144,26 @@ An editor that reformats the JSON can change `artifact`. A request passed to
 
 If a teammate uses the [Node example](../typescript-consumer-v1/README.md#reopen-a-review-in-the-rust-app), run the [two-client check](../../docs/validation/m4-client-handoff.md). Keep the selected response byte for byte, whether or not it has a final newline. A rejected bundle cannot establish freshness.
 
+## Two editors received different answers
+
+A producer waits for an import to finish. A colleague opens the same
+project under a different name and receives a refusal. What does that
+say about the first import?
+
+```sh
+"$tool" --demo owner-conflict
+```
+
+Read the two rows separately. **EX13** rejects the second request.
+**EX14** keeps the earlier attempt unknown even after a restart or new
+approval. Do not resend, rename the project to try again, or use another
+project’s recorded readback. Ask the current owner to check the original
+attempt and keep the project isolated until the outcome is reconciled.
+
+This is a [paper exercise](../../docs/validation/m3-06-recovery/README.md).
+It cannot inspect a project, determine its current owner or release a lock.
+For a real incident, keep the operation identity and evidence private.
+
 ## Handling files and results
 
 - Put `--zh-tw` first for Traditional Chinese. Add `--share` before the input
