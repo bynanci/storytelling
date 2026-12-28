@@ -96,6 +96,23 @@ one frame of the street. A new picture window also changes the narration
 pair. Download [both files together](../../docs/validation/n10-openfilm-handoff.md)
 even if the words did not change. Review the original text before sharing.
 
+<a name="draft-handoff"></a>
+
+### A draft and a missing shot need different fixes
+
+Run the commands separately. The first one should exit with code 1. Read the [Traditional Chinese walkthrough](HANDOFF.zh-TW.md#draft-handoff) or omit `--zh-tw` for English.
+
+```sh
+draft="$fixtures/n10-06a-draft/frames-ntsc-unresolved"
+"$tool" --zh-tw --share --coverage "$draft.draft.json"
+"$tool" --zh-tw --share --coverage "$draft.expected-v1.json"
+"$tool" --zh-tw --share --coverage "$fixtures/n10-06a-draft/frames-30-unresolved.expected-v1.json"
+```
+
+- The first input is a draft, so it has no top-level V1 version field. The SDK reports `video_coverage.invalid_shape` at `$.schema_version`. That diagnostic alone cannot identify a draft. Request a V1 export. If the sender has an N10-06A draft, the existing [opt-in conversion](../../docs/proposals/n10-06a/README.md) uses `draft-video-coverage-input <FILE> --emit-v1` with `draft-video-input` enabled. Keep the original. This client never runs the converter.
+- The other inputs are checked-in examples of valid V1 exports. They show source windows `[0/1, 1001/200) s` and `[5/2, 9/2) s` for `S02@1`. Both still lack a selection for `S03@1`. Ask the editor which shot belongs there before commissioning a pickup. The source interval does not tell you where the clip starts in the cut.
+- The app verifies the supplied mappings, without opening footage or granting editing authority. Sharing hides free-text reasons. Review identifiers and version labels before forwarding a report.
+
 ### Assign pickup shots for a baking workshop
 
 ```sh

@@ -221,6 +221,7 @@ fn keep_the_original_when_a_document_version_is_unsupported() {
     for text in [&en, &zh] {
         assert!(text.contains("video_coverage.unsupported_version  $.schema_version"));
         assert!(!text.contains("invalid-version.json"));
+        assert!(!text.contains("--emit-v1"));
     }
     assert_eq!(
         first_step(&en),
@@ -1063,7 +1064,10 @@ fn two_failed_inputs_follow_report_order_without_exposing_either_name() {
         ],
         3,
     );
-    assert_eq!(first_step(&report), "請檢查「段落與素材對照」用的是哪個檔案。");
+    assert_eq!(
+        first_step(&report),
+        "請檢查「段落與素材對照」用的是哪個檔案。"
+    );
     assert!(!report.contains("PRIVATE"));
     assert_eq!(report.matches("請檢查輸入").count(), 2);
 }
@@ -1086,7 +1090,12 @@ fn replay(name: &str, chinese: bool, share: bool) -> String {
     args.extend([OsStr::new("--demo"), OsStr::new(name)]);
     let text = inspect(&args, 0);
     for required in if chinese {
-        ["歷史示範", "尚未取得剪輯授權", "無法復原剪輯", "本次沒有執行剪輯"]
+        [
+            "歷史示範",
+            "尚未取得剪輯授權",
+            "無法復原剪輯",
+            "本次沒有執行剪輯",
+        ]
     } else {
         [
             "Historical walkthrough",
@@ -1266,7 +1275,10 @@ fn writer_conflict_rejects_only_the_new_request_and_keeps_the_original_unknown()
     assert!(zh.contains("紙上演練") && zh.contains("尚未確認目前由誰負責寫入"));
     assert!(zh.contains("新請求") && zh.contains("同一專案"));
     assert!(zh.contains("第一筆匯入") && zh.contains("重新核准"));
-    assert_eq!(first_step(&zh), "不要重送。請目前負責寫入的人核對第一筆匯入的紀錄。");
+    assert_eq!(
+        first_step(&zh),
+        "不要重送。請目前負責寫入的人核對第一筆匯入的紀錄。"
+    );
     for text in [en, zh] {
         assert!(text.contains("EX13 · rejected · execution.writer_conflict"));
         assert!(text.contains("EX14 · unknown · execution.unknown_outcome"));
@@ -1347,10 +1359,7 @@ fn chinese_handoff_distinguishes_unselected_shots_from_authority_and_playback() 
 
 #[test]
 fn chinese_handoff_preserves_exported_frame_windows_and_rejects_raw_drafts() {
-    for (rate, span) in [
-        ("ntsc", "[0/1, 1001/200) s"),
-        ("30", "[5/2, 9/2) s"),
-    ] {
+    for (rate, span) in [("ntsc", "[0/1, 1001/200) s"), ("30", "[5/2, 9/2) s")] {
         let stem = format!("n10-06a-draft/frames-{rate}-unresolved");
         let exported = fixture(&format!("{stem}.expected-v1.json"));
         let draft = fixture(&format!("{stem}.draft.json"));
@@ -1366,7 +1375,10 @@ fn chinese_handoff_preserves_exported_frame_windows_and_rejects_raw_drafts() {
             )
         };
         let report = check(&exported, 0);
-        assert!(report.contains("S02@1") && report.contains(span), "{report}");
+        assert!(
+            report.contains("S02@1") && report.contains(span),
+            "{report}"
+        );
         assert!(report.contains("S03@1  缺少素材"));
         assert_eq!(first_step(&report), "請先看看 S03@1 這一段缺哪個鏡頭。");
         assert!(!report.contains("No video asset was selected"));
@@ -1377,4 +1389,19 @@ fn chinese_handoff_preserves_exported_frame_windows_and_rejects_raw_drafts() {
         assert!(!rejected.contains(&stem) && !rejected.contains(span));
         assert!(!rejected.contains("還不能排鏡頭") && !rejected.contains("可以開始排鏡頭"));
     }
+}
+
+#[test]
+fn a_missing_version_cannot_identify_the_file_as_an_authoring_draft() {
+    let files = Workspace::new();
+    let selection = files.write("PRIVATE.json", "{}");
+    let en = inspect(&["--coverage".as_ref(), selection.as_os_str()], 1);
+    assert_eq!(
+        first_step(&en),
+        "Choose a V1 coverage file. For an N10-06A draft, export it with --emit-v1 first."
+    );
+    assert!(en.contains("video_coverage.invalid_shape  $.schema_version"));
+    assert!(!en.contains("PRIVATE") && !en.contains("Planning ready"));
+    let script = inspect(&["--narrative".as_ref(), selection.as_os_str()], 1);
+    assert!(!script.contains("--emit-v1") && !script.contains("PRIVATE"));
 }

@@ -78,14 +78,14 @@ pub fn impact(r: &mut Report, bytes: &[u8], id: &str) -> Result<()> {
                     let draft = format!("{id}@{}", variant.revision);
                     match lang {
                         Language::English => format!("Recheck {source} in {draft}."),
-                        Language::Chinese => format!("重查 {draft} 引用的 {source}。"),
+                        Language::Chinese => format!("請核對 {draft} 引用的 {source}。"),
                     }
                 });
             }
             for stale in &variant.stale_source_refs {
                 r.line(&format!(
                     "  {}  {}@{}",
-                    lang.text("Recheck source", "請重查來源"),
+                    lang.text("Recheck source", "請再核對來源"),
                     stale.unit_id,
                     stale.revision
                 ));
@@ -112,7 +112,7 @@ pub fn impact(r: &mut Report, bytes: &[u8], id: &str) -> Result<()> {
             Priority::Variant,
             format!(
                 "{}  {recheck}/{}",
-                lang.text("Recheck variants", "需重查的版本"),
+                lang.text("Recheck variants", "要再核對來源的版本"),
                 event.affected_variants.len()
             ),
             step,
@@ -155,12 +155,12 @@ pub fn coverage(r: &mut Report, bytes: &[u8]) -> Result<()> {
     if result.ready_for_planning {
         r.line(lang.text(
             "Planning ready · declared mappings only",
-            "可以規劃 · 僅依素材對應聲明",
+            "可以規劃 · 僅依段落與素材對照",
         ));
     } else {
         r.line(lang.text(
             "Planning blocked · select footage for the missing units",
-            "暫停規劃 · 請為缺少素材的段落選取鏡頭",
+            "還不能排鏡頭 · 請先為缺畫面的段落選好素材",
         ));
     }
     let mut missing = 0;
@@ -188,11 +188,11 @@ pub fn coverage(r: &mut Report, bytes: &[u8]) -> Result<()> {
                 if reason.contains(['/', '\\']) {
                     r.line(lang.text(
                         "    Reason hidden · possible path or link. Check the source locally.",
-                        "    已隱藏可能含路徑或網址的原因，請在本機查看原檔。",
+                        "    備註可能含有檔案路徑或網址，已隱藏。請在自己的電腦上看原檔。",
                     ));
                 } else {
                     // Quoted text keeps controls and bidirectional overrides out of the terminal.
-                    r.line(&format!("    {}  {reason:?}", lang.text("Reason", "原因")));
+                    r.line(&format!("    {}  {reason:?}", lang.text("Reason", "備註")));
                 }
             }
         }
@@ -200,13 +200,13 @@ pub fn coverage(r: &mut Report, bytes: &[u8]) -> Result<()> {
     if let Some(id) = first_missing {
         let step = match lang {
             Language::English => format!("Check the missing shot for {id}."),
-            Language::Chinese => format!("確認 {id} 缺少的鏡頭。"),
+            Language::Chinese => format!("請先看看 {id} 這一段缺哪個鏡頭。"),
         };
         r.follow_up(
             Priority::Coverage,
             format!(
                 "{}  {missing}/{}",
-                lang.text("Missing units", "缺素材段落"),
+                lang.text("Missing units", "還缺畫面的段落"),
                 result.mappings.len()
             ),
             step,
@@ -223,7 +223,7 @@ pub fn plan(r: &mut Report, bytes: &[u8]) -> Result<()> {
     let result = sdk::plan_story(bytes)?;
     r.line(&format!(
         "{}  {}",
-        r.lang.text("Proposed order", "提案順序"),
+        r.lang.text("Proposed order", "建議的鏡頭順序"),
         result.plan.plan_id
     ));
     for (i, shot) in result.plan.shots.iter().enumerate() {
@@ -256,7 +256,9 @@ pub fn plan(r: &mut Report, bytes: &[u8]) -> Result<()> {
                 Language::English => {
                     format!("Compare the {actual} s cut with the {goal} s target.")
                 }
-                Language::Chinese => format!("核對提案片長 {actual} 秒和目標 {goal} 秒的差距。"),
+                Language::Chinese => {
+                format!("這版長 {actual} 秒，請和目標片長 {goal} 秒比一下。")
+            }
             };
             r.follow_up(
                 Priority::Duration,
@@ -272,7 +274,7 @@ pub fn plan(r: &mut Report, bytes: &[u8]) -> Result<()> {
             Excluded => lang.text("excluded", "已排除"),
             NotNeeded => lang.text("not-needed", "已達目標"),
             ShotLimit => lang.text("shot-limit", "超過鏡頭數上限"),
-            DurationLimit => lang.text("duration-limit", "超過時長上限"),
+            DurationLimit => lang.text("duration-limit", "超過片長上限"),
         };
         r.line(&format!(
             "{}  {}  {reason}",
