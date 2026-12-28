@@ -140,6 +140,7 @@ One PR owns a public schema or time contract change at a time. Adapters and inte
 - [x] **M3-JL02/JL04/JL06 historical readback maintenance.** [Observed RED/GREEN](docs/validation/m3-02-historical-readback.md) reproduces old NotApplied evidence reopening retry after a newer ambiguous observation. Kind/operation/attempt-scoped historical receipt idempotency preserves the current snapshot and readback budget; 17 journal tests pass. This is a bounded no-Host correction, with final-head hosted checks recorded on the PR; production authority and #105 recovery remain pending.
 
 - [x] **M3-JL02/JL04/JL06 response replay.** [Regression and stop conditions](docs/validation/m3-02-response-replay.md) cover a late response after readback, including restart and stale ownership. Production recovery stays open in #105.
+- [x] **M3-JL03/JL06 lease renewal.** [Delayed renewals and early takeover](docs/validation/m3-02-lease-renewal.md) cover two connections and reopening. Short renewals preserve the deadline. #105 still needs proof that a host request has stopped.
 
 - [x] **M3-JL02/M3-JL06 maintenance.** The [first-readback receipt correction](docs/validation/m3-02-readback-receipt-collision.md) merged in [PR #137](https://github.com/bynanci/storytelling/pull/137) as `5bbe80d`, with observed RED/GREEN and all six final-head and post-merge CI jobs passed. This completes the receipt-collision maintenance scope and changes no execution authority.
 

@@ -48,6 +48,98 @@ fn intent() -> OperationIntentV1 {
 }
 
 #[test]
+fn short_renewal_cannot_force_early_recovery_of_an_in_flight_attempt() {
+    let db = TestDb::new();
+    let mut journal = Journal::open(db.path()).unwrap();
+    journal.prepare(&intent(), 100).unwrap();
+    let lease = journal.claim("op-01", "executor-a", 101, 1_000).unwrap();
+    assert_eq!(journal.begin_attempt(&lease, 102).unwrap(), 1);
+    let history = journal.history("op-01").unwrap();
+    journal.renew(&lease, 200, 1_000).unwrap();
+    journal.renew(&lease, 300, 10).unwrap();
+    drop(journal);
+
+    let mut reopened = Journal::open(db.path()).unwrap();
+    assert_eq!(
+        reopened.claim("op-01", "executor-b", 1_199, 100),
+        Err(JournalError::AlreadyClaimed)
+    );
+    let pending = reopened.get("op-01").unwrap().unwrap();
+    assert_eq!(pending.state, OperationState::Dispatching);
+    assert_eq!(pending.lease_until_ms, Some(1_200));
+    assert_eq!(reopened.history("op-01").unwrap(), history);
+    assert_eq!(
+        reopened.renew(&lease, 1_200, 1_000),
+        Err(JournalError::LeaseExpired)
+    );
+    let next = reopened.claim("op-01", "executor-b", 1_200, 100).unwrap();
+    let recovered = reopened.get("op-01").unwrap().unwrap();
+    assert_eq!(recovered.state, OperationState::OutcomeUnknown);
+    assert_eq!(recovered.fence_epoch, 2);
+    assert_eq!(recovered.attempt_count, 1);
+    assert_eq!(
+        reopened.renew(&lease, 1_201, 1),
+        Err(JournalError::StaleFence)
+    );
+    assert_eq!(
+        reopened.begin_attempt(&next, 1_202),
+        Err(JournalError::OutcomeRequiresReadback)
+    );
+}
+
+#[test]
+fn delayed_renewal_preserves_the_longer_deadline_across_connections() {
+    let db = TestDb::new();
+    let mut first = Journal::open(db.path()).unwrap();
+    first.prepare(&intent(), 100).unwrap();
+    let lease = first.claim("op-01", "executor-a", 101, 1_000).unwrap();
+    let mut second = Journal::open(db.path()).unwrap();
+    second.renew(&lease, 200, 1_000).unwrap();
+    let extended = first.get("op-01").unwrap().unwrap();
+    assert_eq!(extended.lease_until_ms, Some(1_200));
+    first.renew(&lease, 150, 1_000).unwrap();
+    assert_eq!(second.get("op-01").unwrap().unwrap(), extended);
+    first.renew(&lease, 300, 900).unwrap();
+    assert_eq!(second.get("op-01").unwrap().unwrap(), extended);
+    second.renew(&lease, 1_199, 100).unwrap();
+    let later = first.get("op-01").unwrap().unwrap();
+    assert_eq!(later.lease_until_ms, Some(1_299));
+    assert_eq!(later.fence_epoch, extended.fence_epoch);
+}
+
+#[test]
+fn renewal_checks_input_and_terminal_state_even_for_shorter_deadlines() {
+    let db = TestDb::new();
+    let mut journal = Journal::open(db.path()).unwrap();
+    journal.prepare(&intent(), 100).unwrap();
+    let lease = journal.claim("op-01", "executor-a", 101, 1_000).unwrap();
+    assert_eq!(
+        journal.renew(&lease, 102, 0),
+        Err(JournalError::InvalidInput)
+    );
+    assert_eq!(
+        journal.renew(&lease, i64::MAX, 1),
+        Err(JournalError::InvalidInput)
+    );
+    let attempt = journal.begin_attempt(&lease, 103).unwrap();
+    let response = "c".repeat(64);
+    let proof = "d".repeat(64);
+    journal
+        .record_response(&lease, attempt, DispatchResponse::Unknown, 104, &response)
+        .unwrap();
+    journal
+        .record_readback(&lease, attempt, ReadbackResult::Applied, 105, &proof)
+        .unwrap();
+    let observed = journal.get("op-01").unwrap().unwrap();
+    assert_eq!(observed.state, OperationState::AppliedObserved);
+    assert_eq!(
+        journal.renew(&lease, 106, 1),
+        Err(JournalError::TerminalState)
+    );
+    assert_eq!(journal.get("op-01").unwrap().unwrap(), observed);
+}
+
+#[test]
 fn historical_response_replay_returns_the_latest_snapshot_after_reopen() {
     let db = TestDb::new();
     let mut journal = Journal::open(db.path()).unwrap();

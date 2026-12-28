@@ -598,7 +598,8 @@ impl Journal {
         })
     }
 
-    /// Extends a current lease. It never changes an attempt outcome.
+    /// Extends a current lease without changing an attempt outcome.
+    /// An equal or earlier deadline succeeds without shortening the current lease.
     pub fn renew(
         &mut self,
         lease: &ExecutionLease,
@@ -621,7 +622,8 @@ impl Journal {
         transaction
             .execute(
                 "UPDATE operations SET lease_until_ms = ?4, updated_at_ms = ?5
-                 WHERE operation_id = ?1 AND owner_id = ?2 AND fence_epoch = ?3",
+                 WHERE operation_id = ?1 AND owner_id = ?2 AND fence_epoch = ?3
+                   AND lease_until_ms < ?4",
                 params![
                     lease.operation_id,
                     lease.executor_id,
