@@ -392,12 +392,14 @@ fn negative_snapshot(readbacks: u8) -> Sandbox {
     for index in 1..readbacks {
         let at = 200 + i64::from(index);
         let uncertain = ReadbackResult::Ambiguous;
-        j.record_readback(&lease, 1, uncertain, at, &digest(&[index]))
+        j.record_readback(&lease, 1, uncertain, at, &digest(&[0, index]))
             .unwrap();
     }
     let (result, evidence) = observe(&db.0, true);
     assert_eq!(result, ReadbackResult::NotApplied);
-    let last = j.record_readback(&lease, 1, result, 204, &evidence).unwrap();
+    let last = j
+        .record_readback(&lease, 1, result, 204, &evidence)
+        .unwrap();
     assert_eq!(last.state, OperationState::NotAppliedObserved);
     assert_eq!(j.history(OP).unwrap().len(), 3 + usize::from(readbacks));
     db
@@ -455,7 +457,10 @@ fn uncommitted_conflict(readbacks: u8, error: JournalError) {
     let j = db.open();
     assert_eq!(j.get(OP).unwrap().unwrap(), snapshot);
     assert_eq!(j.history(OP).unwrap(), history);
-    assert_ne!(history.last().unwrap().evidence_sha256.as_ref(), Some(&hash));
+    assert_ne!(
+        history.last().unwrap().evidence_sha256.as_ref(),
+        Some(&hash)
+    );
     drop(j);
     assert_stopped_after_handoff(&db, b"cut");
     assert_eq!(fs::read_to_string(dispute).unwrap(), hash);
