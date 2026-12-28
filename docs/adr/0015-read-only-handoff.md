@@ -32,6 +32,11 @@ Show scope, authority, media, host, receipt and recovery limits even on failure.
   reasons as quoted plain text. Escape terminal and direction controls.
   Omit reasons containing path separators. With `--share`, hide all reasons.
   Neither option anonymizes IDs. Review the output before sharing it.
+  When both narrative and coverage pass, compare the document ID and revision
+  from each SDK result for a display hint. [A silent opening](../validation/n10-openfilm-handoff.md)
+  can give two different beats the same unit number. Never infer a join, even
+  with matching labels. Rejected or missing sections supply no comparison.
+  The hint leaves priorities, exit codes and every SDK result unchanged.
 - RO-04 · `--plan REQUEST` displays the SDK's ordered windows or its conflict.
   Retain the target result and reasons for skipped candidates. A valid
   duration shortfall can still require editorial attention.

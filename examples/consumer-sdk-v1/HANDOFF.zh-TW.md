@@ -56,6 +56,19 @@ fixtures=tests/fixtures
 
 ## 製作團隊接下來要做什麼？
 
+### 月台短片，分清補拍清單與旁白稿的段落
+
+```sh
+rail="$samples/railway"
+"$tool" --zh-tw --share --coverage "$rail/open.json" --narrative "$rail/script.json"
+"$tool" --zh-tw --share --coverage "$rail/selected.json"
+"$tool" --zh-tw --share --coverage "$rail/complete.json"
+```
+
+開場是無旁白的月台時鐘，第一句旁白講的卻是車門。兩份表都從 `unit-1@1` 開始。分派開場鏡頭時看素材表，找第一句台詞時查同次匯出的旁白稿。兩份輸入各自通過檢查後，工具會比對文件識別碼與版本。即使兩者相同，仍應核對原始匯出檔。
+
+第一份素材表要為月台時鐘選鏡頭，還少一個街景。選好特寫後只剩街景要補。特寫的 `[6/5, 17/10) s` 是來源素材區間，與它在時間軸上的位置分開看。最後一份已補上一影格的街景。畫面時間改變時，即使台詞沒改，仍須[成對下載旁白稿與提示表](../../docs/validation/n10-openfilm-handoff.zh-TW.md)。分享前請先查看原文。
+
 ### 烘焙課回顧，分派補拍和授權確認
 
 ```sh

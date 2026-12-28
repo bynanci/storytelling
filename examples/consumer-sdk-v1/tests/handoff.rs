@@ -62,6 +62,66 @@ fn walkthrough_keeps_unresolved_coverage_visible_beside_a_stale_review() {
 }
 
 #[test]
+fn distinguishes_document_scope_before_reusing_unit_numbers() {
+    let station = root("examples/consumer-sdk-v1/scenarios/railway");
+    let coverage = station.join("open.json");
+    let script = station.join("script.json");
+    let files = Workspace::new();
+    let source = fs::read(&coverage).unwrap();
+    let document = serde_json::from_slice::<serde_json::Value>(&source).unwrap();
+    let mut nested = document["narrative_document"].clone();
+    let same = files.write("same.json", nested.to_string());
+    nested["document_revision"] = 2.into();
+    let later = files.write("later.json", nested.to_string());
+    let before = files.contents();
+    for narrative in [&script, &later, &same] {
+        let args: [&OsStr; 4] = [
+            "--narrative".as_ref(),
+            narrative.as_os_str(),
+            "--coverage".as_ref(),
+            coverage.as_os_str(),
+        ];
+        let text = inspect(&args, 0);
+        assert!(text.contains("unit-1@1  Missing footage"));
+        assert!(text.contains("unit-1@1 (supplied_observation)"));
+        assert_eq!(first_step(&text), "Check the missing shot for unit-1@1.");
+        let differs = narrative != &same;
+        assert_eq!(text.contains("Different documents or revisions"), differs);
+        assert_eq!(text.contains("Matching labels alone"), !differs);
+        assert!(!text.contains("車門打開"));
+    }
+    let invalid = files.write("invalid.json", b"{}");
+    let text = inspect(
+        &[
+            "--coverage".as_ref(),
+            invalid.as_os_str(),
+            "--narrative".as_ref(),
+            script.as_os_str(),
+        ],
+        1,
+    );
+    assert!(text.contains("unit-1@1 (supplied_observation)"));
+    assert!(!text.contains("Different documents or revisions"));
+    assert!(!text.contains("Matching labels alone"));
+    let other = inspect(
+        &[
+            "--coverage".as_ref(),
+            coverage.as_os_str(),
+            "--narrative".as_ref(),
+            invalid.as_os_str(),
+        ],
+        1,
+    );
+    assert!(other.contains("unit-1@1  Missing footage"));
+    assert!(!other.contains("Different documents or revisions"));
+    assert!(!other.contains("Matching labels alone"));
+    assert_eq!(fs::read(&coverage).unwrap(), source);
+    for (path, bytes) in before {
+        assert_eq!(fs::read(path).unwrap(), bytes);
+    }
+}
+
+#[test]
 fn ro02_valid_gap_and_complete_coverage_have_distinct_outcomes() {
     for (name, expected) in [
         ("valid-complete.json", "Planning ready"),

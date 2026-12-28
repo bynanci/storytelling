@@ -74,6 +74,28 @@ An exit code of zero here means the lesson was displayed.
 
 ## What should the team do next?
 
+### Match a pickup list to the right narration
+
+```sh
+rail="$samples/railway"
+"$tool" --share --coverage "$rail/open.json" --narrative "$rail/script.json"
+"$tool" --share --coverage "$rail/selected.json"
+"$tool" --share --coverage "$rail/complete.json"
+```
+
+The silent opening shows a station clock. The first spoken line is about the
+train door. Both lists start at `unit-1@1`. Assign the opening shot from the
+coverage list, then find the line in the script from that same review. The
+client compares the two document IDs and revisions after both inputs pass.
+Even matching labels cannot confirm that the two files belong together.
+
+The first export needs a choice for the clock and a shot of the street.
+Choosing the detail shot leaves one gap. Its range `[6/5, 17/10) s` is in the
+source, independent of the position on the timeline. The last export includes
+one frame of the street. A new picture window also changes the narration
+pair. Download [both files together](../../docs/validation/n10-openfilm-handoff.md)
+even if the words did not change. Review the original text before sharing.
+
 ### Assign pickup shots for a baking workshop
 
 ```sh

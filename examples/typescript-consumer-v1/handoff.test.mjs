@@ -76,6 +76,85 @@ test('a separate market plan cannot fill workshop pickups in either consumer', a
   assert.match(text, /未選用  interview  超過時長上限/);
 });
 
+test('railway coverage keeps the selected window and every unresolved unit', async () => {
+  const sdk = client();
+  for (const [name, missing, range] of [
+    ['open', [0, 2], null],
+    ['selected', [2], ['6', '5', '17', '10']],
+    ['complete', [], ['6', '5', '17', '10']],
+  ]) {
+    const file = sample('railway/' + name + '.json');
+    const bytes = readFileSync(file);
+    const input = JSON.parse(bytes);
+    const run = spawnSync(bridge, ['render-video-coverage', '-'], {
+      shell: false, input: bytes, timeout: 15000, encoding: 'utf8',
+    });
+    assert.ifError(run.error);
+    assert.equal(run.status, 0);
+    assert.equal(run.stderr, '');
+    const report = take(await sdk.videoCoverage(bytes));
+    assert.deepEqual(report, JSON.parse(run.stdout));
+    assert.deepEqual(report.mappings, input.mappings);
+    assert.deepEqual(report.selected_unit_refs, input.selected_unit_refs);
+    assert.equal(report.ready_for_planning, missing.length === 0);
+    assert.deepEqual(report.diagnostics, missing.map((i) => ({
+      code: 'video_coverage.unresolved_required', path: '$.mappings[' + i + ']',
+    })));
+    const window = (index) => {
+      const { start, end } = report.mappings[index].source_range;
+      return [start.numerator, start.denominator, end.numerator, end.denominator];
+    };
+    if (range) assert.deepEqual(window(0), range);
+    assert.deepEqual(window(1), ['1', '10', '3', '10']);
+    if (!missing.length) assert.deepEqual(window(2), ['0', '1', '1', '25']);
+    const text = screen(['--zh-tw', '--share', '--coverage', file]);
+    assert.match(text, missing.length ? /暫停規劃/ : /可以規劃/);
+    assert.ok(text.includes('unit-2@1  video-1@1  [1/10, 3/10) s'));
+    if (range) assert.ok(text.includes('unit-1@1  video-1@1  [6/5, 17/10) s'));
+    if (!missing.length) assert.ok(text.includes('unit-3@1  video-1@1  [0/1, 1/25) s'));
+    for (const i of missing) {
+      assert.ok(text.includes('unit-' + (i + 1) + '@1  缺少素材'));
+      assert.ok(!text.includes(input.mappings[i].reason));
+    }
+    assert.doesNotMatch(text, /月台|車門|雨後|local-/);
+    assert.deepEqual(readFileSync(file), bytes);
+  }
+});
+
+test('railway voice cues stay with the script from the same export', async () => {
+  const sdk = client();
+  const path = (name) => sample('railway/' + name + '.json');
+  const cues = (script, sheet, status) => {
+    const run = spawnSync(bridge, ['render-cue-sheet', path(script), path(sheet)], {
+      shell: false, timeout: 15000, encoding: 'utf8',
+    });
+    assert.ifError(run.error);
+    assert.equal(run.status, status);
+    assert.equal(run.stderr, '');
+    return run.stdout;
+  };
+  for (const [script, sheet, other] of [
+    ['script', 'cues', 'pickup-cues'],
+    ['pickup-script', 'pickup-cues', 'cues'],
+  ]) {
+    const original = readFileSync(path(script));
+    const voice = take(await sdk.renderNarrative(original));
+    assert.equal(voice.document_id, JSON.parse(readFileSync(path(sheet))).document_id);
+    const rendered = cues(script, sheet, 0);
+    assert.match(rendered, /ESTIMATED \[1600, 1800\) ms/);
+    assert.match(rendered, sheet === 'cues' ? /UNKNOWN/ : /ESTIMATED \[2000, 2040\) ms/);
+    const error = JSON.parse(cues(script, other, 1)).error;
+    assert.equal(error.code, 'narrative.cue.document_mismatch');
+    assert.equal(error.path, '$.document_id');
+    assert.deepEqual(readFileSync(path(script)), original);
+  }
+  const text = screen(['--zh-tw', '--share', '--coverage', path('open'), '--narrative', path('script')]);
+  assert.match(text, /unit-1@1  缺少素材/);
+  assert.match(text, /unit-1@1 \(supplied_observation\)/);
+  assert.match(text, /文件或版本不同/);
+  assert.doesNotMatch(text, /月台|車門|雨後|倒影/);
+});
+
 test('Rust reopens Node bundles and separates stale inputs from invalid evidence', async (t) => {
   const sdk = client();
   const dir = mkdtempSync(join(tmpdir(), 'storytelling-transfer-'));

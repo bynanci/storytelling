@@ -51,6 +51,8 @@ pub struct Report {
     pub text: String,
     pub exit: u8,
     pending: Vec<FollowUp>,
+    pub coverage_source: Option<(String, u32)>,
+    pub narrative_source: Option<(String, u32)>,
     pub lang: Language,
     pub share: bool,
 }
@@ -61,6 +63,8 @@ impl Report {
             text: String::new(),
             exit: 0,
             pending: Vec::new(),
+            coverage_source: None,
+            narrative_source: None,
             lang,
             share,
         };
@@ -97,6 +101,22 @@ No receipt · Readback unavailable · Recovery unavailable",
     }
 
     pub fn finish(mut self, after_header: usize) -> (String, u8) {
+        // Two independently validated sections may reuse unit numbers. This
+        // display hint never joins their rows or changes a recommendation.
+        if let (Some(picture), Some(script)) = (&self.coverage_source, &self.narrative_source) {
+            let note = if picture != script {
+                self.lang.text(
+                    "Different documents or revisions. Check each unit in its own list.\n",
+                    "文件或版本不同。請分別對照兩份清單，同編號可能是不同段落。\n",
+                )
+            } else {
+                self.lang.text(
+                    "Matching labels alone cannot link units. Check the two original exports.\n",
+                    "文件與版本標示相同。請核對兩份原始匯出檔，別只靠編號配對。\n",
+                )
+            };
+            self.text.insert_str(after_header, note);
+        }
         // Keep the full list in report order. Break ties by that same order.
         if let Some(first) = self.pending.iter().min_by_key(|item| item.priority) {
             let label = self.lang.text("Next step", "建議先做");
