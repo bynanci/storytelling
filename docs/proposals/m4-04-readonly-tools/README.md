@@ -103,6 +103,20 @@ with `0e0` for the number of affected drafts fails the spelling rule even
 though its value is zero. An otherwise valid call padded to 1,025 bytes also
 fails. These checks run on synthetic examples only.
 
+## The same review on two cuts
+
+A producer checks a cut and then switches to a newer target. RT-05 and RT-06
+use the same operation. Showing the first reply under the second selection
+would present the new target as current. Showing the second answer with the
+first evidence link would send the producer back to the wrong cut.
+
+Open the evidence for the exact question. If the link, selection or result
+does not belong to that question, discard the reply. Request a fresh check
+of the intended selection. A matching answer still grants no approval.
+[Offline tests](../../validation/m4-04-tool-design.md#two-cuts-and-one-operation)
+compare all six summaries with independently selected SDK inputs. Fixed example
+labels do not describe how a live application would generate tokens.
+
 ## Review before implementation
 
 Decide whether these five abbreviated replies suffice for the stated tasks.

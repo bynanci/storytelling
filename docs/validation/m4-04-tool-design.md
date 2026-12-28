@@ -82,6 +82,46 @@ cargo run --quiet --locked --manifest-path examples/consumer-sdk-v1/Cargo.toml -
 | RT-05 | The original declarations matched on the initial check. |
 | RT-06 | The saved bundle was stale for `read-only-next`. Only `context.target_revision` was listed. |
 
+## Two cuts and one operation
+
+The producer asks about two targets for the same review. The schema accepts
+either boolean for either target. The application would have to correlate
+the pending selection, its private evidence and the SDK's reply before
+publishing an answer. A late reply must never be relabelled for a new cut.
+
+The [Python checks](../proposals/m4-04-readonly-tools/test_design.py) pin
+each example's two synthetic labels to its case. All 30 ordered substitutions
+of the evidence reference and all 30 substitutions of the reply selection
+are valid in isolation. The fixed comparison rejects them, including a
+selection copied into both the question and answer. Only RT-05 and RT-06
+remain interchangeable when swapping just the result under schema validation.
+The earlier fixed list of expected results already distinguished those two.
+
+The [Node transfer test](../../examples/typescript-consumer-v1/handoff.test.mjs)
+uses the public read-only SDK to derive each summary from the inputs listed
+above. The separate plan does not supply the missing S03 shot. Preparation
+uses the original CLI proposal including its newline. It requires nonempty
+record, OTIO and bundle bytes. Both target checks use that same bundle.
+The stale fields must change from an empty list to `context.target_revision`
+and both checks keep execution and approval false. The test compares all
+six answers with the observations and rejects 30 crossed results.
+
+On 2026-12-28 the original ten Python methods still passed after exchanging
+the RT-05 and RT-06 evidence references. Sharing one selection between RT-03
+and RT-04 also passed. In memory on Python 3.12.16 and jsonschema 4.26.0
+the new test initially failed all 30 evidence substitutions with only a
+name and selection check. All eleven methods passed with the fixed example
+comparison. On Node 24.24.0 a name and selection check alone accepted RT-02's
+result under RT-01. The comparison with six fixed expected summaries rejected
+all 30 substitutions. See the PR for the separate hosted SDK runs.
+
+To repeat, run the Python command above. With the read-only SDK example and
+handoff prerequisites from [CI](../../.github/workflows/ci.yml) built, run
+`node --test examples/typescript-consumer-v1/handoff.test.mjs` at the root.
+No identifier from an example selects an input path or operation. The fixed
+labels do not establish live evidence ownership, identity or access control.
+This exercise adds no callable tool, selection store or session.
+
 ## Still required before a callable tool
 
 | Requirement | Future negative controls | Expected behavior |
