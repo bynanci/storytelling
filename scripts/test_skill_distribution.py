@@ -1,4 +1,4 @@
-"""Pack and install the portable npm skill in a clean project, entirely offline."""
+"""Check the source link and test npm installation in a clean project offline."""
 import json
 import os
 from pathlib import Path
@@ -82,6 +82,26 @@ class DistributionTest(unittest.TestCase):
                 with self.subTest(relative=relative):
                     self.assertEqual((installed / SKILL / relative).read_bytes(),
                                      (source / relative).read_bytes())
+
+
+class SourceCheckoutTest(unittest.TestCase):
+    def test_codex_source_link(self):
+        """Check the tracked entry in this checkout without installing the skill."""
+        link = ROOT / ".agents" / SKILL
+        source = ROOT / SKILL
+        target = "../../skills/storytelling"
+        entries = ("SKILL.md", "SKILL.zh-TW.md")
+        for name in entries:
+            self.assertTrue((source / name).is_file(), f"Missing source entry: {name}")
+        if os.name == "nt" and not link.is_symlink() and link.is_file():
+            self.assertEqual(link.stat().st_size, len(target))
+            self.assertTrue(link.read_bytes() == target.encode(), "Unexpected Codex entry")
+            self.skipTest("Codex entry is a file. See the Windows copy steps in docs/PLATFORMS.md.")
+        self.assertTrue(link.is_symlink(), "Missing source link at .agents/skills/storytelling")
+        self.assertTrue(Path(os.readlink(link)) == Path(target), f"Expected {target}")
+        for name in entries:
+            self.assertTrue((link / name).is_file(), f"Cannot open {name} through the Codex link")
+        self.assertTrue(link.samefile(source), "The link opens a different skill directory")
 
 
 if __name__ == "__main__":

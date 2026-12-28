@@ -363,6 +363,8 @@ N-R02 的資料契約與 N-01 的試用條件已固定。新增觀察可以補�
 
 ## Skill 散布
 
+**SK-D01／#113 原始碼。** [離線測試](../scripts/test_skill_distribution.py)須確認 Codex 使用相對連結、連到同一個目錄，並找到中英文指引。Windows 把連結存成文字檔時，不能算通過。[檢查步驟](PLATFORMS.zh-TW.md#source-checkout)
+
 **SK-R01／SK-D01**　使用者可從 GitHub 安裝 Skill，也可用 npm 安裝後啟用。兩種方式須提供相同的指引、參考文件、輔助程式與授權。[散布測試](../scripts/test_skill_distribution.py)會打包實際檔案，在全新專案安裝後逐檔比對。[安裝與更新](PLATFORMS.zh-TW.md)
 
 **SK-D01／#113**　[複製模式的更新、還原與移除](validation/sk-d01-copy-lifecycle.zh-TW.md)須區分套件依賴和兩個代理程式目錄。以 [Skills CLI 測試](../scripts/test_skills_cli.sh)比對內容、鎖定檔及專案筆記。

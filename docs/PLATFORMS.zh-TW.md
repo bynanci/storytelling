@@ -4,6 +4,34 @@
 
 Storytelling 可在代理程式、一般對話或本機使用。代理程式是能載入指令並呼叫工具的應用程式。Skill 是一份含指引、範例與選用腳本的資料夾。[Skill 原始檔](../skills/storytelling)
 
+<a id="source-checkout"></a>
+
+## 已開啟原始碼，Codex 卻找不到 Storytelling
+
+如果你把 Skill 裝在別的專案，請先[核對那份副本](#copy-lifecycle)。要修改 Storytelling 本身，請到專案根目錄執行下列指令。這幾項檢查都能離線進行。
+
+```sh
+git rev-parse --is-inside-work-tree &&
+  git rev-parse --short HEAD &&
+  git ls-files --error-unmatch -- scripts/test_skill_distribution.py \
+    skills/storytelling/SKILL.md .agents/skills/storytelling
+```
+
+1. **找不到 Git 專案，或缺了檔案。** 即使已登入 GitHub，也要確認這個任務開啟的是哪個專案、哪個版本。如果工作區是空的，請在原任務選好程式碼庫，套用後再檢查一次。舊版可能還沒有下方的測試。
+2. **版本正確，三個路徑也都列出來了。** 用 Python 3 單獨檢查 Codex 讀取指引的路徑。這一步不必安裝 npm 套件，也不會啟動 Codex。
+
+```sh
+python3 -B scripts/test_skill_distribution.py SourceCheckoutTest.test_codex_source_link -v
+```
+
+| 看到的結果 | 下一步 |
+| --- | --- |
+| 執行一項測試，顯示 `OK`，沒有跳過 | 連結指向原始碼裡的 Skill 目錄，裡面有中英文兩份指引。在 Codex 輸入 `/skills`，找到 Storytelling 後，再用 `$storytelling` 試寫一段。 |
+| 缺少檔案，或連結指錯地方 | 先檢查本機有哪些改動。`.agents/skills/storytelling` 應指向 `../../skills/storytelling`。保留自己的修改後，再從選定的版本還原檔案。 |
+| Windows 顯示 `skipped` | Git 把連結存成了文字檔，這次沒驗到連結。請到另一個專案加上 `--copy` 安裝。 |
+
+這項測試只會核對檔案和連結。帳號權限和 Codex 能否載入指引，都要另外確認。
+
 ## 用 npx 安裝
 
 在要使用 Skill 的專案根目錄執行。安裝工具需要 Node.js 22.20 以上版本。[安裝工具說明](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
@@ -79,7 +107,7 @@ npx --yes skills@1.8.1 experimental_sync --include @bynanci/storytelling --no-re
 | Gemini CLI | `.gemini/skills/storytelling/` 或 `.agents/skills/storytelling/` | `~/.gemini/skills/storytelling/` 或 `~/.agents/skills/storytelling/` | 在受信任的工作區執行 `/skills list`。手動複製後執行 `/skills reload`。用自然語言指定 Storytelling。[官方說明](https://geminicli.com/docs/cli/using-agent-skills/) |
 | Claude 網頁版 | 使用帳號設定 | 使用帳號設定 | 開啟 **Customize → Skills → + → Create skill → Upload a skill**。上傳 ZIP 後啟用。帳號需能使用 Skills 與程式碼執行。組織設定可能限制存取。[官方說明](https://support.claude.com/en/articles/12512180-use-skills-in-claude) |
 
-在 Storytelling 原始碼目錄，Codex 使用 Git 符號連結。`.agents/skills/storytelling` 指向 `skills/storytelling`。若 Windows 將連結簽出為文字檔，請改用前述複製安裝。
+在 Storytelling 原始碼目錄工作時，請先[檢查 Codex 使用的連結](#source-checkout)。
 
 Claude 網頁版需要 ZIP 壓縮檔。請只壓縮 `storytelling` 資料夾。開啟 ZIP，確認第一層為 `storytelling/`。其中應包含 `SKILL.md`、`references/` 與 `scripts/`。[ZIP 格式說明](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)
 
