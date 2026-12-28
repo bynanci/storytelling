@@ -14,6 +14,8 @@ description: >-
 
 Start with the author's material. Deliver the requested form and length. Use the requested language. Otherwise, follow the author's language when it is clear. Use English when neither gives you a language.
 
+For Traditional Chinese, write directly for the reader and medium. Follow the author's regional vocabulary, rhythm and form of address. Prefer concrete actions and natural pauses, read spoken lines aloud, and recheck quotes, scope, quantities and uncertainty. Use the [Traditional Chinese examples](references/writing-zh-tw.zh-TW.md) for dialogue, notices, editing handoffs and factual revisions. An [English walkthrough](references/writing-zh-tw.md) explains those choices.
+
 An agent can load this folder. An author can follow the same instructions by hand. Use only tools that the host provides. Ordinary drafting requires no media editor, database or Rust installation.
 
 <a name="從素材起草"></a>

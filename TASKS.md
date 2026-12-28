@@ -33,6 +33,7 @@ The later [evidence-grounded AI roundtable selection](docs/validation/g2-roundta
 - [x] **SK-D01.** Install from GitHub or add the skill as an npm development dependency. Both installations deliver the same skill files. See [installation](docs/PLATFORMS.md) and [SK-R01](docs/REQUIREMENTS.md#skill-distribution).
 - [x] **SK-D01 / #113 project copies.** [Two local packages with the same version](docs/validation/sk-d01-copy-lifecycle.md) exercise update, restoration and removal while retaining a project note. The release candidate still depends on #112.
 - [x] **M4-R03.5 / SK-R01 · One starting point.** The installed starter asks for one outline. A [handoff](examples/consumer-sdk-v1/HANDOFF.md) with pending work suggests one step before the full list. [Automated checks and limits](docs/validation/m4-03-handoff.md#one-starting-point) cover both entry points.
+- [x] **SK-R01 / SK-D01 · Traditional Chinese by audience.** Both entries link to [examples for neighbors, posters, radio and editing handoffs](skills/storytelling/references/writing-zh-tw.md). Try the [eight exercises](skills/storytelling/references/multimodal-templates.zh-TW.md). Package and link checks are automated. Reader reactions need separate evidence.
 
 The maintainer decides whether to publish to a public registry.
 

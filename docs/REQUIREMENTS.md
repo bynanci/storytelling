@@ -290,6 +290,8 @@ See the [platform guide](PLATFORMS.md) for activation, checks and updates.
 
 **M4-R03.5 / SK-R01 · One starting point.** The [installed starter](../skills/storytelling/agents/openai.yaml) asks for a single short outline. Preserve explicitly requested formats, comparisons and brainstorms. In the read-only app suggest exactly one action when the follow-up list has items, otherwise none. Keep the full list, diagnostics, exact times, share restrictions and exit codes. See the [test record](validation/m4-03-handoff.md#one-starting-point).
 
+**SK-R01 / SK-D01 · Writing for Traditional Chinese readers.** Both skill entries must point to the packaged [Traditional Chinese guide](../skills/storytelling/references/writing-zh-tw.md). Follow the author's regional vocabulary and choose address, sentence rhythm and information order for the audience and medium. Check quotes, quantities, causal links and scope after rewriting. The [distribution test](../scripts/test_skill_distribution.py) checks packaging and navigation. Assess fluency on the actual text.
+
 **M4-R02.6 / M4-R03.4–5** require the [version handoff check](validation/m4-client-handoff.md) to preserve original files and SDK diagnostics, omit freshness claims on rejected input and suggest a safe next step.
 
 <a name="驗證能證明什麼"></a>

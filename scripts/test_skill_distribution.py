@@ -23,6 +23,7 @@ REQUIRED_SKILL_FILES |= {
     name.removesuffix(".md") + ".zh-TW.md"
     for name in REQUIRED_SKILL_FILES if name.startswith("references/")
 }
+REQUIRED_SKILL_FILES.update({"references/writing-zh-tw.md", "references/writing-zh-tw.zh-TW.md"})
 
 
 def file_names(directory):
@@ -31,6 +32,22 @@ def file_names(directory):
 
 
 class DistributionTest(unittest.TestCase):
+    def test_traditional_chinese_guidance_is_reachable(self):
+        # Structural checks only. Whether a line sounds natural needs a reader.
+        source = ROOT / SKILL
+        guide = "writing-zh-tw.zh-TW.md"
+        for name in ("SKILL.md", "SKILL.zh-TW.md"):
+            with self.subTest(entry=name):
+                entry = (source / name).read_text(encoding="utf-8")
+                self.assertIn(f"](references/{guide})", entry)
+        other = "writing-zh-tw.md"
+        for current, sibling in ((guide, other), (other, guide)):
+            with self.subTest(reference=current):
+                text = (source / "references" / current).read_text(encoding="utf-8")
+                self.assertIn(f"]({sibling})", text)
+                for section in ("spoken", "notice", "editing", "scope"):
+                    self.assertIn(f'<a id="{section}"></a>', text)
+
     def test_pack_and_install(self):
         npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
         self.assertIsNotNone(npm, "npm is required to test the distribution")
