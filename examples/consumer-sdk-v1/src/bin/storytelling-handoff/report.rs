@@ -70,18 +70,18 @@ impl Report {
         };
         report.line(lang.text(
             "Execute unavailable · read-only client, no editor connection",
-            "無法執行 · 唯讀工具，未連接剪輯軟體",
+            "無法執行剪輯 · 本工具只能讀取資料，未連接剪輯軟體",
         ));
         report.line(lang.text(
             "Media unverified · Host unobserved · Authority unavailable
 No receipt · Readback unavailable · Recovery unavailable",
-            "媒體未驗證 · 主機未實測 · 無操作授權
-無執行收據 · 無法回讀 · 無復原功能",
+            "尚未核對媒體檔 · 尚未在剪輯軟體實測 · 尚未取得剪輯授權
+沒有執行收據 · 無法讀回結果 · 無法復原剪輯",
         ));
         if share {
             report.line(lang.text(
                 "Reasons hidden. Check identifiers before sharing.",
-                "已隱藏原因。分享前請檢查識別碼。",
+                "已隱藏備註。分享前請再檢查識別碼。",
             ));
         }
         report
@@ -107,12 +107,12 @@ No receipt · Readback unavailable · Recovery unavailable",
             let note = if picture != script {
                 self.lang.text(
                     "Different documents or revisions. Check each unit in its own list.\n",
-                    "文件或版本不同。請分別對照兩份清單，同編號可能是不同段落。\n",
+                    "文件或版本不同。同一個編號可能指不同段落，請分開查兩份清單。\n",
                 )
             } else {
                 self.lang.text(
                     "Matching labels alone cannot link units. Check the two original exports.\n",
-                    "文件與版本標示相同。請核對兩份原始匯出檔，別只靠編號配對。\n",
+                    "文件編號和版本相同。請再對照兩份原始匯出檔，確認是不是同一段。\n",
                 )
             };
             self.text.insert_str(after_header, note);
@@ -133,7 +133,7 @@ No receipt · Readback unavailable · Recovery unavailable",
     pub fn usage(&mut self) {
         self.line(self.lang.text(
             "Usage · choose --demo or combine independent sections",
-            "用法 · 選 --demo 示範，或組合下列獨立區段",
+            "用 --demo 看示範，或從下列選項挑出要檢查的項目",
         ));
         self.line("storytelling-handoff [--zh-tw] [--share] (--help | --demo [complete] | ...)");
         self.line(self.lang.text(
@@ -151,7 +151,7 @@ No receipt · Readback unavailable · Recovery unavailable",
         self.line("  --check BUNDLE PROPOSAL SNAPSHOT CONTEXT");
         self.line(self.lang.text(
             "Select --review or --check once. Use regular files and the exact proposal response. --share hides free-text reasons.",
-            "審查請擇一使用 --review 或 --check。只接受一般檔案，提案須為原始回應。--share 隱藏自由填寫的原因。",
+            "審查時，--review 和 --check 只能選一個。請選一般檔案，提案要用原始回應。加上 --share 可隱藏備註。",
         ));
     }
 
@@ -167,33 +167,46 @@ No receipt · Readback unavailable · Recovery unavailable",
             // The role is supplied by the caller. Never display a local path.
             Failure::Read(role) => match self.lang {
                 Language::English => format!("Check the selected {role} file."),
-                Language::Chinese if role.starts_with("--") => format!("檢查 {role} 選取的檔案。"),
-                Language::Chinese => format!("檢查「{name}」選取的檔案。"),
+                Language::Chinese if role.starts_with("--") => {
+                    format!("請檢查 {role} 選的是哪個檔案。")
+                }
+                Language::Chinese => format!("請檢查「{name}」用的是哪個檔案。"),
             },
+            Failure::Rejected(e)
+                if e.code() == "video_coverage.invalid_shape"
+                    && e.path() == Some("$.schema_version") =>
+            {
+                self.lang
+                    .text(
+                        "Choose a V1 coverage file. For an N10-06A draft, export it with --emit-v1 first.",
+                        "請選 V1 素材對照檔。如果拿到的是 N10-06A 草稿，先用 --emit-v1 匯出。",
+                    )
+                    .into()
+            }
             Failure::Rejected(e) if e.code().ends_with(".unsupported_version") => self
                 .lang
                 .text(
                     "Keep the original file. Ask for a compatible export without editing the version field.",
-                    "保留原檔，請對方匯出相容格式，勿自行修改版本欄位。",
+                    "保留原檔，請對方重新匯出支援的格式。別自己改版本號。",
                 )
                 .into(),
             Failure::Rejected(e) if e.code() == "story_review.invalid_proposal_claims" => self
                 .lang
                 .text(
                     "Check the proposal version and planning claims against the original export.",
-                    "請對照原始匯出檔，核對提案版本與規劃聲明。",
+                    "請對照原始匯出檔，確認提案版本和選鏡資料。",
                 )
                 .into(),
             Failure::Rejected(e) if e.code() == "planner.brief_conflict" => self
                 .lang
                 .text(
                     "Resolve the conflicting selections in the brief.",
-                    "釐清規劃要求中互相衝突的選項。",
+                    "選鏡條件互相衝突，請先決定要保留哪一項。",
                 )
                 .into(),
             Failure::Rejected(e) if e.code() == "story_review.artifact_digest_mismatch" => self
                 .lang
-                .text("Check the original review bundle.", "核對原始審查包。")
+                .text("Check the original review bundle.", "請核對最初匯出的審查包。")
                 .into(),
             Failure::Presentation => self
                 .lang
@@ -204,7 +217,7 @@ No receipt · Readback unavailable · Recovery unavailable",
                 .into(),
             Failure::Rejected(_) => match self.lang {
                 Language::English => format!("Check the input in [{name}]."),
-                Language::Chinese => format!("檢查「{name}」的輸入。"),
+                Language::Chinese => format!("請核對「{name}」用的資料。"),
             },
         };
         self.follow_up(
@@ -218,7 +231,7 @@ No receipt · Readback unavailable · Recovery unavailable",
                 self.line(&format!(
                     "{}  {role}",
                     self.lang
-                        .text("Cannot read regular file", "無法讀取一般檔案")
+                        .text("Cannot read regular file", "無法讀取所選的檔案")
                 ));
             }
             Failure::Presentation => {
@@ -232,7 +245,7 @@ No receipt · Readback unavailable · Recovery unavailable",
                 self.exit = self.exit.max(1);
                 self.line(&format!(
                     "{}  {}",
-                    self.lang.text("Rejected", "輸入遭拒"),
+                    self.lang.text("Rejected", "這份資料無法使用"),
                     error.operation()
                 ));
                 match error.path() {
@@ -249,7 +262,7 @@ No receipt · Readback unavailable · Recovery unavailable",
     fn conflicts(&mut self, error: &SdkErrorV1) {
         self.line(self.lang.text(
             "Reconcile the brief's conflicting selections before planning again.",
-            "先確認規劃要求中互相衝突的選取條件，再重新規劃。",
+            "請先處理下列衝突，再重新選鏡頭。",
         ));
         // Show only typed SDK conflict identifiers, never input JSON or free-form errors.
         if let Ok(bytes) = error.source_details_json()

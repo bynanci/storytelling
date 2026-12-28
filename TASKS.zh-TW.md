@@ -117,6 +117,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 - [x] **M4-R01 獨立範例讀取。**[範例與驗證](examples/consumer-sdk-v1/README.md)涵蓋 1 MiB 宣告上限、多讀一個位元組辨識超限及靜態非一般檔案拒絕。CI 分開執行範例測試及 CLI 結果比對。
 - [x] **M4-R03.1–5 · Rust 原型與自動重播。**[交接情境](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)及 [RO-01–07 測試紀錄](docs/validation/m4-03-handoff.md)。
 - [x] **M4-R03.5 · 兩位剪輯師共用專案。**[紙上演練](docs/validation/m4-03-handoff.md#two-editors)說明第二筆請求遭拒後，第一筆的結果仍然不明。
+- [x] **M4-R03.5 · 粗剪交接的繁中提示。** [對照兩種幀率的範例](examples/consumer-sdk-v1/HANDOFF.zh-TW.md#draft-handoff)，分清該請同事重新匯出檔案，還是該先替某段選鏡頭。工具保留錯誤碼和原片剪點，不會轉檔或執行剪輯。
 - [ ] **M4-R03／#109 後續。**[原型決定](docs/adr/0015-read-only-handoff.md)涵蓋本機唯讀與明確選檔。使用者已指定原型不必等待真人試用。[獨立作者觀察](docs/proposals/m4-03-readonly-reference/acceptance.md#future-author-observation)尚未進行。正式執行及復原仍待 #103–#106 驗收。
 
 每張工程票的優先序、依賴與驗收條件見[逐項工程清單](docs/delivery/VIDEO_TASK_HISTORY.md#next-actionable-work)。現有範圍不包含完整剪輯器、編解碼器、特效引擎或任意外掛。新增功能時，先說明哪一項使用情境受阻。

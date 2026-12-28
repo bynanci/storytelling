@@ -35,43 +35,44 @@ fn run() -> (String, u8) {
     if selection.demo {
         report.line(tr(
             "Synthetic walkthrough · rough cut handoff",
-            "合成示範 · 粗剪交接",
+            "粗剪交接示範 · 使用模擬資料",
         ));
     }
     report.line(tr(
         "Independent inputs. A separate plan or review cannot resolve missing footage.",
-        "各區輸入獨立。其他提案或審查無法補齊缺少的素材。",
+        "各區分開檢查。其他提案和審查結果都不能補上這裡缺的畫面。",
     ));
     let after_header = report.text.len();
     if let Some(file) = selection.coverage {
-        report.section(tr("Declared coverage", "素材對應聲明"), |r| {
+        report.section(tr("Declared coverage", "段落與素材對照"), |r| {
             views::coverage(r, &file.document("coverage")?)
         });
     }
     if let Some((ledger, id)) = selection.impact {
-        report.section(tr("Direct change impact", "修訂的直接影響"), |r| {
-            views::impact(r, &ledger.document("ledger")?, id)
-        });
+        report.section(
+            tr("Direct change impact", "這次修改直接影響哪些版本"),
+            |r| views::impact(r, &ledger.document("ledger")?, id),
+        );
     }
     if let Some(file) = selection.narrative {
-        report.section(tr("Source references", "故事來源"), |r| {
+        report.section(tr("Source references", "各段引用的來源"), |r| {
             views::narrative(r, &file.document("narrative")?)
         });
     }
     if let Some(file) = selection.plan {
         report.section(
-            tr("Independent planner request", "獨立規劃請求"),
+            tr("Independent planner request", "單獨檢查選鏡需求"),
             |r| views::plan(r, &file.document("request")?),
         );
     }
     if let Some(original) = selection.review {
         report.section(
-            tr("Selected proposal review", "選定提案的審查"),
+            tr("Selected proposal review", "這份提案的審查結果"),
             |r| review::prepare(r, original, selection.against),
         );
     }
     if let Some((bundle, current)) = selection.check {
-        report.section(tr("Supplied review bundle", "既有審查包"), |r| {
+        report.section(tr("Supplied review bundle", "先前的審查包"), |r| {
             review::check(r, bundle, current)
         });
     }

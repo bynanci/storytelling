@@ -63,9 +63,11 @@ test('a separate market plan cannot fill workshop pickups in either consumer', a
   assert.equal(planning.target_status, 'below');
   assert.equal(planning.executable, false);
   const text = screen(['--zh-tw', '--share', '--coverage', workshop, '--plan', market]);
-  assert.match(text, /缺素材段落  2\/3/);
-  assert.deepEqual(text.match(/^建議先做  .+$/gm), ['建議先做  確認 oven@1 缺少的鏡頭。']);
-  assert.match(text, /暫停規劃/);
+  assert.match(text, /還缺畫面的段落  2\/3/);
+  assert.deepEqual(text.match(/^建議先做  .+$/gm), ['建議先做  請先看看 oven@1 這一段缺哪個鏡頭。']);
+  assert.match(text, /還不能排鏡頭/);
+  assert.match(text, /尚未核對媒體檔 · 尚未在剪輯軟體實測 · 尚未取得剪輯授權/);
+  assert.match(text, /已隱藏備註。分享前請再檢查識別碼。/);
   for (const m of missing) {
     assert.ok(text.includes(m.unit_ref.unit_id + '@1  缺少素材'));
   }
@@ -74,7 +76,7 @@ test('a separate market plan cannot fill workshop pickups in either consumer', a
   }
   assert.match(text, /1\. hands .*\n  2\. bowl /);
   assert.match(text, /總長  13\/1 s\n未達目標  15\/1 s/);
-  assert.match(text, /未選用  interview  超過時長上限/);
+  assert.match(text, /未選用  interview  超過片長上限/);
 });
 
 test('railway coverage keeps the selected window and every unresolved unit', async () => {
@@ -109,7 +111,7 @@ test('railway coverage keeps the selected window and every unresolved unit', asy
     assert.deepEqual(window(1), ['1', '10', '3', '10']);
     if (!missing.length) assert.deepEqual(window(2), ['0', '1', '1', '25']);
     const text = screen(['--zh-tw', '--share', '--coverage', file]);
-    assert.match(text, missing.length ? /暫停規劃/ : /可以規劃/);
+    assert.match(text, missing.length ? /還不能排鏡頭/ : /可以開始排鏡頭/);
     assert.ok(text.includes('unit-2@1  video-1@1  [1/10, 3/10) s'));
     if (range) assert.ok(text.includes('unit-1@1  video-1@1  [6/5, 17/10) s'));
     if (!missing.length) assert.ok(text.includes('unit-3@1  video-1@1  [0/1, 1/25) s'));
