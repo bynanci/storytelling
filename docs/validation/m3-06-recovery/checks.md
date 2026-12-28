@@ -23,6 +23,16 @@ to the existing inventory and checks that the corresponding automatic retry
 and Undo counts are zero. It cannot verify translation quality, the reader's
 choice or any real edit.
 
+## A stale negative after handoff · 2026-12-28 UTC
+
+The fifth method checks each guide for exactly one limit row at 4/4 and one
+storage failure at 1/4. Both require a saved `not_applied_observed` snapshot,
+an operator decision of `unknown`, zero new dispatches and a handoff note.
+The two older guides failed all four subcases with missing rows. All five
+methods passed in Python 3.12 with the new guides in memory. Changing either
+decision or allowing one dispatch also fails the check. The
+[SQLite exercises](interruptions.md) test the two failures separately.
+
 ## Observations on 2026-12-27 UTC
 
 On the `dc10c84` baseline, an in-memory comparison used the original

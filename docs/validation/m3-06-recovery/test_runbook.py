@@ -66,6 +66,20 @@ class Runbook(unittest.TestCase):
                         if name != "D10":  # A stale update leaves any current state intact.
                             self.assertIn(table[case], matching[0])
 
+    def test_conflicting_evidence_cannot_reuse_a_negative_snapshot(self):
+        # The paired Rust fixtures exercise these V1 errors and receipt counts.
+        for guide in GUIDES:
+            lines = (HERE / guide).read_text(encoding="utf-8").splitlines()
+            for code, count in (("journal.limit_exceeded", "4/4"), ("journal.storage", "1/4")):
+                with self.subTest(guide=guide, code=code):
+                    matching = [line for line in lines if line.startswith("| `" + code + "` |")]
+                    self.assertEqual(len(matching), 1)
+                    row = [cell.strip() for cell in matching[0].split("|")[1:-1]]
+                    self.assertEqual(len(row), 6)
+                    self.assertEqual(row[:2], [f"`{code}`", count])
+                    self.assertEqual(row[2:5], ["`not_applied_observed`", "`unknown`", "0"])
+                    self.assertTrue(row[5])
+
     def test_bilingual_order_and_outcomes(self):
         english, chinese = map(rows, GUIDES)
         self.assertEqual(list(english.items()), list(chinese.items()))
