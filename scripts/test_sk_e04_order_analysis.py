@@ -2,6 +2,7 @@
 """Tests for SK-E04 protocol and descriptive paired-order analysis."""
 
 import copy
+import hashlib
 import json
 import os
 import subprocess
@@ -11,6 +12,7 @@ import unittest
 from pathlib import Path
 
 from sk_e04_order_analysis import RecordError, analyze_record, validate_record
+from sk_e05_pilot_inventory import compare_inventory, inspect_bytes
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -312,6 +314,205 @@ class OrderAnalysisTests(unittest.TestCase):
         self.assertEqual(report["analysis_kind"], "descriptive_only")
         self.assertEqual(report["incomplete_pair_count"], 2)
         self.assertEqual(report["call_outcome_counts"]["timeout"], 1)
+
+
+class PilotInventoryTests(unittest.TestCase):
+    """Only synthetic SK-E04 metadata. No unseen material or model calls."""
+
+    def setUp(self):
+        self.record = load_json(FIXTURE_V2)
+        # Test convenience only. Real schedules must come from the frozen allocation.
+        self.inventory = {
+            "schema_version": "sk-e05-pilot-inventory/v1",
+            "record_kind": "synthetic_fixture",
+            "cases": [
+                {
+                    "case_id": case["case_id"],
+                    "shared_inputs": copy.deepcopy(case["shared_inputs"]),
+                    "slots": [
+                        {key: run[key] for key in ("run_id", "replicate_id", "order")}
+                        for run in case["runs"]
+                    ],
+                }
+                for case in self.record["cases"]
+            ],
+        }
+
+    def test_missing_case_or_whole_pair_changes_the_denominator(self):
+        for change in ("case", "pair"):
+            with self.subTest(change=change):
+                record = copy.deepcopy(self.record)
+                if change == "case":
+                    record["cases"].pop()
+                else:
+                    del record["cases"][0]["runs"][2:]
+                # An internally valid table cannot reveal what was left out.
+                self.assertEqual(analyze_record(record)["planned_pair_count"], 4)
+                with self.assertRaises(RecordError):
+                    compare_inventory(self.inventory, record)
+
+    def test_same_total_can_hide_swapped_run_ids_or_changed_inputs(self):
+        for change in ("run", "packet", "replicate", "extra"):
+            with self.subTest(change=change):
+                record = copy.deepcopy(self.record)
+                case = record["cases"][0]
+                first, second = case["runs"][:2]
+                if change == "run":
+                    first["run_id"], second["run_id"] = second["run_id"], first["run_id"]
+                elif change == "packet":
+                    case["shared_inputs"]["packet_sha256"] = "4" * 64
+                elif change == "replicate":
+                    first["replicate_id"] = second["replicate_id"] = "later"
+                else:
+                    self.assertEqual(len(case["runs"]), 4)
+                    self.inventory["cases"][0]["slots"] = self.inventory["cases"][0]["slots"][:2]
+                self.assertEqual(analyze_record(record)["planned_pair_count"], 5)
+                with self.assertRaises(RecordError):
+                    compare_inventory(self.inventory, record)
+
+    def test_duplicate_cases_and_slots_are_not_collapsed(self):
+        for entry in ("case", "slot", "field"):
+            with self.subTest(entry=entry):
+                plan = copy.deepcopy(self.inventory)
+                first = plan["cases"][0]
+                if entry == "case":
+                    plan["cases"].append(first)
+                elif entry == "slot":
+                    first["slots"].append(first["slots"][0])
+                else:
+                    first["slots"][0]["call_outcome"] = "valid_annotation"
+                with self.assertRaises(RecordError):
+                    compare_inventory(plan, self.record)
+
+    def test_reordered_rows_keep_failures_without_echoing_private_fields(self):
+        self.record["cases"].reverse()
+        for case in self.record["cases"]:
+            case["runs"].reverse()
+        before = copy.deepcopy(self.record)
+        report = compare_inventory(self.inventory, self.record)
+        self.assertEqual(before, self.record)
+        self.assertEqual(report["case_count"], 4)
+        self.assertEqual(report["planned_pair_count"], 5)
+        self.assertEqual(report["comparable_pair_count"], 3)
+        self.assertEqual(report["incomplete_pair_count"], 2)
+        self.assertEqual(report["failed_pair_count"], 2)
+        self.assertEqual(report["not_attempted_pair_count"], 1)
+        self.assertEqual(report["record_kind"], "synthetic_fixture")
+        self.assertIs(report["can_start_holdout"], False)
+        self.assertNotIn("SYN-ORDER", json.dumps(report))
+        self.assertNotIn("rationale", json.dumps(report))
+
+    def test_shared_context_label_is_reported_separately(self):
+        a, b = self.record["cases"][:2]
+        b["runs"][0]["judge_context_id"] = a["runs"][0]["judge_context_id"]
+        report = compare_inventory(self.inventory, self.record)
+        self.assertEqual(report["repeated_context_labels"], 1)
+        self.assertIs(report["can_start_holdout"], False)
+
+    def test_labels_and_protocol_versions_do_not_promote_examples(self):
+        with self.assertRaises(RecordError):
+            compare_inventory(self.inventory, load_json(FIXTURE_V1))
+        self.inventory["record_kind"] = "observed_order_rerun"
+        with self.assertRaises(RecordError):
+            compare_inventory(self.inventory, self.record)
+        self.record["record_kind"] = "observed_order_rerun"
+        self.record["cases"] = self.record["cases"][:1]
+        self.inventory["cases"] = self.inventory["cases"][:1]
+        validate_record(self.record)
+        with self.assertRaises(RecordError):
+            compare_inventory(self.inventory, self.record)
+
+    def test_matching_original_roster_still_cannot_start_a_holdout(self):
+        # Exercise only the label rules. All rows are copies of a public synthetic case.
+        self.record["record_kind"] = self.inventory["record_kind"] = "observed_order_rerun"
+        for obj in [self.inventory, self.record]:
+            template = obj["cases"][0]
+            obj["cases"] = [dict(copy.deepcopy(template), case_id=f"C{i:02d}")
+                            for i in range(1, 41)]
+        report = compare_inventory(self.inventory, self.record)
+        self.assertEqual(report["planned_pair_count"], 80)
+        self.assertGreater(report["repeated_context_labels"], 0)
+        self.assertIs(report["can_start_holdout"], False)
+        for obj in [self.inventory, self.record]:
+            obj["cases"][-1]["case_id"] = "C41"
+        with self.assertRaises(RecordError):
+            compare_inventory(self.inventory, self.record)
+
+    def test_compare_rejects_extra_plan_fields_and_invalid_slots(self):
+        for change in ("extra", "version", "case_id", "slots", "unhashable", "pair"):
+            with self.subTest(change=change):
+                plan = copy.deepcopy(self.inventory)
+                case = plan["cases"][0]
+                if change == "extra":
+                    plan["score"] = 5
+                elif change == "version":
+                    plan["schema_version"] = "sk-e05-pilot-inventory/v2"
+                elif change == "case_id":
+                    case["case_id"] = []
+                elif change == "slots":
+                    case["slots"] = None
+                elif change == "unhashable":
+                    case["slots"][0]["replicate_id"] = {}
+                else:
+                    case["slots"].pop()
+                with self.assertRaises(RecordError):
+                    compare_inventory(plan, self.record)
+
+    def test_byte_pin_precedes_decoding_and_output_is_aggregate_only(self):
+        plan = json.dumps(self.inventory).encode()
+        submitted = json.dumps(self.record).encode()
+        pin = hashlib.sha256(plan).hexdigest()
+        report = inspect_bytes(plan, pin, submitted)
+        self.assertEqual(report, compare_inventory(self.inventory, self.record))
+        with self.assertRaises(RecordError):
+            inspect_bytes(plan + b" ", pin, submitted)
+        for raw in [b'{"a":true,"a":false}', b"\xff", b"NaN", b"[" * 2000 + b"]" * 2000]:
+            with self.subTest(payload_length=len(raw)):
+                with self.assertRaises(RecordError):
+                    inspect_bytes(raw, hashlib.sha256(raw).hexdigest(), submitted)
+                with self.assertRaises(RecordError):
+                    inspect_bytes(plan, pin, raw)
+
+    def test_rejects_unpaired_surrogates_before_comparing_identifiers(self):
+        plan = self.inventory["cases"][0]
+        case = self.record["cases"][0]
+        plan["case_id"] = case["case_id"] = "bad-" + chr(0xD800)
+
+        data = json.dumps(self.inventory).encode()
+        with self.assertRaises(RecordError):
+            inspect_bytes(data, hashlib.sha256(data).hexdigest(), json.dumps(self.record).encode())
+
+    def test_cli_keeps_metadata_and_paths_out_of_diagnostics(self):
+        with tempfile.TemporaryDirectory(prefix="PRIVATE-inventory-") as directory:
+            plan = Path(directory) / "PRIVATE-plan.json"
+            submitted = Path(directory) / "PRIVATE-record.json"
+            data = json.dumps(self.inventory).encode()
+            plan.write_bytes(data)
+            pin = hashlib.sha256(data).hexdigest()
+            command = [sys.executable, str(ROOT / "scripts/sk_e05_pilot_inventory.py"),
+                       str(plan), pin, str(submitted)]
+            submitted.write_bytes(json.dumps(self.record).encode())
+            ok = subprocess.run(command, capture_output=True, text=True, check=True)
+            self.assertEqual(ok.stderr, "")
+            self.assertIs(json.loads(ok.stdout)["can_start_holdout"], False)
+            # Reject a mismatched inventory pin even with an otherwise valid record.
+            bad_pin = command.copy()
+            bad_pin[3] = "0" * 64
+            mismatch = subprocess.run(bad_pin, capture_output=True, text=True)
+            self.assertEqual(mismatch.returncode, 2)
+            self.assertEqual(mismatch.stdout, "")
+            self.assertNotIn("PRIVATE", mismatch.stderr)
+            for bad in [b'{"PRIVATE":null}', b'{"PRIVATE":1,"PRIVATE":2}', b"\xff", None]:
+                if bad is None:
+                    submitted.unlink()
+                else:
+                    submitted.write_bytes(bad)
+                result = subprocess.run(command, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertNotIn("PRIVATE", result.stderr)
+                self.assertEqual(len(result.stderr.splitlines()), 1)
+            self.assertEqual(plan.read_bytes(), data)
 
 
 if __name__ == "__main__":

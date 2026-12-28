@@ -171,7 +171,9 @@ Report D alongside S. Report stated willingness and ability separately. Where an
 
 ### Offline consistency check
 
-Run `python3 examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py` from the repository root. The [test](../../examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py) models aggregate boundaries only. It reads no study records and makes no assignments.
+Run `python3 examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py` from the repository root. The [test](../../examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py) checks aggregate boundaries, the blank [follow-up form](../../examples/evaluation/m5-02-rough-cut-beta-v1/forms/README.md#checking-a-second-project-in-s) and synthetic evidence for a return. It reads no study records and makes no assignments.
+
+Seven additional checks cover the form, both window endpoints, the time cap, the other pack, missing evidence, malformed inputs and a partial five-slot tally. Synthetic instants refer to an already defined window. The study team still needs to freeze its clock and endpoints. The original aggregate checks follow.
 
 - RED. A test model of the three independent rules at `e23b1c5` failed three assertions. With 1 safe completion, 0 returns and no incident, both Stop and Narrow matched. With 3 completions, 2 returns and a contained incident, no rule matched. Both examples assume closed follow-up and no repeated major failure.
 - GREEN. The examples now yield Stop and maintainer review respectively. All five tests passed. The closed grid covers 0–5 completions × 0–5 returns × repeated or not × no incident, contained or uncontained. Of 216 combinations, the original rules had 16 overlaps and 12 gaps. The ordered rules give 120 Stop, 72 Narrow, 12 Continue and 12 maintainer review cases. The test distinguishes an ongoing investigation (`incident_pending`) from review after containment (`maintainer_review`). These are combinations of inputs. They carry no participant counts or outcome probabilities.

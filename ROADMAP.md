@@ -12,6 +12,8 @@ See [product tracker #114](https://github.com/bynanci/storytelling/issues/114) f
 
 ## Product objective
 
+**Reduce unnecessary choices.** Start with one editable draft for each requested output. Preserve the requested range when comparing versions. A [rough-cut handoff](examples/consumer-sdk-v1/HANDOFF.md) with open items suggests one next step before listing every item.
+
 | Entry point | What you can do | Evidence |
 | --- | --- | --- |
 | Storytelling skill | Draft from a purpose, an audience and source material. Use an agent or follow the Markdown instructions by hand. | [Eight templates](skills/storytelling/references/multimodal-templates.md) and [workshop](skills/storytelling/references/workshop-demo.md) |
@@ -49,10 +51,12 @@ The video work targets an editable 60–90 second rough cut from 30–50 selecte
 | M0 foundation | The local CLI checks a declared StoryPlan. The maintainer accepted this scope. | Strict contract, source bounds, unchanged input and same-commit CI on three operating systems. |
 | M1 interchange | The limited importer, OTIO writer and isolated Linux 25 fps proof passed acceptance. | FilmCraft imported, previewed and reopened the picture-only project. Audio, other profiles and human acceptance remain open. |
 | M2 planning | The bounded audit, fixed-window planner and selected-domain comparison passed acceptance. The full solver remains open. | Repeat the result from the same inputs. Report hard conflicts. |
-| M3 review and execution | P1, P2 and the M3-02 journal passed bounded acceptance. M3-03 has an isolated test. A production executor remains open. | Bind the proposal and artifact to the review. Check authority and operation ownership. Recover partial or unknown outcomes from receipts and host observations. |
-| M4 consumers | #107 read-only Rust SDK accepted. The [#108 transport proposal in #151](docs/proposals/m4-02-readonly-transport/README.md) awaits G2. The [#109 read-only app proposal](docs/proposals/m4-03-readonly-reference/README.md) defines G0–G1 cases. | TypeScript needs #108. Production writes require #103–#106 acceptance and a single writer. #110 MCP is optional. |
+| M3 review and execution | P1, P2 and the M3-02 journal passed bounded acceptance. M3-03 has an isolated test. [Six #106 host checks](docs/validation/m3-07-filmcraft/README.md) and the production executor remain open. | Bind the proposal and artifact to the review. Check authority and operation ownership. Recover partial or unknown outcomes from receipts and host observations. |
+| M4 consumers | #107 read-only Rust SDK accepted. [#108 Node client](examples/typescript-consumer-v1/README.md) uses the adopted #151 process protocol. [#109 read-only app](docs/proposals/m4-03-readonly-reference/README.md) has a separate Rust path. | Production writes require #103–#106 acceptance and a single writer. #110 MCP is optional. |
 | M5 beta | Planned. M5-02 / #112 remains blocked on #109, #111 and accepted M3 execution/recovery. The [prospective v1 protocol](docs/validation/m5-02-rough-cut-beta-v1.md) is design-only; no beta has started. | Measured outcomes, tested host profiles and distribution evidence. |
 | v1.0 | No release date. | Accepted migration, recovery, compatibility and security evidence for the public contract. |
+
+The [#109 Rust handoff prototype](examples/consumer-sdk-v1/HANDOFF.md) merged in #170 without waiting for a participant trial. Independent author observation remains unmeasured. The [optional #110 tool proposal](docs/proposals/m4-04-readonly-tools/README.md) maps only to public read-only calls and awaits G2 review. Production execution depends on #103–#106.
 
 <a name="實作依賴"></a>
 

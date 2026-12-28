@@ -87,6 +87,16 @@ tests/fixtures/openfilm/finite-v1/video-trim.json -text
 # Acceptance snapshots/audits/raw streams are immutable evidence bytes.
 /docs/validation/sdk-acceptance-2026-11-17/** -text -whitespace
 
+# Read-only SDK source identities must survive both Windows checkout modes.
+/examples/minimal-plan.json text eol=lf
+/tests/fixtures/narrative-v1/n03-author-reviewed-v1.json text eol=lf
+/tests/fixtures/narrative-v1/n04-revision-history-v1.json text eol=lf
+/tests/fixtures/narrative-video-coverage-v1/valid-complete.json text eol=lf
+/tests/fixtures/narrative-video-coverage-v1/valid-unresolved.json text eol=lf
+/tests/fixtures/planner-v1/valid.json text eol=lf
+/tests/fixtures/story-review-v1/planner-request.json text eol=lf
+/docs/validation/m4-02-transport/*.json -text
+
 # Proposed transport examples hash exact bytes; raw frames never undergo EOL conversion.
 /docs/proposals/m4-02-readonly-transport/** text eol=lf
 /docs/proposals/m4-02-readonly-transport/examples/*.bin -text

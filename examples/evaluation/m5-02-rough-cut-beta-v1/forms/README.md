@@ -22,3 +22,11 @@ These files contain headers/templates only. Copy them to access-controlled priva
 
 The protocol defines the definitions and decision rules. A CSV value does not establish source truth, participant identity or human approval by itself.
 
+## Checking a second project in S
+
+Use a private copy of `follow-up.csv`. Retain the original 25 columns and leave unobserved fields blank. Keep declines, no response, withdrawal and missing evidence distinct. An invitation or a planned assignment cannot supply the actual session details.
+
+1. Before recruitment, document the study clock, time zone and window endpoints relative to the second arm. Record both `session_start_private` and `session_end_private` against the frozen days 14–28 window. Starting on day 28 and submitting on day 29 misses the window, even within 45 minutes. A missing end leaves completion unverified. Retain author seconds and the timeout flag separately.
+2. Check `actual_pack` against `assigned_other_pack` and the primary allocation. A primary A needs B at return and a primary B needs A. Use a fresh isolated copy. Keep the original plan even if a different pack was opened.
+3. Compare the observed `storytelling_build_sha256`, `host_profile_id` and `direct_host_build_sha256` with the private freeze receipts. Record `recovery_fixture_unchanged` and a `recovery_evidence_private_ref` to the recovery observation. Preserve any mismatch or changed recovery behavior under `deviation_id` in `deviations.csv`. Such a session cannot establish a comparable return.
+4. Check the actual Storytelling action, artifact receipt and separate follow-up scorecard before crediting safe completion. Only use private reference codes in these fields. Keep original scores and the five-slot primary totals unchanged.

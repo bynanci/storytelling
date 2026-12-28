@@ -1,0 +1,207 @@
+<!-- SPDX-License-Identifier: MIT -->
+# Check a rough cut before handing it off
+
+[繁體中文](HANDOFF.zh-TW.md) · [Design](../../docs/adr/0015-read-only-handoff.md) · [Test record](../../docs/validation/m4-03-handoff.md)
+
+Run this from the repository root with the pinned Rust toolchain. All examples
+use synthetic data. The walkthrough works without a media library or an editor.
+
+```sh
+cargo run --quiet --manifest-path examples/consumer-sdk-v1/Cargo.toml --locked --bin storytelling-handoff -- --demo
+```
+
+**Start with the suggested step.** The demo says “Check whether read-only-next
+is the intended target revision.” Confirm the version before spending time
+reviewing a cut that may have changed. The full list below still shows the
+missing shot and the illustration that needs a source check. Each section
+describes its own selection. Matching IDs never connect separate inputs.
+
+The report points to one item in this order. Check a failed input first,
+then a stale review, missing footage, a variant with an outdated source, or
+a duration mismatch. Ties follow the report order. When nothing needs
+attention, the suggestion and list both disappear.
+
+For the remaining examples, use a POSIX shell in the same directory. The
+first command built the executable. On Windows the filename ends in `.exe`.
+
+```sh
+tool=examples/consumer-sdk-v1/target/debug/storytelling-handoff
+samples=examples/consumer-sdk-v1/scenarios
+fixtures=tests/fixtures
+"$tool" --demo complete
+"$tool" --help
+```
+
+The second walkthrough uses a complete coverage example, omits the ledger and
+checks an unchanged review. “Planning ready” describes the supplied mappings.
+“Review current” describes the bundle and declarations. Execute stays
+unavailable in both walkthroughs. There is no editor connection or authority.
+
+## Should I resend an import when the reply goes missing?
+
+Use these three views to rehearse a handoff. They show saved results from
+two independent synthetic projects. No file, media, journal or editor is
+opened. The warnings at the top describe the current session.
+
+```sh
+"$tool" --demo import
+"$tool" --demo lost-reply
+```
+
+In [the first project](../../docs/migration/records/M1-03.md), three clips
+reopened in order. Its scaled preview contained 45 frames. That result says
+nothing about a different project.
+
+Pause at `outcome_unknown` in the [second project](../../docs/validation/m3-03-filmcraft-execution.md).
+The host exited successfully, but the caller did not receive the answer.
+**Do not resend.** Another import could put the same shot on the timeline
+twice. Ask the team which saved observation could settle that question,
+then look at the next view.
+
+```sh
+"$tool" --demo readback
+```
+
+Match the operation ID. The saved readback records one online clip, 25
+frames, no retry and a rejected late reply. Compare the displayed SHA-256
+with the fourth event under `import_operation` in the
+[archived report](../../tests/oracles/m3-03-filmcraft-v1/evidence.json).
+Running `--demo lost-reply` again starts at the same decision point.
+
+These fixed examples cannot diagnose a current project. For a real incident
+use the [recovery runbook](../../docs/validation/m3-06-recovery/README.md).
+An exit code of zero here means the lesson was displayed.
+
+## What should the team do next?
+
+### Match a pickup list to the right narration
+
+```sh
+rail="$samples/railway"
+"$tool" --share --coverage "$rail/open.json" --narrative "$rail/script.json"
+"$tool" --share --coverage "$rail/selected.json"
+"$tool" --share --coverage "$rail/complete.json"
+```
+
+The silent opening shows a station clock. The first spoken line is about the
+train door. Both lists start at `unit-1@1`. Assign the opening shot from the
+coverage list, then find the line in the script from that same review. The
+client compares the two document IDs and revisions after both inputs pass.
+Even matching labels cannot confirm that the two files belong together.
+
+The first export needs a choice for the clock and a shot of the street.
+Choosing the detail shot leaves one gap. Its range `[6/5, 17/10) s` is in the
+source, independent of the position on the timeline. The last export includes
+one frame of the street. A new picture window also changes the narration
+pair. Download [both files together](../../docs/validation/n10-openfilm-handoff.md)
+even if the words did not change. Review the original text before sharing.
+
+### Assign pickup shots for a baking workshop
+
+```sh
+"$tool" --coverage "$samples/workshop.json"
+"$tool" --share --coverage "$samples/workshop.json"
+```
+
+The first step names `oven@1`, the first gap in the selected order.
+The hands shot covers `mix@2` from 2.5 up to 4.5 seconds. Both remaining
+units need attention. The crew needs a clear view of the bread going onto
+the rack (`oven@1`). For `serve@1` the producer needs to confirm permission
+or select a shot of the food alone. Those instructions are the author's
+Chinese notes. The program does not infer consent or examine the footage.
+The second command omits notes and retains both unit IDs and diagnostic paths.
+
+### Fit a market recap into 15 seconds
+
+```sh
+"$tool" --plan "$samples/market-recap.json"
+"$tool" --plan "$fixtures/planner-v1/conflicting.json"
+```
+
+Eight seconds of the potter's hands plus five of the finished bowl fit.
+The preferred nine-second interview would exceed the cap. `duration-limit`
+explains its omission. The resulting 13-second proposal is valid. If the
+interview is essential, the editor can choose different source windows and
+rerun the planner. Source windows include the start and exclude the end.
+
+The second command deliberately exits 1. The brief both selects and excludes
+`opening`. Resolve that choice at its source. This input yields no proposal.
+
+### Review a shared correction and an illustration change
+
+```sh
+"$tool" --narrative "$fixtures/narrative-v1/n03-author-reviewed-v1.json"
+ledger="$fixtures/narrative-v1/n04-revision-history-v1.json"
+"$tool" --impact "$ledger" shared-observation-change
+"$tool" --impact "$ledger" b-only-detail-change
+```
+
+A correction to who tightened a hinge directly affected the spoken outline
+and two illustrations. Moving an imagined umbrella affects only the close-up.
+Compare the event with the latest status. The earlier author decision on
+`C01@1` remains in the history while `illustration-close@3` needs review.
+`creative_proposal` identifies an invented detail. `supplied_observation`
+identifies the declared origin of an observation. The tool checks no facts.
+
+### Find out why an exported review went stale
+
+```sh
+p="$fixtures/consumer-sdk-v1/proposal-response.json"
+s="$fixtures/openfilm/finite-v1/video-trim.json"
+c="$fixtures/story-review-v1/context.json"
+"$tool" --review "$p" "$s" "$c"
+"$tool" --review "$p" "$s" "$c" --against "$p" "$s" "$samples/next-target.json"
+"$tool" --check docs/validation/m4-01-readonly-sdk/baseline-bundle.stdout "$p" "$s" "$c"
+```
+
+`--review` prepares a bundle in memory from the original response, snapshot
+and context. `--against` checks that bundle against the second set. The
+target changes from `read-only` to `read-only-next`. The original bundle's
+identities stay labeled as such. `--check` opens an existing bundle. Only
+the checked target is available in plain text for that operation.
+
+Use the exact saved `plan-story` response, including its final newline.
+An editor that reformats the JSON can change `artifact`. A request passed to
+`--plan` is a separate preview. It never replaces a reviewed response.
+
+If a teammate uses the [Node example](../typescript-consumer-v1/README.md#reopen-a-review-in-the-rust-app), run the [two-client check](../../docs/validation/m4-client-handoff.md). Keep the selected response byte for byte, whether or not it has a final newline. A rejected bundle cannot establish freshness.
+
+## Two editors received different answers
+
+A producer waits for an import to finish. A colleague opens the same
+project under a different name and receives a refusal. What does that
+say about the first import?
+
+```sh
+"$tool" --demo owner-conflict
+```
+
+Read the two rows separately. **EX13** rejects the second request.
+**EX14** keeps the earlier attempt unknown even after a restart or new
+approval. Do not resend, rename the project to try again, or use another
+project’s recorded readback. Ask the current owner to check the original
+attempt and keep the project isolated until the outcome is reconciled.
+
+This is a [paper exercise](../../docs/validation/m3-06-recovery/README.md).
+It cannot inspect a project, determine its current owner or release a lock.
+For a real incident, keep the operation identity and evidence private.
+
+## Handling files and results
+
+- Put `--zh-tw` first for Traditional Chinese. Add `--share` before the input
+  options to hide all free-text reasons. The normal view quotes reasons and
+  hides ones containing either slash to reduce accidental path disclosure.
+  This can hide benign text such as fractions. Other sensitive prose can
+  still appear locally. Check IDs, versions and digests before sharing.
+- Select regular files by path. For a name starting with a dash, prefix
+  `./`. The tool follows symlinks to regular files. Use trusted local
+  directories without concurrent path changes. The tool does not scan,
+  upload, save, reopen media or read stdin. Shell history and redirected
+  output remain under your control.
+- Use each section once. Choose one of `--review` and `--check`. Each run
+  starts from scratch. A rejected comparison cannot reuse an earlier result.
+- Exit 0 means inspection completed, including valid gaps, shortfalls and
+  stale reviews. Exit 1 signals rejection or a display error, 2 a usage
+  mistake and 3 a local I/O error. A local error takes precedence when
+  another section also fails. Read the report on stdout. Never use exit 0
+  as approval or as a signal to execute.

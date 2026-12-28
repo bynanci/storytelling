@@ -8,6 +8,16 @@ Storytelling 是一套開源敘事工具。作者可以用同一份素材起草�
 
 專案的入口是 **Agent Skill**，也就是 AI 助理可載入的一組指引。你可以在 Codex 或 Claude Code 使用這組指引。你也可以直接閱讀 Markdown，依步驟整理素材。[開啟敘事指引](skills/storytelling/SKILL.zh-TW.md)
 
+**先給素材，說明要給誰看。** 不必先挑樣板或風格，每項需求先拿到一份可修改的稿子。
+
+> 幫我邀請鄰居參加週六的修傘工作坊，提醒大家帶一把傘。
+
+**初稿**
+
+週六一起來修傘吧！請帶一把需要修理的傘來參加社區工作坊。
+
+想比較兩種寫法時，指定兩版就能一起看。只有筆記、沒指定形式時，會先整理成簡短口述大綱。[粗剪交接工具](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)也沿用這個原則，在完整待辦前先指出一件值得先做的事。
+
 <a name="why-storytelling"></a>
 
 ## 為什麼需要 Storytelling？
@@ -139,7 +149,7 @@ npx skills add ./node_modules/@bynanci/storytelling/skills/storytelling --skill 
 
 ## 快速開始
 
-Rust 整合可使用已接受的[八入口唯讀 V1 facade](docs/SDK_CONSUMER_V1.zh-TW.md)與獨立 consumer 範例。此範圍的[工程驗收](docs/validation/sdk-acceptance-2026-11-17.zh-TW.md)已完成；TypeScript transport、正式執行與發布各自保留門檻。
+Rust 整合可使用已接受的[八入口唯讀 V1 介面](docs/SDK_CONSUMER_V1.zh-TW.md)與[工程驗收紀錄](docs/validation/sdk-acceptance-2026-11-17.zh-TW.md)。[Node.js 範例](examples/typescript-consumer-v1/README.zh-TW.md)示範透過選用式本機程序檢查改稿、列出補拍需求及查核審查狀態。正式執行與發布各自保留門檻。
 
 命令列工具（CLI）可獨立在本機執行。以下範例使用 Rust 1.89.0 與開發版 `0.1.0-dev.0`。執行範例不需要 AI 訂閱、模型金鑰或剪輯器。[Rust 工具鏈安裝程式](https://rustup.rs/)
 
@@ -150,6 +160,12 @@ cargo run --quiet --locked -p storytelling-cli -- render-narrative tests/fixture
 ```
 
 這份「鄰居修門」範例會輸出一份口述大綱與兩份插畫構圖。每份草稿保留來源識別碼、修訂版號與來源類別。紅傘只出現在寬景構圖。工具依輸入中宣告的文字輸出草稿，無須讀取媒體檔案。[敘事文件格式（英文）](https://github.com/bynanci/storytelling/blob/main/docs/narrative/NARRATIVE_DOCUMENT_V1.md) · [完整輸出與測試紀錄（英文）](https://github.com/bynanci/storytelling/blob/main/docs/validation/n03-narrative-cli.md)
+
+想找出粗剪缺少的鏡頭、需要重查的草稿和審查過期的原因，可先試用[唯讀交接工具](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)。
+
+```sh
+cargo run --quiet --manifest-path examples/consumer-sdk-v1/Cargo.toml --locked --bin storytelling-handoff -- --zh-tw --demo
+```
 
 ### 查出修改影響哪些草稿
 
@@ -201,7 +217,7 @@ cargo run --locked -p storytelling-cli -- plan-story tests/fixtures/planner-v1/v
 | 交換剪輯資料 | 接受指定格式的單一連續畫面軌。支援靜態圖片與影片硬切。影片匯出須明確選擇只保留畫面。可交付 OpenTimelineIO（OTIO）檔案。 |
 | 審閱剪輯提案 | 儲存審閱紀錄。以目前輸入比對該紀錄。可將選定剪點匯出為 OTIO。 |
 
-剪輯器整合測試涵蓋 Linux 上的 25 fps 專案。驗證項目包括儲存後重開、重新匯入與 45 格 CPU 預覽。另一項測試在匯入回應遺失後讀回專案狀態。正式環境的寫入仍在規劃中。音訊交接與全解析度輸出仍待驗證。[CLI 指南與輸入格式](https://github.com/bynanci/storytelling/blob/main/docs/CLI_GUIDE.zh-TW.md) · [剪輯器與版本紀錄（英文）](https://github.com/bynanci/storytelling/blob/main/docs/migration/records/M1-03.md) · [復原測試（英文）](https://github.com/bynanci/storytelling/blob/main/docs/validation/m3-03-filmcraft-execution.md)
+Linux 上的 FilmCraft CLI 0.18.0 曾以每秒 25 格的合成專案驗證儲存後重開、重新匯入及 45 格、192×108 的 CPU 預覽。另一個單鏡頭測試在程序成功結束後刻意扣住回覆，再讀回專案狀態。所有平台均未開放正式寫入，音訊交接與全解析度輸出仍待驗證。[支援範圍與驗收清單](https://github.com/bynanci/storytelling/blob/main/docs/validation/m3-07-filmcraft/README.zh-TW.md) · [CLI 指南與輸入格式](https://github.com/bynanci/storytelling/blob/main/docs/CLI_GUIDE.zh-TW.md) · [剪輯器與版本紀錄（英文）](https://github.com/bynanci/storytelling/blob/main/docs/migration/records/M1-03.md) · [復原測試（英文）](https://github.com/bynanci/storytelling/blob/main/docs/validation/m3-03-filmcraft-execution.md)
 
 <a name="architecture-and-contributions"></a>
 

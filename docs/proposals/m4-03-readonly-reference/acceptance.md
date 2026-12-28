@@ -3,9 +3,14 @@
 
 [Issue #109](https://github.com/bynanci/storytelling/issues/109) · Baseline `04d2ac6f5cdb43d16cc7e4c94a2ad14fad49974d`.
 
-These cases specify observable behavior for a future app. The fixtures and
+The [Rust handoff prototype](../../../examples/consumer-sdk-v1/HANDOFF.md)
+now has [process checks for RO-01–07](../../validation/m4-03-handoff.md).
+The independent author observation remains open. The baseline below records
+the original G0–G1 expectations and the earlier CLI replay.
+
+These cases specify observable behavior for the app. The fixtures and
 [SDK integration tests](../../../crates/storytelling-cli/tests/consumer_sdk.rs)
-supply domain expectations. App tests and author observations are pending.
+supply domain expectations.
 
 Run each case through the proposed app entry point in a temporary workspace.
 Use the public [`consumer_v1` facade](../../SDK_CONSUMER_V1.md). Treat the

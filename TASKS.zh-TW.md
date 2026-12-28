@@ -28,6 +28,8 @@
 ## 安裝與散布
 
 - [x] **SK-D01**　在新專案中從 GitHub 安裝 Skill，或透過 npm 加為開發依賴。兩種方式提供相同的 Skill 檔案。[安裝指南](docs/PLATFORMS.zh-TW.md) · [SK-R01 驗收](docs/REQUIREMENTS.zh-TW.md#skill-distribution)
+- [x] **SK-D01／#113 副本管理。** [兩份同版本號套件](docs/validation/sk-d01-copy-lifecycle.zh-TW.md)演練更新、還原及移除。保留專案筆記。正式候選版仍待 #112。
+- [x] **M4-R03.5／SK-R01 · 先給一個起點。** 安裝後的預設提示只要一份大綱。[交接工具](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)有待辦時，先建議一件事，再列全部明細。詳見[自動檢查與限制](docs/validation/m4-03-handoff.md#one-starting-point)。
 
 維護者另行決定是否發布至公開套件登錄站。
 
@@ -79,7 +81,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 | 聲音與 Podcast | `render-cue-sheet` 依 N-02 綁定旁白、停頓與已提供的音效，保留未知時間並檢查互斥聲軌衝突。錄音與混音仍由宿主處理。 | [N-09／#66](https://github.com/bynanci/storytelling/issues/66)：[規格](docs/narrative/NARRATIVE_CUE_SHEET_V1.zh-TW.md)與[重播證據](docs/validation/n09-cue-sheet.zh-TW.md)。 |
 | 編劇、分支構思與影片對照 | 文字樣板可用。N-06 當時暫緩三種原生模式；請求者後續只為 N-10 選擇影片限定 `NarrativeVideoCoverageV1`，作者任務是選兩個故事單元並保留一個缺素材。 | [N-10／#67](https://github.com/bynanci/storytelling/issues/67) 已由 [PR #93](https://github.com/bynanci/storytelling/pull/93) 接受 G2；有界 Rust 驗證與唯讀 CLI 已透過 [PR #97](https://github.com/bynanci/storytelling/pull/97) 合併。同 head hosted CI 六項全過，見 [run #376](https://github.com/bynanci/storytelling/actions/runs/43148901399)。N10-05 的限定證據已完成：Codex 重播合法／無效 JSON；維護者提供一場合併後作者自操作 session（145 秒、先前已有接觸、無隨機化或獨立觀察者）；Codex 探測提供的合成 MP4。此 session 是定性紀錄，不是獨立使用者研究；V1 不讀取媒體位元組。見[實作驗證紀錄](docs/validation/n10-video-coverage-cli.zh-TW.md)、[操作紀錄](docs/validation/n10-05-execution-record.zh-TW.md)與[#67 證據](https://github.com/bynanci/storytelling/issues/67#issuecomment-6815393001)。G5 發布另行決定。 |
 | N-R10 · 影片單元選取 | 重用已檢查的敘事資料，依序掃描選定變體。 | [完整與跳選 CLI 回歸、比對次數及配對量測](docs/validation/n10-coverage-selection.md)。 |
-| [N10-06A／#129](https://github.com/bynanci/storytelling/issues/129) · N-R10-06A | 工程切片已由 [PR #130](https://github.com/bynanci/storytelling/pull/130) 以 `125e5b1` 合併；draft-only G2 仍綁定候選 `f148b6d`。最終 head `b63552e` 及合併後 main 六項 CI 均通過。 | [ADR 0012](docs/adr/0012-draft-exact-video-range-input.md)、[決定紀錄](docs/validation/n10-06a-g2-decision.md)、[fixtures](tests/fixtures/n10-06a-draft/README.md)、[指南](docs/proposals/n10-06a/README.zh-TW.md)與[追加的最終驗證紀錄](docs/validation/n10-06a-exact-input.md)保留精確輸入／既有 V1 界線與真實 RED／GREEN。獨立作者操作尚未觀察；#129 仍為 Open，B/C/D、媒體／Host／權限證據各自待驗收。 |
+| [N10-06A／#129](https://github.com/bynanci/storytelling/issues/129) · N-R10-06A | 工程切片已由 [PR #130](https://github.com/bynanci/storytelling/pull/130) 以 `125e5b1` 合併；draft-only G2 仍綁定候選 `f148b6d`。最終 head `b63552e` 及合併後 main 六項 CI 均通過。 | [ADR 0012](docs/adr/0012-draft-exact-video-range-input.md)、[決定紀錄](docs/validation/n10-06a-g2-decision.md)、[fixtures](tests/fixtures/n10-06a-draft/README.md)、[指南](docs/proposals/n10-06a/README.zh-TW.md)與[追加的最終驗證紀錄](docs/validation/n10-06a-exact-input.md)保留精確輸入／既有 V1 界線與真實 RED／GREEN。獨立作者操作尚未觀察；#129 仍為 Open，B/C/D、媒體／Host／權限證據各自待驗收。 [月台短片](docs/validation/n10-openfilm-handoff.zh-TW.md)分開核對 OpenFilm 鏡頭表與旁白稿的編號。 |
 | N-R10-06A 管線輸出 | 恰好 1 MiB 的文件可直接交給 V1。作者操作、B、實體素材與 Host 仍須各自驗收。 | [21 個合成案例與邊界測試](docs/validation/n10-authority-replay.md) |
 | N10-06B/C/D／[#129](https://github.com/bynanci/storytelling/issues/129) | [B／PR #132](https://github.com/bynanci/storytelling/pull/132)、[C／PR #133](https://github.com/bynanci/storytelling/pull/133)及[D／PR #131](https://github.com/bynanci/storytelling/pull/131)已合併，範圍是提案／檢查表。 | [B 預檢設計](docs/proposals/n10-06b/README.zh-TW.md)仍須聚焦 G2 與實作；[C 契約／威脅模型](docs/proposals/n10-06c/README.zh-TW.md)須獨立 G2／隱私範圍、實作及真實檔案證據；[D dry-run 表](docs/proposals/n10-06d/README.zh-TW.md)分開記錄宣告、媒體、內容、Host 及 authority。不提供 Reference App、媒體 probe 或 Host 動作。 |
 | 跨媒體交接 | `render-handoff` 將檔案、描述、文字標註、提案及缺件宣告綁定 N-04 修訂，區分須改日期與可沿用的構圖、聲音。 | [N-11／#68](https://github.com/bynanci/storytelling/issues/68)：[規格](docs/narrative/NARRATIVE_HANDOFF_MANIFEST_V1.zh-TW.md)與[重播證據](docs/validation/n11-handoff.md)。語意仍由作者檢視。 |
@@ -99,16 +101,23 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 | M3 | P1 與 P2 的限定審閱流程及 M3-02 日誌已採納。M3-03 具備隔離測試。正式執行器、執行中逾時的處理與跨平台實機驗收仍待完成。 |
 | [M3-04／#103](https://github.com/bynanci/storytelling/issues/103) | [PR #117](https://github.com/bynanci/storytelling/pull/117) 已以 `a23a290` 合併提案文件：[ADR 0011](docs/adr/0011-production-execution-contract-v1.md)、[Execution V1](docs/migration/EXECUTION_CONTRACT_V1.zh-TW.md)及[案例／工作包](docs/validation/m3-04-execution-contract.md)。[W01 純驗證與測試](docs/validation/m3-04-w01.zh-TW.md)比對外部提供的觀測資料。最終契約另審，尚無執行器或實際授權。 |
 | [M3-05／#104](https://github.com/bynanci/storytelling/issues/104) | 受阻於 #103 明確接受；提案限單次派送，後續為 #105 復原及 #106 宿主驗收。 |
+| [M3-06／#105](https://github.com/bynanci/storytelling/issues/105) | [復原手冊與 13 個紙上演練](docs/validation/m3-06-recovery/README.zh-TW.md)說明停止條件與私下交接。[文件檢查](docs/validation/m3-06-recovery/checks.md)比對雙語預期結果。[V1 子程序中斷測試](docs/validation/m3-06-recovery/interruptions.zh-TW.md)重開暫存日誌並計算模擬剪輯次數。正式復原與實機驗證仍待 #103、#104。 |
 | [M4-01／#107](https://github.com/bynanci/storytelling/issues/107) · M4-R01 | **唯讀範圍已驗收／結案。**[PR #149](https://github.com/bynanci/storytelling/pull/149) 以 `9d15382` 合併，最終 head 與合併後各九項 CI 通過。八個純入口、完整原錯誤、opaque handle 與獨立 consumer 均已驗證；[工程驗收／剩餘門檻](docs/validation/sdk-acceptance-2026-11-17.zh-TW.md)。 |
-| [M4-02／#108](https://github.com/bynanci/storytelling/issues/108) · M4-R02 | [唯讀 transport G2 候選](docs/proposals/m4-02-readonly-transport/README.zh-TW.md)：已選定 Node.js 本機程序方向，提案採單次程序原始 bytes 框架、自有 views、三份提案 schema 與 64 項待執行案例。[決定](docs/validation/m4-02-transport-g2.md)待[草案 #151](https://github.com/bynanci/storytelling/pull/151) 的 G2 核准；沒有已接受 transport、client、新 CLI 或 runtime GREEN。G3 與實作驗收框仍受阻於精確範圍採納。 |
-| M4-03／#109 | 唯讀介面可直接採用 Rust SDK。若選 TypeScript，還需 #108。正式寫入與復原須等 #103–#106 驗收。#110 的 MCP 介面為選配。 |
+| [M4-02／#108](https://github.com/bynanci/storytelling/issues/108) · M4-R02 | 已採納 #151 的 `999de22` [G2 設計](docs/validation/m4-02-transport-g2.md)。[Node 範例](examples/typescript-consumer-v1/README.zh-TW.md)與 [T01–T05 證據](docs/validation/m4-02-transport.zh-TW.md)涵蓋選用式本機程序、八項 SDK 操作、原始位元組、取消與回歸檢查。正式執行與發布另行驗收。 |
+| M4-03／#109 | [唯讀 Rust 工具](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)檢查明確選取的輸入，另可演練歷史匯入與回覆遺失情境。若選 TypeScript，還需 #108。正式寫入與復原須等 #103–#106 驗收。#110 的 MCP 介面為選配。 |
+| [M4-04／#110](https://github.com/bynanci/storytelling/issues/110) · M4-R04 | [唯讀工具設計](docs/proposals/m4-04-readonly-tools/README.zh-TW.md)採用五項公開操作，僅提供有界摘要。[離線檢查](docs/validation/m4-04-tool-design.md)用公開 SDK 核對六個固定範例，涵蓋結果與證據連結錯置。須另審 G2、工作階段隔離與執行範圍。 |
 | M5、v1.0 | 規劃第二個編輯器、跨平台發行與獨立使用者評估。穩定版須通過相容性、遷移與復原驗收。 |
-| [M5-02／#112](https://github.com/bynanci/storytelling/issues/112) | 受阻於 #109、#111 及已接受的 M3 執行／復原流程。[前瞻式 v1 規程](docs/validation/m5-02-rough-cut-beta-v1.zh-TW.md)與匿名空白表單僅完成設計。[判準測試](examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py)涵蓋 216 組合成條件。尚未招募或開始 Beta。 |
+| [M5-02／#112](https://github.com/bynanci/storytelling/issues/112) | 受阻於 #109、#111 及已接受的 M3 執行／復原流程。[前瞻式 v1 規程](docs/validation/m5-02-rough-cut-beta-v1.zh-TW.md)與匿名空白表單僅完成設計。[判準測試](examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py)涵蓋 216 組合成條件，另核對空白表與第二個專案可比較的回流證據。尚未招募或開始 Beta。 |
 
 - [x] **M4-R01／#107 唯讀工程驗收。**八項原條件與獨立 consumer 出口通過，SDK／CLI 14 項與合併前後各九項 CI 皆通過；#107 全勾選並結案。沒有增加真人／Host／G5 證據。
 
+- [x] **M4-R02／#108 唯讀驗收。**[#173](https://github.com/bynanci/storytelling/pull/173) 以 `12cf37f` 合併，七項[驗收條件](https://github.com/bynanci/storytelling/issues/108)均通過。提交版本 27 項及合併後 15 項檢查全數通過。後續[交接回歸測試](docs/validation/m4-client-handoff.zh-TW.md)用 CLI 和 Node 兩種提案確認 Rust 可以重開 Node 審查包。#109 的正式執行仍需另行驗收。
+- [x] **M4-R03.4–5／#109 · 不支援的版本。** [十二個交接案例](docs/validation/m4-client-handoff.zh-TW.md)涵蓋來源、修訂、素材對應、規劃和審查。#113 仍需用候選版本重跑。
+
 - [x] **M4-R01 獨立範例讀取。**[範例與驗證](examples/consumer-sdk-v1/README.md)涵蓋 1 MiB 宣告上限、多讀一個位元組辨識超限及靜態非一般檔案拒絕。CI 分開執行範例測試及 CLI 結果比對。
-- [ ] **M4-R03／#109 唯讀參考應用。**審查 [G0–G1 作者任務與驗收案例](docs/proposals/m4-03-readonly-reference/README.zh-TW.md)，再於 G2 選擇用戶端及讀取邊界。
+- [x] **M4-R03.1–5 · Rust 原型與自動重播。**[交接情境](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)及 [RO-01–07 測試紀錄](docs/validation/m4-03-handoff.md)。
+- [x] **M4-R03.5 · 兩位剪輯師共用專案。**[紙上演練](docs/validation/m4-03-handoff.md#two-editors)說明第二筆請求遭拒後，第一筆的結果仍然不明。
+- [ ] **M4-R03／#109 後續。**[原型決定](docs/adr/0015-read-only-handoff.md)涵蓋本機唯讀與明確選檔。使用者已指定原型不必等待真人試用。[獨立作者觀察](docs/proposals/m4-03-readonly-reference/acceptance.md#future-author-observation)尚未進行。正式執行及復原仍待 #103–#106 驗收。
 
 每張工程票的優先序、依賴與驗收條件見[逐項工程清單](docs/delivery/VIDEO_TASK_HISTORY.md#next-actionable-work)。現有範圍不包含完整剪輯器、編解碼器、特效引擎或任意外掛。新增功能時，先說明哪一項使用情境受阻。
 
@@ -129,6 +138,8 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 - [x] **M3-JL01–05 本機日誌完整性。** 寫入前[核對操作身分與租約](docs/validation/m3-02-intent-bound-leases.md)，初始化前[拒絕已有結構的其他資料庫](docs/validation/m3-02-empty-schema-guard.md)。實際 Host 復原與授權另行驗收。
 
 - [x] **M3-JL02／JL04／JL06 歷史 readback 維護。**[實際 RED／GREEN](docs/validation/m3-02-historical-readback.zh-TW.md)重現舊 NotApplied 在新 ambiguous 後解鎖重試；依種類／operation／attempt 查歷史收據，維持當前 snapshot 與次數預算，17 項日誌測試通過。這是無 Host 的有限修正；最終 hosted 結果見 PR，正式 authority 及 #105 復原仍待完成。
+
+- [x] **M3-JL02／JL04／JL06 回覆重送。** [回歸測試與停止條件](docs/validation/m3-02-response-replay.zh-TW.md)涵蓋回讀後的遲到回覆、重新開啟與舊租約。正式復原仍由 #105 追蹤。
 
 - [x] **M3-JL02／M3-JL06 維護。**[首次回讀紀錄修正](docs/validation/m3-02-readback-receipt-collision.zh-TW.md)已由 [PR #137](https://github.com/bynanci/storytelling/pull/137) 以 `5bbe80d` 合併，保存實際 RED／GREEN；最終 head 及合併後各六項 CI 均通過。僅完成 receipt 碰撞修正，不變更執行權限。
 
@@ -155,6 +166,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 - <a id="m3-01p2-selected-proposal-to-read-only-otio"></a>[M3-01/P2 唯讀剪輯交接](docs/delivery/VIDEO_TASK_HISTORY.md#m3-01p2-selected-proposal-to-read-only-otio)
 - <a id="m3-02-sqlite-operation-journal--accepted-bounded-storage-slice"></a>[M3-02 操作日誌](docs/delivery/VIDEO_TASK_HISTORY.md#m3-02-sqlite-operation-journal--accepted-bounded-storage-slice)
 - <a id="m3-03-filmcraft-executionreadback--bounded-proof-only"></a>[M3-03 編輯器讀回](docs/delivery/VIDEO_TASK_HISTORY.md#m3-03-filmcraft-executionreadback--bounded-proof-only)
+- [M3-07／#106 支援範圍與六項待驗收情境](docs/validation/m3-07-filmcraft/README.zh-TW.md)。目前沒有正式寫入設定，驗收仍依賴 #104 與 #105。
 - <a id="not-in-the-current-backlog"></a>[暫緩項目](docs/delivery/VIDEO_TASK_HISTORY.md#not-in-the-current-backlog)
 - <a id="openfilm-to-rust-transfer-ledger--2026-11-07"></a>[歷史來源移轉清單](docs/delivery/VIDEO_TASK_HISTORY.md#openfilm-to-rust-transfer-ledger--2026-11-07)
 
@@ -163,7 +175,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 ## Gemini R1技能評估紀錄（SK-EVAL-R1）
 
 [40案模型評分報告與視覺化](docs/research/evaluations/2026-11-13-gemini-r1/README.zh-TW.md)保存原始數值、來源勘誤與宣告分組限制。這是W4/W6的診斷觀察，不新增已驗收需求、真人結果或完成的技能改善。
-沿用[#115](https://github.com/bynanci/storytelling/issues/115)總追蹤。[SK-E01／#118](https://github.com/bynanci/storytelling/issues/118)與[SK-E02／#119](https://github.com/bynanci/storytelling/issues/119)已合併。[SK-E03／#120](https://github.com/bynanci/storytelling/issues/120)已結案，交付四個中英合成回歸案例及非獨立開發演練；不構成效益結果。[SK-E04／#121](https://github.com/bynanci/storytelling/issues/121)已建立凍結反序協定、錨點 rubric 與描述性分析工具（[前置資料包](docs/research/evaluations/sk-e04/README.zh-TW.md)）。原始草稿／資料包位元組、精確提示／量表及模型設定缺失，無法執行；未知歷史欄位維持未知。[SK-E05／#122](https://github.com/bynanci/storytelling/issues/122)仍獨立追蹤，需待相依工作完成，才可主張 holdout 效益。既有 N/M 任務、#54 處置及 #112 真人證據門檻維持各自範圍。
+沿用[#115](https://github.com/bynanci/storytelling/issues/115)總追蹤。[SK-E01／#118](https://github.com/bynanci/storytelling/issues/118)與[SK-E02／#119](https://github.com/bynanci/storytelling/issues/119)已合併。[SK-E03／#120](https://github.com/bynanci/storytelling/issues/120)已結案，交付四個中英合成回歸案例及非獨立開發演練；不構成效益結果。[SK-E04／#121](https://github.com/bynanci/storytelling/issues/121)已建立凍結反序協定、錨點 rubric 與描述性分析工具（[前置資料包](docs/research/evaluations/sk-e04/README.zh-TW.md)）。原始草稿／資料包位元組、精確提示／量表及模型設定缺失，無法執行；未知歷史欄位維持未知。[SK-E05／#122](https://github.com/bynanci/storytelling/issues/122)仍獨立追蹤，需待相依工作完成，才可主張 holdout 效益。[排程清單工具](docs/research/evaluations/sk-e05/README.zh-TW.md)可在離線核對時找出漏案或漏掉的整組配對。原始資料及先導研究估計仍缺。既有 N/M 任務、#54 處置及 #112 真人證據門檻維持各自範圍。
 
 - [x] **SK-E04／#121 輸入完整性維護。**[PR #138](https://github.com/bynanci/storytelling/pull/138) 已以 `3e0f0d0` 合併嚴格 JSON／UTF-8／辨識欄位及 artifact ID／雜湊檢查；最終 head 十二項 CI／matrix 全通過，包含 24 項分析器回歸，合法 v1／v2 輸出不變。見 [RED／GREEN 紀錄](docs/validation/sk-e04-input-boundary.zh-TW.md)。翻轉率仍按配對加權，逐案分數平均不變。僅驗證工具修正；R1 實際重評與 #122 仍受阻於已授權研究證據。
 
@@ -171,6 +183,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 
 - [x] **SK-E06 文字執行紀錄。**保存凍結 Skill hash、五份完整原文與填妥紀錄、兩位 AI 分開評閱、F01 待審草案，以及準備完成的 F02 完整路徑資料包（28 檔／79 連結）。不計總通過率，不授予真人／Host／G2 驗收；#115 保持 Open。
 
+- [x] **SK-E06／#115 封存核對。** [還原兩份原始說明](docs/validation/sk-e06-capture-integrity.zh-TW.md)，保留後續連結並核對清單與 32 個檔案。未新增模型執行或觀察。
 - [x] **SK-E06-F02 離線 layout 自動預檢。**[實際 RED／GREEN 與原始碼審查](docs/validation/sk-e06-layout-preflight.md)涵蓋明確、有上限的預檢入口、27 項 layout／原有 14 項 packet 測試、獨立長度／CRC 及線性連結掃描。完整 Python discovery 明確綁定 native binary 後本機 149/149 通過，三平台 packet workflow 已納入新檢查。原資料包／回答不改，can_dispatch 維持 false；F01／#121／#122／真人／Host 門檻保留。
 
 - [ ] **SK-E06-F01 範圍裁定建議。**[版本化裁定建議與兩個雙語後續案例](docs/research/evaluations/sk-e06-f01-followup-v1/README.zh-TW.md)保留原始證據，整體適用性留待裁定；不授權新派送。維護者決定仍待處理，#121／#122 與真人／Host 門檻各自獨立。

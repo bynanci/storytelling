@@ -13,9 +13,11 @@ name = "storytelling"
 path = "src/main.rs"
 
 [features]
+readonly-transport = []
 draft-video-input = ["storytelling-engine/draft-video-input"]
 
 [dependencies]
+serde.workspace = true
 serde_json.workspace = true
 storytelling-engine.workspace = true
 

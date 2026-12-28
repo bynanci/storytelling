@@ -5,6 +5,21 @@
 [English packet](../proposals/m4-02-readonly-transport/README.md) ·
 [ADR 0014](../adr/0014-readonly-process-transport-v1.md)
 
+## Decision update · 2026-12-26 UTC
+
+The requester accepted the full read-only design at [#151 head `999de22`](https://github.com/bynanci/storytelling/commit/999de2230d18fff1bf05383d7fe7be014a913934).
+The reply to the adoption question was
+
+> 採用完整唯讀設計，驗證後合併 #151，接著實作 T01–T05
+
+[PR #151](https://github.com/bynanci/storytelling/pull/151) merged at
+`33a362c978a87767961695529fa57f29c0854a58`. This accepts the protocol, bounds,
+original selected bytes, error and cleanup rules, existing workspace serde
+adjustment and T01–T05. See [implementation evidence](m4-02-transport.md).
+No host execution, recovery or publication is authorized by that decision.
+Earlier observations below, including references to pending adoption and zero
+transport runs, describe the November design reviews only.
+
 ## Actual request and baseline
 
 The requester said:
@@ -60,19 +75,16 @@ test helper implementation and locked TS tooling, provided they satisfy the
 proposed field/byte/lifecycle rules and dependency review. No fifth Rust crate,
 new dependency, module or npm package is added by this G2-only change.
 
-## Decision that remains pending
+## Adopted scope · 2026-12-26 UTC
 
 - [x] Choose the process/raw-byte transport direction with Node.js first (actual preference reply above; not complete G2 adoption).
-- [ ] Accept exact framing, operations/roles/views, schemas, bounds/error order and the proposed existing-serde CLI dependency/whitelist adjustment.
-- [ ] Accept once-frozen selected bytes and untrusted TS review-view boundary.
-- [ ] Accept lifecycle/cancellation/cleanup, privacy and compatibility rules.
-- [ ] Accept T01–T05 test-first scope and authorize independent G3 implementation.
+- [x] Accept exact framing, operations/roles/views, schemas, bounds/error order and the proposed existing-serde CLI dependency/whitelist adjustment.
+- [x] Accept once-frozen selected bytes and untrusted TS review-view boundary.
+- [x] Accept lifecycle/cancellation/cleanup, privacy and compatibility rules.
+- [x] Accept T01–T05 test-first scope and authorize independent G3 implementation.
 
-Actual maintainer reply / date / exact candidate head: **pending**.
-Record the person's exact words and accepted/narrowed scope here after a real
-decision. Do not fill these boxes from AI review, CI or lack of a reply.
-#108 stays Open. G3 is **blocked on this decision**; #103–#106, #109 and G5
-remain separate.
+The exact reply and candidate are recorded above. The historical packet and
+its archived receipts retain their original evidence classifications.
 
 ## Evidence classification and present limits
 

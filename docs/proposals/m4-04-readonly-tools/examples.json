@@ -1,0 +1,135 @@
+{
+  "stage": "proposed",
+  "dispatchable": false,
+  "human_observations": 0,
+  "host_observations": 0,
+  "examples": [
+    {
+      "case": "RT-01",
+      "call": {
+        "name": "storytelling_query_impact_v1",
+        "arguments": {
+          "selection_id": "sel_00000000000000000000000000000001"
+        }
+      },
+      "reply": {
+        "version": "1",
+        "status": "ok",
+        "name": "storytelling_query_impact_v1",
+        "selection_id": "sel_00000000000000000000000000000001",
+        "evidence_ref": "ev_00000000000000000000000000000001",
+        "executable": false,
+        "approval_granted": false,
+        "result": {
+          "affected_count": 3
+        }
+      }
+    },
+    {
+      "case": "RT-02",
+      "call": {
+        "name": "storytelling_video_coverage_v1",
+        "arguments": {
+          "selection_id": "sel_00000000000000000000000000000002"
+        }
+      },
+      "reply": {
+        "version": "1",
+        "status": "ok",
+        "name": "storytelling_video_coverage_v1",
+        "selection_id": "sel_00000000000000000000000000000002",
+        "evidence_ref": "ev_00000000000000000000000000000002",
+        "executable": false,
+        "approval_granted": false,
+        "result": {
+          "ready": false,
+          "missing_count": 1
+        }
+      }
+    },
+    {
+      "case": "RT-03",
+      "call": {
+        "name": "storytelling_plan_story_v1",
+        "arguments": {
+          "selection_id": "sel_00000000000000000000000000000003"
+        }
+      },
+      "reply": {
+        "version": "1",
+        "status": "ok",
+        "name": "storytelling_plan_story_v1",
+        "selection_id": "sel_00000000000000000000000000000003",
+        "evidence_ref": "ev_00000000000000000000000000000003",
+        "executable": false,
+        "approval_granted": false,
+        "result": {
+          "shot_count": 1
+        }
+      }
+    },
+    {
+      "case": "RT-04",
+      "call": {
+        "name": "storytelling_prepare_story_review_v1",
+        "arguments": {
+          "selection_id": "sel_00000000000000000000000000000004"
+        }
+      },
+      "reply": {
+        "version": "1",
+        "status": "ok",
+        "name": "storytelling_prepare_story_review_v1",
+        "selection_id": "sel_00000000000000000000000000000004",
+        "evidence_ref": "ev_00000000000000000000000000000004",
+        "executable": false,
+        "approval_granted": false,
+        "result": {
+          "prepared": true
+        }
+      }
+    },
+    {
+      "case": "RT-05",
+      "call": {
+        "name": "storytelling_check_story_review_v1",
+        "arguments": {
+          "selection_id": "sel_00000000000000000000000000000005"
+        }
+      },
+      "reply": {
+        "version": "1",
+        "status": "ok",
+        "name": "storytelling_check_story_review_v1",
+        "selection_id": "sel_00000000000000000000000000000005",
+        "evidence_ref": "ev_00000000000000000000000000000005",
+        "executable": false,
+        "approval_granted": false,
+        "result": {
+          "current": true
+        }
+      }
+    },
+    {
+      "case": "RT-06",
+      "call": {
+        "name": "storytelling_check_story_review_v1",
+        "arguments": {
+          "selection_id": "sel_00000000000000000000000000000006"
+        }
+      },
+      "reply": {
+        "version": "1",
+        "status": "ok",
+        "name": "storytelling_check_story_review_v1",
+        "selection_id": "sel_00000000000000000000000000000006",
+        "evidence_ref": "ev_00000000000000000000000000000006",
+        "executable": false,
+        "approval_granted": false,
+        "result": {
+          "current": false
+        }
+      }
+    }
+  ]
+}

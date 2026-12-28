@@ -69,6 +69,15 @@ class DistributionTest(unittest.TestCase):
                      "prepare", "postprepare", "prepack", "postpack"}
             self.assertFalse(hooks.intersection(manifest.get("scripts", {})), "Unexpected lifecycle hook")
             self.assertEqual(file_names(installed), package_paths)
+            # Check the actual shipped starter, independently of file-copy parity.
+            # This checks configuration only. No assistant is invoked.
+            agent = (installed / SKILL / "agents/openai.yaml").read_text(encoding="utf-8")
+            starters = [line.strip() for line in agent.splitlines()
+                        if line.strip().startswith("default_prompt:")]
+            self.assertEqual(starters, [
+                'default_prompt: "Use $storytelling to turn my notes into one short spoken outline."'
+            ])
+
             for relative in sorted(expected):
                 with self.subTest(relative=relative):
                     self.assertEqual((installed / SKILL / relative).read_bytes(),

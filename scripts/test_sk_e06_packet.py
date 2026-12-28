@@ -179,4 +179,24 @@ class PacketTests(unittest.TestCase):
         self.assertEqual(result['scope'],'reference_packet_integrity_only')
         self.assertEqual(result['case_count'],5)
 
+
+class CapturedRunTests(unittest.TestCase):
+    """Check the November archive separately from the reference answers."""
+
+    def test_retained_files_match_the_original_capture_manifest(self):
+        archive = ROOT / "docs/research/evaluations/sk-e06-runs-2026-11-17"
+        manifest = (archive / "manifest.json").read_bytes()
+        self.assertEqual(
+            hashlib.sha256(manifest).hexdigest(),
+            "0855b0482c50403c8d71776c93924c56edf0af50faedcf9f4098642acc04eadf",
+        )
+        entries = json.loads(manifest)["files"]
+        self.assertEqual(len(entries), 32)
+        for item in entries:
+            with self.subTest(path=item["path"]):
+                data = (archive / item["path"]).read_bytes()
+                self.assertEqual(len(data), item["bytes"])
+                self.assertEqual(hashlib.sha256(data).hexdigest(), item["sha256"])
+
+
 if __name__=='__main__': unittest.main()
