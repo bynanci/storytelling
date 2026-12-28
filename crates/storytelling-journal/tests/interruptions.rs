@@ -9,7 +9,7 @@ use std::process::{self, Command};
 use std::time::{SystemTime, UNIX_EPOCH};
 use storytelling_journal::{
     DispatchResponse, ExecutionLease, Journal, JournalError, JournalEventKind, OperationIntentV1,
-    OperationState, ReadbackResult,
+    OperationState, ReadbackResult, MAX_READBACKS_PER_ATTEMPT,
 };
 
 const OP: &str = "edit-105";
@@ -66,6 +66,39 @@ fn try_cut(
     let attempt = journal.begin_attempt(lease, at)?;
     effect(dir, b"cut");
     Ok(attempt)
+}
+
+// Model a separate manual decision in these fixtures only. V1 cannot see
+// an observation that did not commit. The test directory has one operation.
+fn reviewed_cut(
+    journal: &mut Journal,
+    lease: &ExecutionLease,
+    at: i64,
+    db: &Sandbox,
+    stopped: bool,
+) -> Result<u32, JournalError> {
+    let snapshot = journal.get(OP)?.ok_or(JournalError::NotFound)?;
+    let history = journal.history(OP)?;
+    let mut receipts = history.iter().rev().filter(|event| {
+        event.kind == JournalEventKind::ReadbackRecorded
+            && event.attempt_id == Some(snapshot.attempt_count)
+    });
+    let count = receipts.clone().count();
+    let latest = receipts
+        .next()
+        .and_then(|event| event.evidence_sha256.as_ref());
+    let (current, evidence) = observe(&db.0, stopped);
+    let dispute = db.0.join("dispute");
+    let disputed = dispute.try_exists().map_err(|_| JournalError::Storage)?;
+    if disputed
+        || snapshot.state != OperationState::NotAppliedObserved
+        || count >= MAX_READBACKS_PER_ATTEMPT as usize
+        || current != ReadbackResult::NotApplied
+        || latest != Some(&evidence)
+    {
+        return Err(JournalError::OutcomeRequiresReadback);
+    }
+    try_cut(journal, lease, at, &db.0)
 }
 
 fn observe(dir: &Path, stopped: bool) -> (ReadbackResult, String) {
@@ -223,7 +256,11 @@ fn only_a_stopped_unmodified_target_can_enter_a_second_attempt() {
         assert_eq!(fs::read(db.0.join("effects")).unwrap(), b"");
 
         // A separate, deliberate V1 attempt, never an automatic production retry.
-        assert_eq!(try_cut(&mut j, &lease, 204, &db.0), Ok(2));
+        assert_eq!(
+            reviewed_cut(&mut j, &lease, 204, &db, false),
+            Err(JournalError::OutcomeRequiresReadback)
+        );
+        assert_eq!(reviewed_cut(&mut j, &lease, 204, &db, true), Ok(2));
         let history = j.history(OP).unwrap();
         let old = DispatchResponse::Applied;
         assert_eq!(
@@ -413,7 +450,7 @@ fn assert_stopped_after_handoff(db: &Sandbox, effects: &[u8]) {
     assert_eq!(snapshot.state, OperationState::NotAppliedObserved);
     assert_eq!(snapshot.attempt_count, 1);
     assert_eq!(
-        try_cut(&mut j, &lease, 401, &db.0),
+        reviewed_cut(&mut j, &lease, 401, db, true),
         Err(JournalError::OutcomeRequiresReadback)
     );
     drop(j);
@@ -482,12 +519,16 @@ fn failed_conflicting_receipt_is_preserved_across_owner_change() {
 fn an_open_dispute_outlives_a_return_to_the_old_baseline() {
     let db = negative_snapshot(1);
     let dispute = db.0.join("dispute");
-    fs::write(&dispute, digest(b"conflicting observation")).unwrap();
+    effect(&db.0, b"cut");
+    let (result, hash) = observe(&db.0, true);
+    assert_eq!(result, ReadbackResult::Applied);
+    fs::write(&dispute, &hash).unwrap();
+    // Simulate a later empty view without erasing the append-only effect log.
+    fs::rename(db.0.join("effects"), db.0.join("earlier-effects")).unwrap();
+    fs::File::create_new(db.0.join("effects")).unwrap();
     assert_stopped_after_handoff(&db, b"");
-    assert_eq!(
-        fs::read_to_string(dispute).unwrap(),
-        digest(b"conflicting observation")
-    );
+    assert_eq!(fs::read(db.0.join("earlier-effects")).unwrap(), b"cut");
+    assert_eq!(fs::read_to_string(dispute).unwrap(), hash);
 }
 
 #[test]

@@ -67,6 +67,27 @@ Any change in artifact, target or profile needs a new review and operation
 after the previous uncertainty is resolved. Never substitute V1 lease
 ownership for exclusive control of the project.
 
+## A late edit contradicts an empty timeline
+
+The operator saw an empty timeline and recorded a negative result. On reopening
+the project, the next operator sees the cut. Recording that observation fails.
+Keep the project isolated. Preserve the original attempt, both observations,
+the failure and the evidence digests in the protected incident record. Check
+for pending work and disputes with the previous owner before any further
+decision. If that record cannot be checked or saved, stop and escalate.
+
+| Failure recording the new view | Committed observations | Stored V1 snapshot | Operator result | New dispatches | Handoff |
+| --- | --- | --- | --- | --- | --- |
+| `journal.limit_exceeded` | 4/4 | `not_applied_observed` | `unknown` | 0 | Retain the fifth observation separately. Keep the stop even when the fourth view still looks correct. |
+| `journal.storage` | 1/4 | `not_applied_observed` | `unknown` | 0 | Keep the dispute open across restart, even if the timeline later looks empty again. |
+
+The counts describe these two exercises. Other failures and counts can also
+require a stop. Never create a fresh operation to regain capacity. A new
+owner or lease cannot resolve the contradiction. The V1 snapshot contains
+the last committed result and can still admit another attempt. The separate
+review in the [synthetic exercise](interruptions.md) is a test only.
+Production enforcement remains open in #105.
+
 ## Private handoff
 
 Give the project owner this note through the approved local process. Keep
