@@ -49,9 +49,10 @@ fn run() -> (String, u8) {
         });
     }
     if let Some((ledger, id)) = selection.impact {
-        report.section(tr("Direct change impact", "這次修改直接影響哪些版本"), |r| {
-            views::impact(r, &ledger.document("ledger")?, id)
-        });
+        report.section(
+            tr("Direct change impact", "這次修改直接影響哪些版本"),
+            |r| views::impact(r, &ledger.document("ledger")?, id),
+        );
     }
     if let Some(file) = selection.narrative {
         report.section(tr("Source references", "各段引用的來源"), |r| {

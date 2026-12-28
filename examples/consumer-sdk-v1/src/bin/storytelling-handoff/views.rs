@@ -155,7 +155,7 @@ pub fn coverage(r: &mut Report, bytes: &[u8]) -> Result<()> {
     if result.ready_for_planning {
         r.line(lang.text(
             "Planning ready · declared mappings only",
-            "可以規劃 · 僅依段落與素材對照",
+            "可以開始排鏡頭 · 目前只核對了素材對照表",
         ));
     } else {
         r.line(lang.text(
@@ -257,8 +257,8 @@ pub fn plan(r: &mut Report, bytes: &[u8]) -> Result<()> {
                     format!("Compare the {actual} s cut with the {goal} s target.")
                 }
                 Language::Chinese => {
-                format!("這版長 {actual} 秒，請和目標片長 {goal} 秒比一下。")
-            }
+                    format!("這版長 {actual} 秒，請和目標片長 {goal} 秒比一下。")
+                }
             };
             r.follow_up(
                 Priority::Duration,

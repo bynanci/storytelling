@@ -46,7 +46,8 @@ impl Selected {
         r.line(&format!("{role}  {target}"));
         r.line(&format!(
             "  {}  {}  {}  {}  {}",
-            r.lang.text("Declared project and host", "檔案列出的專案與剪輯軟體"),
+            r.lang
+                .text("Declared project and host", "檔案列出的專案與剪輯軟體"),
             field("/project_id")?,
             field("/host/id")?,
             field("/host/version")?,
@@ -58,7 +59,8 @@ impl Selected {
         let losses = choices.iter().filter_map(Value::as_str).collect::<Vec<_>>();
         r.line(&format!(
             "  {}  {}",
-            r.lang.text("Declared loss choices", "檔案列為可接受的轉換限制"),
+            r.lang
+                .text("Declared loss choices", "檔案列為可接受的轉換限制"),
             if losses.is_empty() {
                 r.lang.text("none", "無")
             } else {
