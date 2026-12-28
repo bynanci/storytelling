@@ -136,6 +136,16 @@ c="$fixtures/story-review-v1/context.json"
 
 如果同事使用 [Node 範例](../typescript-consumer-v1/README.zh-TW.md#用-rust-工具重開審查包)，可以重跑[兩個工具的交接測試](../../docs/validation/m4-client-handoff.zh-TW.md)。請原樣保留提案回應的每個位元組，包括檔尾有沒有換行。審查包要是讀不進來，就還無法判斷原先的審查是否適用。
 
+### 換機後版本號一樣
+
+沿用上面的提案、快照與設定，換一份剪輯軟體的建置聲明。
+
+```sh
+"$tool" --zh-tw --share --review "$p" "$s" "$c" --against "$p" "$s" "$samples/other-build.json"
+```
+
+兩份設定都寫 FilmCraft 0.18.0。只有 `context.host.binary_sha256` 不同，舊審查已過期。請剪輯人員私下核對建置識別碼，再審查正確的版本。如果聲明缺少提案所需的功能，檢查會遭拒。請確認實際支援情形，勿自行補填功能名稱。工具只讀取選定的聲明，不會檢查電腦上安裝的程式。
+
 ## 兩位剪輯師收到不同結果
 
 製作人送出匯入後一直沒收到回覆。同事改用另一個名稱開啟同一專案，第二筆請求遭拒。這能說明第一筆匯入的結果嗎？

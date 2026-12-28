@@ -115,6 +115,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 
 - [x] **M4-R02／#108 唯讀驗收。**[#173](https://github.com/bynanci/storytelling/pull/173) 以 `12cf37f` 合併，七項[驗收條件](https://github.com/bynanci/storytelling/issues/108)均通過。提交版本 27 項及合併後 15 項檢查全數通過。後續[交接回歸測試](docs/validation/m4-client-handoff.zh-TW.md)用 CLI 和 Node 兩種提案確認 Rust 可以重開 Node 審查包。#109 的正式執行仍需另行驗收。
 - [x] **M4-R03.4–5／#109 · 不支援的版本。** [十二個交接案例](docs/validation/m4-client-handoff.zh-TW.md)涵蓋來源、修訂、素材對應、規劃和審查。#113 仍需用候選版本重跑。
+- [x] **M4-R03.4–5／#109 · 換機交接。** [範例](examples/consumer-sdk-v1/HANDOFF.zh-TW.md#換機後版本號一樣)可區分建置識別碼有異和缺少必要功能，仍須由操作人員核對實機。
 
 - [x] **M4-R01 獨立範例讀取。**[範例與驗證](examples/consumer-sdk-v1/README.md)涵蓋 1 MiB 宣告上限、多讀一個位元組辨識超限及靜態非一般檔案拒絕。CI 分開執行範例測試及 CLI 結果比對。
 - [x] **M4-R03.1–5 · Rust 原型與自動重播。**[交接情境](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)及 [RO-01–07 測試紀錄](docs/validation/m4-03-handoff.md)。

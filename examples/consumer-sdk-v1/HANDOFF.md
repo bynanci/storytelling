@@ -183,6 +183,21 @@ An editor that reformats the JSON can change `artifact`. A request passed to
 
 If a teammate uses the [Node example](../typescript-consumer-v1/README.md#reopen-a-review-in-the-rust-app), run the [two-client check](../../docs/validation/m4-client-handoff.md). Keep the selected response byte for byte, whether or not it has a final newline. A rejected bundle cannot establish freshness.
 
+### Same version, different workstation
+
+Reuse the proposal, snapshot and context above. Compare a second editor build.
+
+```sh
+"$tool" --share --review "$p" "$s" "$c" --against "$p" "$s" "$samples/other-build.json"
+```
+
+Both contexts say FilmCraft 0.18.0. Only `context.host.binary_sha256`
+changed. The review is stale. Ask the operator to compare build identifiers
+privately before reviewing the intended build. If a required capability is
+missing, the check fails. Confirm support before preparing another review.
+Never add a capability just to pass the check. The app reads declarations
+only. It cannot inspect the installed editor.
+
 ## Two editors received different answers
 
 A producer waits for an import to finish. A colleague opens the same

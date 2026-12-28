@@ -294,6 +294,8 @@ See the [platform guide](PLATFORMS.md) for activation, checks and updates.
 
 **M4-R02.6 / M4-R03.4–5** require the [version handoff check](validation/m4-client-handoff.md) to preserve original files and SDK diagnostics, omit freshness claims on rejected input and suggest a safe next step.
 
+**M4-R03.4–5 / #109** require a [workstation comparison](validation/m4-client-handoff.md#workstation-check) to identify a changed build even when version labels match. Preserve the diagnostic and withhold freshness when a required capability is absent.
+
 <a name="驗證能證明什麼"></a>
 
 ## Evidence levels

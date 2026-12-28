@@ -204,6 +204,13 @@ No receipt · Readback unavailable · Recovery unavailable",
                     "選鏡條件互相衝突，請先決定要保留哪一項。",
                 )
                 .into(),
+            Failure::Rejected(e) if e.code() == "review.context_missing_capability" => self
+                .lang
+                .text(
+                    "Ask the editor operator to confirm the required capabilities before review.",
+                    "請剪輯人員先確認軟體支援提案所需的功能，再進行審查。",
+                )
+                .into(),
             Failure::Rejected(e) if e.code() == "story_review.artifact_digest_mismatch" => self
                 .lang
                 .text("Check the original review bundle.", "請核對最初匯出的審查包。")

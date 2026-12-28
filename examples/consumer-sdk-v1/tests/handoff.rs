@@ -795,6 +795,117 @@ fn market_recap_reports_the_missed_target_and_why_interview_was_skipped() {
 }
 
 #[test]
+fn a_changed_host_build_needs_review_even_with_the_same_version_label() {
+    let dir = Workspace::new();
+    let p = dir.write("proposal", PROPOSAL);
+    let s = dir.write("snapshot", SNAPSHOT);
+    let c = dir.write("context", CONTEXT);
+    let b = dir.write("bundle", BUNDLE);
+    let other_hash = "e".repeat(64);
+    let replacement = CONTEXT.replace(&"a".repeat(64), &other_hash);
+    let other = dir.write("PRIVATE-build", &replacement);
+    let before = dir.contents();
+    let en = inspect(
+        &[
+            "--review".as_ref(),
+            p.as_os_str(),
+            s.as_os_str(),
+            c.as_os_str(),
+            "--against".as_ref(),
+            p.as_os_str(),
+            s.as_os_str(),
+            other.as_os_str(),
+        ],
+        0,
+    );
+    let zh = inspect(
+        &[
+            "--zh-tw".as_ref(),
+            "--share".as_ref(),
+            "--check".as_ref(),
+            b.as_os_str(),
+            p.as_os_str(),
+            s.as_os_str(),
+            other.as_os_str(),
+        ],
+        0,
+    );
+    assert!(en.contains("Stale fields  context.host.binary_sha256\n"));
+    assert!(zh.contains("變更欄位  context.host.binary_sha256\n"));
+    for text in [&en, &zh] {
+        assert!(text.contains("filmcraft  0.18.0  declared-only"));
+        assert!(!text.contains(&other_hash) && !text.contains("PRIVATE-build"));
+        assert!(!text.contains("Review current") && !text.contains("審查仍適用"));
+    }
+    assert_eq!(dir.contents(), before);
+    assert_eq!(
+        first_step(&en),
+        "Compare the editor build identifiers. The version label alone is insufficient."
+    );
+    assert_eq!(first_step(&zh), "核對剪輯軟體的建置識別碼，別只看版本號。");
+}
+
+#[test]
+fn editor_changes_distinguish_stale_declarations_from_missing_capabilities() {
+    let dir = Workspace::new();
+    let p = dir.write("proposal", PROPOSAL);
+    let s = dir.write("snapshot", SNAPSHOT);
+    let b = dir.write("bundle", BUNDLE);
+    let check = |context: &str, exit| {
+        let c = dir.write("context", context);
+        inspect(
+            &[
+                "--share".as_ref(),
+                "--check".as_ref(),
+                b.as_os_str(),
+                p.as_os_str(),
+                s.as_os_str(),
+                c.as_os_str(),
+            ],
+            exit,
+        )
+    };
+    for (old, new, field) in [
+        ("filmcraft", "another-editor", "id"),
+        ("0.18.0", "0.19.0", "version"),
+        ("declared-only", "other-profile", "profile_id"),
+        (
+            "\"still-hold\"",
+            "\"still-hold\", \"test\"",
+            "declared_capabilities",
+        ),
+    ] {
+        let text = check(&CONTEXT.replace(old, new), 0);
+        assert!(text.contains(&format!("Stale fields  context.host.{field}\n")));
+        assert_eq!(
+            first_step(&text),
+            "Check the intended editor, version, profile and declared capabilities."
+        );
+    }
+    let later = CONTEXT
+        .replace("read-only", "other-target")
+        .replace("0.18.0", "0.19.0");
+    let text = check(&later, 0);
+    assert!(text.contains("context.host.version, context.target_revision"));
+    assert_eq!(
+        first_step(&text),
+        "Check whether other-target is the intended target revision."
+    );
+    let mut missing: serde_json::Value = serde_json::from_str(CONTEXT).unwrap();
+    missing["host"]["declared_capabilities"] = serde_json::json!([]);
+    let text = check(&missing.to_string(), 1);
+    assert!(text.contains("review.context_missing_capability  $.host.declared_capabilities"));
+    assert!(!text.contains("Review stale") && !text.contains("Review current"));
+    assert!(!text.contains("binding_sha256"));
+    assert_eq!(
+        first_step(&text),
+        "Ask the editor operator to confirm the required capabilities before review."
+    );
+    let valid = check(CONTEXT, 0);
+    assert!(valid.contains("Review current") && !valid.contains("Next step"));
+}
+
+#[test]
 fn review_surfaces_declared_loss_choices_and_the_effect_of_an_artifact_change() {
     let dir = Workspace::new();
     let p = dir.write("proposal", PROPOSAL);

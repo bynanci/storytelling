@@ -11,12 +11,21 @@ M4-R02.2、M4-R02.6、M4-R03.2–4 · [#108](https://github.com/bynanci/storytel
 | --- | --- | --- |
 | 無變更 | 審查仍適用，Rust 畫面和 Node 記錄的綁定、計畫與交付內容識別碼一致 | 檢視提案。結果相符不會授予操作權。 |
 | 目標版本 | 審查已過期，只有 `context.target_revision` 改變 | 確定剪輯師選取的專案版本，對新目標重新審查。 |
+| 軟體版本號相同，建置摘要不同 | 審查已過期，只有 `context.host.binary_sha256` 改變 | 私下比對兩台電腦的建置識別碼。 |
 | 提案末尾增加一個 LF | 審查已過期，只有 `artifact` 改變 | 先取回保存的完整原提案，再決定是否重審。 |
 | 審查包內 OTIO 的一個字母改變 | 在 `$.otio` 回報 `story_review.artifact_digest_mismatch`，不能判為仍適用或過期 | 拒絕這份副本，重新取得原包。 |
 
 [交接測試](../../examples/typescript-consumer-v1/handoff.test.mjs)會分別用有尾端 LF 的 1,573 位元組 CLI 提案，以及結尾為 `}` 的新 Node 提案檢查上表。測試原樣保存每組提案和審查包，使用 `storytelling-handoff --share --check` 開啟，並和 SDK 結果比對。只有介面測試檢查顯示文字，應用程式仍使用有型別的結果。暫存檔名包括中文和空格。結束時會比對目錄清單及檔案位元組，再清除本次測試的臨時目錄。
 
 另一項測試同時檢視兩個不同專案。烘焙課仍缺 `oven` 和 `serve`，繁中分享畫面隱藏作者填寫的原因。市集短片在 15 秒內放入 `hands` 和 `bowl`，合計 13 秒，訪談因片長限制而未選用。這份提案不能解決烘焙課的補拍需求。
+
+## 換機檢查
+
+另一台電腦的剪輯軟體名稱、版本和設定檔都可能相同，實際建置卻不同。[合成範例](../../examples/consumer-sdk-v1/scenarios/other-build.json)只更改聲明的程式摘要。Node 會用這份設定分別重查兩種提案。[Rust 測試](../../examples/consumer-sdk-v1/tests/handoff.rs)涵蓋建立審查、開啟既有審查包、兩種語言、主機識別碼、版本、設定檔和功能清單變更。目標版本也有變更時，請先核對目標。缺少必要功能時，保留 `review.context_missing_capability` 及欄位位置，不顯示審查狀態或綁定值。
+
+基準為 [`2d7a925`](https://github.com/bynanci/storytelling/commit/2d7a925b19f7ad09f73d360b746db3e5d6d64d31)。執行 `cargo test --locked --manifest-path examples/consumer-sdk-v1/Cargo.toml --test handoff` 和頁首的 Node 測試。在 [`dc2638a`](https://github.com/bynanci/storytelling/actions/runs/52218061316/job/161477234970)，Linux 有 34 項通過，新增兩項都只得到籠統提示而失敗。保留原測試，在 `9e89a14` 上 [Linux 36 項](https://github.com/bynanci/storytelling/actions/runs/52218291251/job/161478111222)和 [Windows 35 項](https://github.com/bynanci/storytelling/actions/runs/52218291251/job/161478110818)都通過。後續兩個工具的比對結果記在 PR。
+
+提示只採用 SDK 的變更欄位和錯誤碼。工具不顯示使用者提供的程式摘要，不檢查已安裝的程式，也不能執行剪輯。[實機驗收](m3-07-filmcraft/README.zh-TW.md)仍須另做。如需還原，一併撤回提示、範例、測試和指南的變更。
 
 ## 收到不同版本的檔案時
 
