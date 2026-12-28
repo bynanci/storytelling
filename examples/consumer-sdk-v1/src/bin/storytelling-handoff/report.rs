@@ -187,6 +187,13 @@ No receipt · Readback unavailable · Recovery unavailable",
                     "釐清規劃要求中互相衝突的選項。",
                 )
                 .into(),
+            Failure::Rejected(e) if e.code() == "review.context_missing_capability" => self
+                .lang
+                .text(
+                    "Ask the editor operator to confirm the required capabilities before review.",
+                    "請剪輯人員先確認軟體支援提案所需的功能，再進行審查。",
+                )
+                .into(),
             Failure::Rejected(e) if e.code() == "story_review.artifact_digest_mismatch" => self
                 .lang
                 .text("Check the original review bundle.", "核對原始審查包。")

@@ -135,6 +135,22 @@ fn freshness(r: &mut Report, result: sdk::ReviewFreshnessReportV1, target: &str)
                 "重查聲明接受的轉換限制。",
             )
             .into()
+        } else if changed("context.host.binary_sha256") {
+            lang.text(
+                "Compare the editor build identifiers. The version label alone is insufficient.",
+                "核對剪輯軟體的建置識別碼，別只看版本號。",
+            )
+            .into()
+        } else if result
+            .stale_fields
+            .iter()
+            .any(|field| field.starts_with("context.host."))
+        {
+            lang.text(
+                "Check the intended editor, version, profile and declared capabilities.",
+                "核對預計使用的剪輯軟體、版本、設定檔和聲明支援的功能。",
+            )
+            .into()
         } else if result.stale_fields.len() == 1 && changed("artifact") {
             lang.text(
                 "Compare the original proposal bytes, including any final newline.",
