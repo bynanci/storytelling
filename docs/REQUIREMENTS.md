@@ -378,7 +378,7 @@ identity digests and legacy CLI behavior stay unchanged.
 
 ## Read-only handoff prototype · M4-R03 / [#109](https://github.com/bynanci/storytelling/issues/109)
 
-[ADR 0015](adr/0015-read-only-handoff.md) defines the [executable](../examples/consumer-sdk-v1/src/bin/storytelling-handoff/main.rs). M4-R03.1–4 require separate source, impact, coverage, planning and byte-preserving review views with visible execution limits and private path handling. M4-R03.5 includes [standalone historical views](validation/m4-03-handoff.md#historical-walkthroughs) for a successful import, a missing reply and a later readback. It separates the [RO-01–07 process tests](../examples/consumer-sdk-v1/tests/handoff.rs) from author observation. See the [verification record and remaining evidence](validation/m4-03-handoff.md).
+[ADR 0015](adr/0015-read-only-handoff.md) defines the [executable](../examples/consumer-sdk-v1/src/bin/storytelling-handoff/main.rs). M4-R03.1–4 require separate source, impact, coverage, planning and byte-preserving review views with visible execution limits and private path handling. M4-R03.5 includes [standalone historical views](validation/m4-03-handoff.md#historical-walkthroughs) for a successful import, a missing reply and a later readback. It separates the [RO-01–07 process tests](../examples/consumer-sdk-v1/tests/handoff.rs) from author observation. See the [verification record and remaining evidence](validation/m4-03-handoff.md). A [two-editor practice case](validation/m4-03-handoff.md#two-editors) keeps a refused request separate from a previous unknown outcome.
 
 ## Proposed optional read-only tools · M4-R04 / [#110](https://github.com/bynanci/storytelling/issues/110)
 

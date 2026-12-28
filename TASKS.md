@@ -117,6 +117,7 @@ See [product tracker #114](https://github.com/bynanci/storytelling/issues/114) f
 
 - [x] **M4-R01 · Standalone reader.** [Bounded example and evidence](examples/consumer-sdk-v1/README.md) cover the 1 MiB declaration limit, single overflow byte and rejection of static nonregular files. The CI matrix checks the independent manifest and CLI parity.
 - [x] **M4-R03.1–5 · Rust prototype and automated replay.** Run the [handoff examples](examples/consumer-sdk-v1/HANDOFF.md) and see [RO-01–07 evidence](docs/validation/m4-03-handoff.md).
+- [x] **M4-R03.5 · Two editors, one project.** In the [practice case](docs/validation/m4-03-handoff.md#two-editors), rejecting the second request leaves the first outcome unknown.
 - [ ] **M4-R03 / #109 follow-up.** The [prototype decision](docs/adr/0015-read-only-handoff.md) covers local read-only use with explicit selection. The requester waived waiting for a trial. [Independent author observation](docs/proposals/m4-03-readonly-reference/acceptance.md#future-author-observation) remains unmeasured. Full execution and recovery require #103–#106.
 
 The [video task history](docs/delivery/VIDEO_TASK_HISTORY.md#next-actionable-work) lists individual dependencies, priorities and acceptance criteria. A full editor, codec suite, effects engine and arbitrary plug-ins remain outside the current backlog.

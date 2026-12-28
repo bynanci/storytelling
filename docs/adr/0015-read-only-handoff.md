@@ -101,3 +101,17 @@ an old observation as evidence about the user's current selection.
 
 Remove the three views, their dispatch and tests to roll back. Preserve
 the existing synthetic walkthroughs and archived evidence.
+
+## Two requests on one project
+
+A refusal can describe a second request while the outcome of an earlier
+attempt is still unknown. Use `--demo owner-conflict` to show the two
+answers in separate sections. Label the example as practice and ask the
+operator to contact the current owner before doing anything with the cut.
+
+Use [EX13 and EX14](../../tests/fixtures/execution-contract-v1/cases.json)
+as examples of the two decisions. They are independent fixture expectations.
+The exercise does not identify a live owner, grant access, release a lock,
+validate the proposed executor or resolve an operation. Keep historic
+host observations out of it. Remove this case, its help and process tests
+together to roll back.

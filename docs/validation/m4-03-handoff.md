@@ -186,3 +186,41 @@ mixed arguments and unchanged working directory contents. Full records and
 machine paths stay out of the views. These checks supply no new operator
 observation, live host call, authorization, production receipt, recovery
 after an app restart or #106 qualification.
+
+<a id="two-editors"></a>
+
+## Two editors on one project
+
+Run the [exercise](../../examples/consumer-sdk-v1/HANDOFF.md) with
+`--demo owner-conflict`. Use `--zh-tw` before `--demo` for
+[Traditional Chinese](../../examples/consumer-sdk-v1/HANDOFF.zh-TW.md).
+The first row refers to a new request. The second row refers to a
+previous attempt that may already have changed the project.
+
+| Which request? | Fixture expectation | What the editor can conclude |
+| --- | --- | --- |
+| A second editor uses an alias for the same project | EX13 · `execution.writer_conflict` | Only the second request was rejected. |
+| The earlier attempt has no reply | EX14 · `execution.unknown_outcome` | A restart or fresh approval leaves the outcome unknown. Keep the project isolated. |
+
+The [process tests](../../examples/consumer-sdk-v1/tests/handoff.rs) compare both
+[fixture expectations](../../tests/fixtures/execution-contract-v1/cases.json),
+including zero calls for mutation, readback, automatic retry and undo.
+They check English and Chinese output, the suggested action, refusal of
+mixed file or action flags, both help views and repeatability from a new
+working directory. The exercise never displays the archived readback or
+uses a live project. See the [recovery runbook](m3-06-recovery/README.md)
+for the evidence an operator needs to check separately.
+
+At [`bcdccd5`](https://github.com/bynanci/storytelling/actions/runs/52101363648/job/161102808725)
+the new mode returned usage exit 2 and both new cases failed. The other
+31 passed on Linux. The [Windows test output](https://github.com/bynanci/storytelling/actions/runs/52101363648/job/161102808477)
+reported 30 passes and the same two failures even though the later example
+command succeeded. PR #181 separates those commands.
+With the same tests at [`410ed6a`](https://github.com/bynanci/storytelling/actions/runs/52101829919/job/161104975755),
+Windows reported all 32 passing, including both new cases.
+[Linux](https://github.com/bynanci/storytelling/actions/runs/52101829919/job/161104976100)
+passed all 33 including the Linux-only filename case. Both runs exercise
+the binary from the independent example.
+
+These checks do not establish a running writer, durable quarantine,
+host behavior or user observation. Both rows are synthetic practice data.

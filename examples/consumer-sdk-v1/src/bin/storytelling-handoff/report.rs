@@ -140,6 +140,10 @@ No receipt · Readback unavailable · Recovery unavailable",
             "  Historical walkthroughs · --demo import | --demo lost-reply | --demo readback",
             "  歷史示範 · --demo import | --demo lost-reply | --demo readback",
         ));
+        self.line(self.lang.text(
+            "  Practice only · --demo owner-conflict",
+            "  紙上演練 · --demo owner-conflict",
+        ));
         self.line(
             "  --coverage FILE\n  --impact LEDGER CHANGE_ID\n  --narrative FILE\n  --plan REQUEST",
         );
