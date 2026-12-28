@@ -30,6 +30,7 @@
 - [x] **SK-D01**　在新專案中從 GitHub 安裝 Skill，或透過 npm 加為開發依賴。兩種方式提供相同的 Skill 檔案。[安裝指南](docs/PLATFORMS.zh-TW.md) · [SK-R01 驗收](docs/REQUIREMENTS.zh-TW.md#skill-distribution)
 - [x] **SK-D01／#113 副本管理。** [兩份同版本號套件](docs/validation/sk-d01-copy-lifecycle.zh-TW.md)演練更新、還原及移除。保留專案筆記。正式候選版仍待 #112。
 - [x] **M4-R03.5／SK-R01 · 先給一個起點。** 安裝後的預設提示只要一份大綱。[交接工具](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)有待辦時，先建議一件事，再列全部明細。詳見[自動檢查與限制](docs/validation/m4-03-handoff.md#one-starting-point)。
+- [x] **SK-R01／SK-D01 · 同一件事，換個場合怎麼說？** [繁中寫作範例](skills/storytelling/references/writing-zh-tw.md)示範群組公告、海報、廣播和剪輯交接。兩個語言入口都找得到。另附[八個練習](skills/storytelling/references/multimodal-templates.zh-TW.md)。測試確認套件和連結，讀者反應另行記錄。
 
 維護者另行決定是否發布至公開套件登錄站。
 

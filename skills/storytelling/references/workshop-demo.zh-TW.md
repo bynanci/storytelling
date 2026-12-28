@@ -1,52 +1,60 @@
-# Umbrella repair workshop · 修傘工作坊
+<a name="umbrella-repair-workshop--修傘工作坊"></a>
 
-[English](workshop-demo.md) · 繁體中文
+# 用一張公告、一幅圖和兩聲敲擊，邀鄰居來修傘
 
-Use this fictional event to turn one notice, one image and one sound into an invitation, a poster brief and a short audio script. 以下三份素材皆為此範例原創，採用套件的 [MIT 授權](../LICENSE)。可在能讀取附件的 Agent 使用實際檔案，也可以依文字描述演練。
+[English](workshop-demo.md) · [其他寫法](writing-zh-tw.md#notice)
 
-## Source materials · 素材
+這場工作坊是虛構的。公告、圖稿和音效都是為這次練習製作的，隨套件採用 [MIT 授權](../LICENSE)。手邊有檔案就打開來看、放來聽。只有文字描述也能先寫稿。
 
-| ID | Input / 輸入 | What the source supplies / 可以引用的內容 |
+<a name="source-materials--素材"></a>
+
+## 先看看手上有什麼
+
+| 編號 | 素材 | 可以確定的事 |
 | --- | --- | --- |
-| S1 | Event notice / 活動文字 | **Saturday — umbrella repair session. Bring one umbrella.** 週六舉辦修傘活動。請帶一把傘。 |
-| S2 | [Workbench schematic / 工作檯示意圖（SVG）](../assets/umbrella-workshop/bench.svg) | A folded blue umbrella lies on the left, a spool of ochre thread on the right. 工作檯左側是一把折起的藍傘，右側是一卷赭黃色的線。 |
-| S3 | [Two taps / 兩聲敲擊（WAV）](../assets/umbrella-workshop/taps.wav) | 短促敲擊、停頓、再敲一下，沒有說話聲。The two synthesized taps start around 0.20 and 0.75 s. The clip is 1.08 s long. |
+| S1 | 活動公告 | 週六辦修傘活動，請每個人帶一把傘。 |
+| S2 | [工作桌示意圖（SVG）](../assets/umbrella-workshop/bench.svg) | 桌面左邊是一把收起來的藍傘，右邊是一捲赭黃色的線。 |
+| S3 | [兩聲敲擊（WAV）](../assets/umbrella-workshop/taps.wav) | 全長 1.08 秒。約在第 0.20 秒和 0.75 秒各響一下，中間有停頓，沒有人聲。 |
 
-S2 is an original drawing and S3 is a synthesized sound effect. Their relationship is an editorial choice. No recording identifies what made the sound. S2 是示意圖，S3 是合成音效。兩者可以在作品中搭配，勿將敲擊描述成工作坊現場錄到的聲音。
+S2 是畫出來的，S3 是合成的。你可以把兩者剪在一起，卻不能因此說敲擊聲是現場錄的，或斷定是誰在敲什麼。
 
-## Try it · 試做
+<a name="try-it--試做"></a>
 
-Attach S2 and S3 and paste S1 into the agent. If the client cannot inspect an SVG or play a WAV, paste the corresponding description and mark it as supplied text. If neither the file nor its description is available, mark that source as missing and proceed with the available material.
+## 把這段話交給助理
 
-將 S2、S3 附在對話中，並貼上 S1。平台若無法讀圖或收聽，請改貼表內的圖說或聲音描述，並註明依據來自文字。附件與描述皆缺少時，先完成仍有依據的部分。
+貼上公告，再附圖和音檔。平台打不開附件時，改貼表裡的描述，說明你提供的是文字。檔案和描述都缺的部分先列為待補，其他部分繼續做。
 
 ```text
-Use S1–S3 for a neighborhood invitation. Write one source-faithful sentence,
-a poster composition that uses the space between the objects, and an audio script
-in two beats. Give the audio script one informational and one poetic opening.
-Cite the source IDs for each output and label invented wording or cues. If you
-could only read a supplied description, say so.
+我想邀請鄰居週六來修傘。請根據 S1 到 S3，幫我寫一句邀請、想一張海報，
+再寫一段分兩拍的廣播稿。海報請用到傘和線軸中間的留白。
+廣播開場給我兩版，一版先說活動，一版先讓人聽見敲擊聲。
+每一版末尾註明用了哪些素材、加了哪些點子。只讀到文字描述的也請註明。
 ```
 
-```text
-用 S1–S3 邀請鄰里居民。寫一句忠於來源的邀請文案、一款運用物件間留白的海報構圖，
-以及一份兩段式聲音腳本。聲音腳本另給「直接告知」和「詩意聯想」兩種開場可選。
-逐項標記來源及新增的文字或聲音安排。若只能參考圖說或聲音描述，請註明。
-```
+<a name="compare-the-treatments--對照兩種處理"></a>
 
-## Compare the treatments · 對照兩種處理
+## 看看同一場活動可以怎麼說
 
-| Output | Example / 範例 | Check / 檢查 |
-| --- | --- | --- |
-| Invitation / 邀請文案 | “Bring one umbrella to Saturday’s umbrella repair session.” 「週六修傘，請帶一把傘來。」 | S1 supplies the day and requested item. No time, venue, attendance estimate or repair guarantee has been supplied. |
-| Poster brief / 海報構圖 | Keep the folded blue umbrella on the left and thread on the right. Set the invitation in the gap. 保留左傘右線，在中間的留白排入邀請文字。 | The two objects and their positions come from S2. Type placement is a design decision. 活動文案用 S1，排字位置是設計選擇。 |
-| Informational audio / 直接告知 | First say “Saturday is umbrella repair day.” In the second beat, play S3, then say “Bring one umbrella.” 第一段先說「週六修傘」。第二段播放敲擊音效，再說「請帶一把傘」。 | S1 provides the words’ factual basis. Placing S3 between lines is a proposed edit. |
-| Poetic audio / 詩意聯想 | Play both taps, leave a breath, then say “A small knock, an answer.” In the second beat, say “Bring one umbrella on Saturday for the repair session.” 第一段讓兩聲敲擊先響，空一拍再說「一下敲門，一下回應。」第二段才交代週六修傘、請帶一把傘。 | “Knock” and “answer” are proposed imagery. The source identifies two sounds without identifying their cause. 「敲門」與「回應」屬於修辭。 |
+**群組邀請**　「週六一起來修傘吧！記得帶把傘。」日期和要帶的東西都來自 S1。時間、地點、參加人數和能不能修好，公告裡都沒說。
 
-The audio examples are cue sheets for later recording. The poster example is an art-direction brief. 範例交付的是可錄製的提示稿與可排版的構圖說明。要交付圖檔或成音時，需由能產出該格式的工具執行並檢查實際檔案。
+**海報**　左邊留著收好的藍傘，右邊是線軸。把「週六來修傘」放在兩者之間，下面再寫「請帶一把傘」。活動資訊來自 S1，物件和位置來自 S2。怎麼排字可以再調整。
 
-## Revision check · 改一處再檢查
+**廣播 A，先講活動**
 
-- Change S1 from Saturday to Sunday. Update the invitation, the poster’s event text and the spoken date in both treatments. Preserve the picture layout and original sound. 將 S1 的週六改為週日，核對每個出現日期的版本。排版與兩聲敲擊仍可沿用。
-- Remove S3 and its description. The invitation and visual brief can still be delivered. Reserve an explicitly provisional sound cue, or omit it. 移除 S3 及其描述後，可在聲音稿標「待選音效」。不要把兩聲敲擊寫為已聽到的事實。
-- A claim like “100 participants kept 100 umbrellas out of landfill” requires attendance and repair-outcome evidence. S1–S3 supply neither. 若收到「百人參加，讓百把傘免於丟棄」的標語提案，先標示缺少人數與維修成果紀錄，保留可以立即使用的週六邀請。
+1. 「週六，我們一起來修傘。」
+2. 播放 S3，兩聲都結束後接「來的時候，記得帶一把傘。」
+
+**廣播 B，先聽聲音**
+
+1. 播放 S3，停一拍。「一聲像在敲門，另一聲像有人回應。」
+2. 「這個週六，帶把傘來，我們一起修。」
+
+兩版都用 S1 和 S3。敲門和回應是為 B 想的比喻。這裡交給配音員的是可試錄的稿子，交給設計師的是構圖說明。要拿到完成的圖檔或音檔，還得另外製作，再打開檢查或實際試聽。
+
+<a name="revision-check--改一處再檢查"></a>
+
+## 臨時改期，哪些地方要跟著動？
+
+- **活動改到週日。** 群組邀請、海報和兩段口播都要改。原圖的排法和兩聲敲擊可以沿用。
+- **拿掉 S3 和它的描述。** 邀請和海報照做。廣播稿可以先標「音效待選」，或略過音效。別寫成已經聽過兩聲敲擊。
+- **有人提議加上「百人參加，讓百把傘免於丟棄」。** 先保留能用的邀請，等拿到參加人數和維修成果紀錄，再核對這句標語。
