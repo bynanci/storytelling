@@ -45,6 +45,45 @@ leaves the unknown operation and one effect. After reopening, the parent
 must reconcile that effect without another call. These injected errors
 apply only to throwaway test databases.
 
+## When a saved negative no longer suffices
+
+Five additional cases reuse the queued worker. A reader reports a negative
+result, then a different owner opens the same journal. The fixture deliberately
+allows that earlier declaration to be wrong. An observer may have since seen
+the original cut arrive. Compare the operation, history and independent bytes
+after reopening. The replacement must leave attempt 1 as the only attempt.
+
+| What the replacement inherits | Reason to stop |
+| --- | --- |
+| Four distinct observations ending in a negative | No remaining capacity, even before conflicting evidence arrives. |
+| A fifth observation of the cut | V1 returns `journal.limit_exceeded`. |
+| One negative followed by a failed readback transaction | SQLite aborts the event insert and V1 returns `journal.storage`. |
+| A disputed cut followed by an empty view | The independent dispute remains open even when the latest bytes match. |
+| A changed target before a new receipt | The empty baseline no longer matches. |
+
+The two failed writes leave the saved negative intact. The tests retain the
+disputed digest in a separate file and check it after changing owner. In the
+fourth exercise the earlier effect log is retained separately from the new
+empty view. The positive control still allows a deliberate second attempt
+with stopped work, a matching empty target, room for observations and no
+dispute. It rejects the same request without the stopped-work declaration.
+
+`reviewed_cut` is a test helper for one synthetic operation. Raw V1
+`begin_attempt` can still accept the saved negative. These tests provide
+no durable incident store, atomic admission check, cross-process exclusion
+or production recovery. The external evidence must survive independently
+of a failed write in any future design.
+
+On 2026-12-28 the first Linux run at [dbc3249](https://github.com/bynanci/storytelling/actions/runs/52220220688/job/161484149988) reproduced three
+unwanted attempts. Two other cases replayed a digest because the counter
+and the stopped empty target both used the single byte 1. With distinct
+evidence, [15d2ac9](https://github.com/bynanci/storytelling/actions/runs/52220394784/job/161484780128) returned `Ok(2)` in all five cases. After adding
+the separate review and exercising the later empty view, [b2db424](https://github.com/bynanci/storytelling/actions/runs/52220602170/job/161485525961)
+passed ten parent tests in both Linux debug configurations. The child entry
+remains ignored except when invoked explicitly. Separate formatting checks
+required wrapping assertions and sorting the imported limit. See the PR for
+the submitted revision.
+
 ## Reproduce and interpret
 
 From the repository root with Rust 1.89, run

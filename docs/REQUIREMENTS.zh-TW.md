@@ -316,7 +316,7 @@ see the [validation record](validation/m3-03-filmcraft-execution.md).
 | M3-EX07 | Strict bounded wire and deterministic diagnostics | EX24–EX26, EX30–EX36 |
 | M3-EX08 | Existing-format/API/database compatibility; no implicit host calls | All cases and existing regressions |
 
-M3-06／#105 的[復原手冊](validation/m3-06-recovery/README.zh-TW.md)對照 M3-EX04–06。[四項文件檢查](validation/m3-06-recovery/checks.md)涵蓋 13 個預期結果。[程序退出測試](validation/m3-06-recovery/interruptions.zh-TW.md)以合成剪輯與 SQLite 事件寫入失敗檢查 M3-JL02–05。實機中斷與不重複套用仍待驗證。
+M3-06／#105 的[復原手冊](validation/m3-06-recovery/README.zh-TW.md)對照 M3-EX04–06。[五項文件檢查](validation/m3-06-recovery/checks.md)涵蓋 13 個預期結果與兩種相反觀察。[程序退出測試](validation/m3-06-recovery/interruptions.zh-TW.md)以合成剪輯與 SQLite 事件寫入失敗檢查 M3-JL02–06。回讀額度用盡或新證據有爭議時，即使已保存的快照顯示未套用，測試在重啟及換人後仍須攔下第二次派送。實機中斷與不重複套用仍待驗證。
 
 <a id="唯讀-typescript-transport-提案m4-r02"></a>
 

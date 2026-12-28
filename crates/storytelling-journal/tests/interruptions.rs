@@ -8,8 +8,8 @@ use std::path::{Path, PathBuf};
 use std::process::{self, Command};
 use std::time::{SystemTime, UNIX_EPOCH};
 use storytelling_journal::{
-    DispatchResponse, ExecutionLease, Journal, JournalError, JournalEventKind, OperationIntentV1,
-    OperationState, ReadbackResult, MAX_READBACKS_PER_ATTEMPT,
+    DispatchResponse, ExecutionLease, Journal, JournalError, JournalEventKind,
+    MAX_READBACKS_PER_ATTEMPT, OperationIntentV1, OperationState, ReadbackResult,
 };
 
 const OP: &str = "edit-105";
