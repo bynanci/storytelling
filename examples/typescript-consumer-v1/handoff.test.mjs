@@ -169,6 +169,12 @@ test('Rust reopens Node bundles and separates stale inputs from invalid evidence
   const snapshot = fixture('openfilm/finite-v1/video-trim.json');
   const context = fixture('story-review-v1/context.json');
   const next = sample('next-target.json');
+  const other = sample('other-build.json');
+  const editor = JSON.parse(readFileSync(context));
+  const second = JSON.parse(readFileSync(other));
+  const build = second.host.binary_sha256;
+  assert.notEqual(build, editor.host.binary_sha256);
+  assert.deepEqual(second, { ...editor, host: { ...editor.host, binary_sha256: build } });
   const original = readFileSync(fixture('consumer-sdk-v1/proposal-response.json'));
   const planned = take(
     await sdk.planStory(readFileSync(fixture('story-review-v1/planner-request.json'))),
@@ -198,6 +204,7 @@ test('Rust reopens Node bundles and separates stale inputs from invalid evidence
     for (const [selected, target, stale] of [
       [source, context, []],
       [source, next, ['context.target_revision']],
+      [source, other, ['context.host.binary_sha256']],
       [changed, context, ['artifact']],
     ]) {
       const report = take(
@@ -218,6 +225,10 @@ test('Rust reopens Node bundles and separates stale inputs from invalid evidence
       const steps = text.match(/^Next step  .+$/gm) ?? [];
       assert.equal(steps.length, stale.length);
       if (stale[0] === 'artifact') assert.match(steps[0], /original proposal bytes/);
+      if (stale[0] === 'context.host.binary_sha256') {
+        assert.match(steps[0], /editor build identifiers/);
+        assert.ok(!text.includes(build));
+      }
       if (stale[0] === 'context.target_revision') assert.match(steps[0], /target revision/);
       assert.equal(text.includes('Review stale'), stale.length !== 0);
       if (stale.length) assert.ok(text.includes('Stale fields  ' + stale[0] + '\n'));

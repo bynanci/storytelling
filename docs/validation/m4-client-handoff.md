@@ -14,6 +14,7 @@ together. Check the saved bundle before preparing anything new.
 | --- | --- | --- |
 | Nothing | Current. The Rust report identifies the same binding, plan and artifact as the Node record. | Review the proposal. A match grants no approval. |
 | The target revision | Stale with only `context.target_revision` | Check which project revision the editor selected and review the new target. |
+| Same version, different build digest | Stale with only `context.host.binary_sha256` | Compare the two build identifiers privately. |
 | One LF added to the proposal | Stale with only `artifact` | Retrieve the exact saved proposal before deciding whether a new review is needed. |
 | One letter changed in the embedded OTIO | `story_review.artifact_digest_mismatch` at `$.otio`. No current or stale result. | Reject this copy. Obtain the original bundle. |
 
@@ -32,6 +33,30 @@ plan. The workshop still needs `oven` and `serve`. The shared Chinese
 display omits the author's reasons. The independent market recap fits
 `hands` and `bowl` into 13 seconds of a 15-second slot, skipping the
 interview. Its selected shots cannot fill a workshop gap.
+
+## Workstation check
+
+A different build on a second workstation can keep the same name, version
+and profile. [The synthetic comparison](../../examples/consumer-sdk-v1/scenarios/other-build.json)
+changes only the declared binary digest. The Node test reopens both proposals
+with this context. The [Rust tests](../../examples/consumer-sdk-v1/tests/handoff.rs)
+cover preparation and a saved bundle, both languages, changed host ID, version,
+profile, capabilities and priority when the target also changes. If a required
+capability is missing, keep `review.context_missing_capability` and its path.
+Reject the selection without a freshness label or a retained binding.
+
+Base [`2d7a925`](https://github.com/bynanci/storytelling/commit/2d7a925b19f7ad09f73d360b746db3e5d6d64d31).
+Run `cargo test --locked --manifest-path examples/consumer-sdk-v1/Cargo.toml --test handoff`
+and the Node check linked above. At [`dc2638a`](https://github.com/bynanci/storytelling/actions/runs/52218061316/job/161477234970)
+34 Linux cases passed and both new tests failed on generic prompts. With the
+same Rust tests at `9e89a14`, [Linux](https://github.com/bynanci/storytelling/actions/runs/52218291251/job/161478111222)
+passed 36 and [Windows](https://github.com/bynanci/storytelling/actions/runs/52218291251/job/161478110818)
+passed 35. The PR records the subsequent cross-client run.
+
+The app uses only the SDK's stale fields and error codes. It never prints
+the supplied editor digest, verifies an installed program or enables execution.
+Keep [host qualification](m3-07-filmcraft/README.md) separate. To roll back,
+revert the prompt changes, fixture, tests and guide entries together.
 
 ## When a sender uses a different version
 

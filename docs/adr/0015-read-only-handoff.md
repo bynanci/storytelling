@@ -46,6 +46,10 @@ Show scope, authority, media, host, receipt and recovery limits even on failure.
   existing bundle directly. Never reserialize a selected proposal. Display
   identifiers only after SDK success. A rejected comparison has no freshness
   marker. No UI digest calculation, persistent history or inferred approval.
+  For a [workstation change](../validation/m4-client-handoff.md#workstation-check),
+  prefer project, target and loss checks before the build and other host
+  fields. Use the SDK diagnostic for missing capabilities. Keep the supplied
+  binary digest private. Do not look up the installed editor.
 - RO-07 · Pass explicit regular files only. Check type before and after open.
   Use the SDK byte limits plus one overflow byte. Pass original buffers to
   the SDK before presentation parsing. Return stable diagnostics without local
