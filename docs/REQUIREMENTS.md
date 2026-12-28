@@ -226,6 +226,8 @@ The test injects a lost response only after the FilmCraft subprocess exits succe
 
 These are proposed requirements, not implemented test results. [ADR 0011](adr/0011-production-execution-contract-v1.md) and the [design/case/work-package record](validation/m3-04-execution-contract.md) trace the [synthetic case inventory](../tests/fixtures/execution-contract-v1/cases.json). Design-vector checks do not satisfy production contract testing or human acceptance.
 
+[W01 implementation evidence](validation/m3-04-w01.md) maps M3-EX01–08 to the tested subset, synthetic observations and deferred lifecycle tests. Final G2 acceptance remains open.
+
 | ID | Proposed requirement | Designed cases (not passing runtime tests) |
 | --- | --- | --- |
 | M3-EX01 | Immutable P2-derived identity | EX01, EX03, EX27 |

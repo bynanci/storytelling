@@ -4,6 +4,7 @@ pub mod brief;
 pub mod commercial_copy;
 pub mod compatibility;
 pub mod compiled_plan;
+pub mod execution;
 pub mod narrative;
 pub mod narrative_cue;
 pub mod narrative_handoff;

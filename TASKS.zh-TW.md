@@ -101,7 +101,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 | --- | --- |
 | M0、M1、M2 | 基礎、限定格式的影片交接及特定範圍的規劃已採納。更多編輯器、完整求解器與人工驗收另列。 |
 | M3 | P1 與 P2 的限定審閱流程及 M3-02 日誌已採納。M3-03 具備隔離測試。正式執行器、執行中逾時的處理與跨平台實機驗收仍待完成。 |
-| [M3-04／#103](https://github.com/bynanci/storytelling/issues/103) | [PR #117](https://github.com/bynanci/storytelling/pull/117) 已以 `a23a290` 合併提案文件：[ADR 0011](docs/adr/0011-production-execution-contract-v1.md)、[Execution V1](docs/migration/EXECUTION_CONTRACT_V1.zh-TW.md)及[案例／工作包](docs/validation/m3-04-execution-contract.md)。W01 授權／實作與實測契約的最終 G2 接受仍待完成；沒有執行器或當前 authority。 |
+| [M3-04／#103](https://github.com/bynanci/storytelling/issues/103) | [PR #117](https://github.com/bynanci/storytelling/pull/117) 已以 `a23a290` 合併提案文件：[ADR 0011](docs/adr/0011-production-execution-contract-v1.md)、[Execution V1](docs/migration/EXECUTION_CONTRACT_V1.zh-TW.md)及[案例／工作包](docs/validation/m3-04-execution-contract.md)。[W01 純驗證與測試](docs/validation/m3-04-w01.zh-TW.md)比對外部提供的觀測資料。最終契約另審，尚無執行器或實際授權。 |
 | [M3-05／#104](https://github.com/bynanci/storytelling/issues/104) | 受阻於 #103 明確接受；提案限單次派送，後續為 #105 復原及 #106 宿主驗收。 |
 | [M3-06／#105](https://github.com/bynanci/storytelling/issues/105) | [復原手冊與 13 個紙上演練](docs/validation/m3-06-recovery/README.zh-TW.md)說明停止條件與私下交接。[文件檢查](docs/validation/m3-06-recovery/checks.md)比對雙語預期結果。[V1 子程序中斷測試](docs/validation/m3-06-recovery/interruptions.zh-TW.md)重開暫存日誌並計算模擬剪輯次數。交接測試遇到回讀額度用盡、目標改變或爭議未解就停止。正式復原與實機驗證仍待 #103、#104。 |
 | [M4-01／#107](https://github.com/bynanci/storytelling/issues/107) · M4-R01 | **唯讀範圍已驗收／結案。**[PR #149](https://github.com/bynanci/storytelling/pull/149) 以 `9d15382` 合併，最終 head 與合併後各九項 CI 通過。八個純入口、完整原錯誤、opaque handle 與獨立 consumer 均已驗證；[工程驗收／剩餘門檻](docs/validation/sdk-acceptance-2026-11-17.zh-TW.md)。 |
