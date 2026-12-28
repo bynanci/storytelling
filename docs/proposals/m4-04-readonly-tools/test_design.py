@@ -83,6 +83,18 @@ def decode(raw, kind):
     return obj
 
 
+def fixed_pair(item):
+    """Compare only the six published examples. Live tokens would be opaque."""
+    query, reply = item["call"], item["reply"]
+    # Pin both synthetic labels to the exercise, never infer one from the other.
+    expected = {
+        f"RT-{n:02}": (f"sel_{n:032x}", f"ev_{n:032x}") for n in range(1, 7)
+    }
+    return (query["name"] == reply["name"]
+            and query["arguments"]["selection_id"] == reply["selection_id"]
+            and (reply["selection_id"], reply["evidence_ref"]) == expected.get(item["case"]))
+
+
 class ToolDesign(unittest.TestCase):
     def test_byte_budgets_before_schema(self):
         for kind, document, limit in (
@@ -215,6 +227,33 @@ class ToolDesign(unittest.TestCase):
                                   ("reply", reply_schema, wrong_error)):
             self.assertTrue(loose.is_valid(item))
             self.assertFalse(schema(name).is_valid(item))
+
+    def test_fixed_evidence_survives_only_its_original_selection(self):
+        items = read("examples.json")["examples"]
+        response = schema("reply")
+        accepted_results = []
+        for item in items:
+            self.assertTrue(fixed_pair(item))
+            for other in items:
+                if item["case"] == other["case"]:
+                    continue
+                # Schema alone cannot distinguish two checks of the same operation.
+                reply = {**item["reply"], "result": other["reply"]["result"]}
+                if response.is_valid(reply):
+                    accepted_results.append((item["case"], other["case"]))
+                with self.subTest(case=item["case"], other=other["case"]):
+                    for key in ("evidence_ref", "selection_id"):
+                        edited = deepcopy(item)
+                        edited["reply"][key] = other["reply"][key]
+                        response.validate(edited["reply"])
+                        self.assertFalse(fixed_pair(edited), key)
+                    # Both sides agreeing on the wrong selection must also fail.
+                    crossed = deepcopy(item)
+                    selection = other["call"]["arguments"]["selection_id"]
+                    crossed["call"]["arguments"]["selection_id"] = selection
+                    crossed["reply"]["selection_id"] = selection
+                    self.assertFalse(fixed_pair(crossed))
+        self.assertEqual(accepted_results, [("RT-05", "RT-06"), ("RT-06", "RT-05")])
 
     def test_six_fixed_examples_and_pairing(self):
         def linked(item):

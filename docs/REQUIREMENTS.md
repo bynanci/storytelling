@@ -382,7 +382,7 @@ identity digests and legacy CLI behavior stay unchanged.
 
 ## Proposed optional read-only tools · M4-R04 / [#110](https://github.com/bynanci/storytelling/issues/110)
 
-[ADR 0016](adr/0016-readonly-tool-selection.md) and the [proposal](proposals/m4-04-readonly-tools/README.md) define M4-R04.1–5 for admission, selection isolation, byte identity, bounded replies and invalidation. [Offline checks and six scenarios](validation/m4-04-tool-design.md) exercise the formats. Runtime and session behavior require separate G2 review.
+[ADR 0016](adr/0016-readonly-tool-selection.md) and the [proposal](proposals/m4-04-readonly-tools/README.md) define M4-R04.1–5 for admission, selection isolation, byte identity, bounded replies and invalidation. [Offline checks and six scenarios](validation/m4-04-tool-design.md) exercise the formats. M4-R04.2–4 examples must retain the selected question, evidence reference and corresponding public SDK result, including a stale target. Runtime and session behavior require separate G2 review.
 
 ## Rough-cut pilot design · M5-02 / #112
 

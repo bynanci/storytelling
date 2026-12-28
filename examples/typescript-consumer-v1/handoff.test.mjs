@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { createReadonlyClientV1 } from './dist/readonly_v1.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -376,4 +377,77 @@ test('newer inputs stay intact and cannot establish review freshness', async (t)
   assert.deepEqual(read(originals), before);
   assert.deepEqual(readdirSync(directory).sort(), [...saved.keys()].sort());
   for (const [name, bytes] of saved) assert.deepEqual(readFileSync(join(directory, name)), bytes);
+});
+
+// Fixed examples only. The JSON supplies no paths, commands or operation dispatch.
+function sameAnswer(item, reply, expected) {
+  return item.call.name === reply.name &&
+    item.call.arguments.selection_id === reply.selection_id &&
+    isDeepStrictEqual(reply.result, expected);
+}
+
+test('each proposed summary agrees with its own read-only SDK observation', async () => {
+  const packet = JSON.parse(readFileSync(
+    join(root, 'docs', 'proposals', 'm4-04-readonly-tools', 'examples.json'),
+  ));
+  const sdk = client();
+  const input = (path) => readFileSync(fixture(path));
+  const impact = take(await sdk.queryImpact(
+    input('narrative-v1/n04-revision-history-v1.json'),
+    'shared-observation-change',
+  ));
+  const coverage = take(await sdk.videoCoverage(
+    input('narrative-video-coverage-v1/valid-unresolved.json'),
+  ));
+  const gaps = coverage.mappings.filter((row) => row.status === 'unresolved');
+  assert.deepEqual(gaps.map((row) => row.unit_ref.unit_id), ['S03']);
+  assert.equal(coverage.ready_for_planning, false);
+
+  // An independent plan. A prepared review must keep its three outputs together.
+  const plan = take(await sdk.planStory(input('story-review-v1/planner-request.json')));
+  const proposal = input('consumer-sdk-v1/proposal-response.json');
+  const snapshot = input('openfilm/finite-v1/video-trim.json');
+  const original = input('story-review-v1/context.json');
+  const next = readFileSync(sample('next-target.json'));
+  const review = take(await sdk.prepareStoryReview(proposal, snapshot, original));
+  const outputs = [review.recordJson, review.compiledOtio, review.bundleJson];
+  assert.deepEqual(JSON.parse(Buffer.from(review.recordJson)), review.record);
+  const check = async (context) => take(
+    await sdk.checkStoryReview(review.bundleJson, proposal, snapshot, context),
+  );
+  const fresh = await check(original);
+  const stale = await check(next);
+  assert.deepEqual(fresh.stale_fields, []);
+  assert.deepEqual(stale.stale_fields, ['context.target_revision']);
+  for (const report of [fresh, stale]) {
+    assert.equal(report.executable, false);
+    assert.equal(report.approval_granted, false);
+  }
+
+  const observed = new Map([
+    ['RT-01', { affected_count: impact.affected_variants.length }],
+    ['RT-02', { ready: coverage.ready_for_planning, missing_count: gaps.length }],
+    ['RT-03', { shot_count: plan.planning.plan.shots.length }],
+    ['RT-04', { prepared: outputs.every((bytes) => bytes.length > 0) }],
+    ['RT-05', { current: fresh.current }],
+    ['RT-06', { current: stale.current }],
+  ]);
+  const examples = packet.examples;
+  assert.equal(packet.stage, 'proposed');
+  assert.equal(packet.dispatchable, false);
+  assert.equal(examples.length, observed.size);
+  assert.deepEqual(examples.map((item) => item.case), [...observed.keys()]);
+  for (const item of examples) {
+    const expected = observed.get(item.case);
+    const reply = item.reply;
+    assert.equal(reply.approval_granted, false);
+    assert.equal(reply.executable, false);
+    assert.equal(sameAnswer(item, reply, expected), true, item.case);
+    for (const other of examples) {
+      if (item === other) continue;
+      const label = item.case + ' with the result from ' + other.case;
+      const changed = { ...reply, result: other.reply.result };
+      assert.equal(sameAnswer(item, changed, expected), false, label);
+    }
+  }
 });
