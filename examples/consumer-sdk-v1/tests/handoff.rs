@@ -228,7 +228,7 @@ fn keep_the_original_when_a_document_version_is_unsupported() {
     );
     assert_eq!(
         first_step(&zh),
-        "保留原檔，請對方匯出相容格式，勿自行修改版本欄位。"
+        "保留原檔，請對方重新匯出支援的格式。別自己改版本號。"
     );
 }
 
@@ -339,7 +339,7 @@ fn invalid_proposal_claims_are_not_always_a_version_mismatch() {
         1,
     );
     assert!(text.contains("story_review.invalid_proposal_claims  $.planning"));
-    let expected = "請對照原始匯出檔，核對提案版本與規劃聲明。";
+    let expected = "請對照原始匯出檔，確認提案版本和選鏡資料。";
     assert_eq!(first_step(&text), expected);
     assert!(!text.contains("private-proposal") && !text.contains("binding_sha256"));
 }
@@ -614,9 +614,9 @@ fn a_producer_can_find_the_pending_work_before_the_source_list() {
     let zh = inspect(&["--zh-tw".as_ref(), "--demo".as_ref()], 0);
     for fact in [
         "待辦",
-        "缺素材段落  1/2",
-        "需重查的版本  1/1",
-        "重審欄位  context.target_revision",
+        "還缺畫面的段落  1/2",
+        "要再核對來源的版本  1/1",
+        "審查時要再確認的項目  context.target_revision",
     ] {
         assert!(zh.contains(fact), "{zh}");
     }
@@ -959,7 +959,7 @@ fn one_step_for_a_busy_handoff_and_none_for_a_clear_report() {
         "Check whether read-only-next is the intended target revision."
     );
     let zh = inspect(&["--zh-tw".as_ref(), "--demo".as_ref()], 0);
-    assert_eq!(first_step(&zh), "確認這次是否要審查 read-only-next。");
+    assert_eq!(first_step(&zh), "請先確認這次要審的是不是 read-only-next。");
     for text in [
         inspect(&["--demo".as_ref(), "complete".as_ref()], 0),
         inspect(
@@ -1001,7 +1001,7 @@ fn the_first_missing_unit_wins_over_a_separate_duration_gap_in_either_order() {
         ],
         0,
     );
-    assert_eq!(first_step(&zh), "確認 oven@1 缺少的鏡頭。");
+    assert_eq!(first_step(&zh), "請先看看 oven@1 這一段缺哪個鏡頭。");
     assert!(zh.contains("serve@1") && zh.contains("請確認片長"));
     assert!(!zh.contains("請補拍") && !zh.contains("學員入鏡"));
 }
@@ -1043,7 +1043,7 @@ fn a_fractional_target_stays_exact_in_the_first_step() {
     );
     assert_eq!(
         first_step(&report),
-        "核對提案片長 13 秒和目標 29/2 秒的差距。"
+        "這版長 13 秒，請和目標片長 29/2 秒比一下。"
     );
     assert!(report.contains("總長  13/1 s") && report.contains("未達目標  29/2 s"));
 }
@@ -1063,7 +1063,7 @@ fn two_failed_inputs_follow_report_order_without_exposing_either_name() {
         ],
         3,
     );
-    assert_eq!(first_step(&report), "檢查「素材對應聲明」選取的檔案。");
+    assert_eq!(first_step(&report), "請檢查「段落與素材對照」用的是哪個檔案。");
     assert!(!report.contains("PRIVATE"));
     assert_eq!(report.matches("請檢查輸入").count(), 2);
 }
@@ -1086,7 +1086,7 @@ fn replay(name: &str, chinese: bool, share: bool) -> String {
     args.extend([OsStr::new("--demo"), OsStr::new(name)]);
     let text = inspect(&args, 0);
     for required in if chinese {
-        ["歷史示範", "無操作授權", "無復原功能", "本次沒有執行剪輯"]
+        ["歷史示範", "尚未取得剪輯授權", "無法復原剪輯", "本次沒有執行剪輯"]
     } else {
         [
             "Historical walkthrough",
@@ -1151,7 +1151,7 @@ fn lost_reply_stops_before_the_answer_and_shows_one_safe_action() {
             assert!(before.contains(fact), "{before}");
         }
         let step = if chinese {
-            "不要重送。用 --demo readback 查看當時的回讀紀錄。"
+            "不要重送。請用 --demo readback 查看當時讀回的結果。"
         } else {
             "Do not resend. Use --demo readback to inspect the saved observation."
         };
@@ -1184,7 +1184,7 @@ fn readback_shows_one_clip_and_the_recorded_digest_without_a_new_call() {
     for chinese in [true, false] {
         let text = replay("readback", chinese, false);
         let facts = if chinese {
-            ["1 段", "25 格", "重試 0", "拒絕遲到回覆"]
+            ["1 段", "25 格", "重試 0", "已拒絕晚到的回覆"]
         } else {
             ["1 clip", "25 frames", "Retries 0", "Late reply rejected"]
         };
@@ -1263,10 +1263,10 @@ fn writer_conflict_rejects_only_the_new_request_and_keeps_the_original_unknown()
         ],
         0,
     );
-    assert!(zh.contains("紙上演練") && zh.contains("未查核實際持有人"));
+    assert!(zh.contains("紙上演練") && zh.contains("尚未確認目前由誰負責寫入"));
     assert!(zh.contains("新請求") && zh.contains("同一專案"));
-    assert!(zh.contains("先前嘗試") && zh.contains("重新核准"));
-    assert_eq!(first_step(&zh), "不要重送。請目前的持有人查核原始嘗試。");
+    assert!(zh.contains("第一筆匯入") && zh.contains("重新核准"));
+    assert_eq!(first_step(&zh), "不要重送。請目前負責寫入的人核對第一筆匯入的紀錄。");
     for text in [en, zh] {
         assert!(text.contains("EX13 · rejected · execution.writer_conflict"));
         assert!(text.contains("EX14 · unknown · execution.unknown_outcome"));
@@ -1312,5 +1312,69 @@ fn writer_conflict_practice_never_loads_a_project_or_takes_an_action() {
         inspect(&["--zh-tw".as_ref(), "--help".as_ref()], 0),
     ] {
         assert!(help.contains("--demo owner-conflict"));
+    }
+}
+
+#[test]
+fn chinese_handoff_distinguishes_unselected_shots_from_authority_and_playback() {
+    let language = OsStr::new("--zh-tw");
+    let demo = OsStr::new("--demo");
+    let shared = inspect(&[language, "--share".as_ref(), demo], 0);
+    let complete = inspect(&[language, demo, "complete".as_ref()], 0);
+    for report in [&shared, &complete] {
+        for limit in [
+            "無法執行剪輯",
+            "尚未核對媒體檔",
+            "尚未在剪輯軟體實測",
+            "尚未取得剪輯授權",
+            "沒有執行收據",
+            "無法讀回結果",
+            "無法復原剪輯",
+            "檔案列出的專案與剪輯軟體",
+        ] {
+            assert!(report.contains(limit), "{report}");
+        }
+    }
+    assert!(shared.contains("已隱藏備註。分享前請再檢查識別碼。"));
+    assert!(shared.contains("還不能排鏡頭"));
+    assert!(shared.contains("S03@1  缺少素材"));
+    assert!(!shared.contains("No video asset was selected"));
+    assert!(!shared.contains("審查仍適用"));
+    assert!(complete.contains("可以開始排鏡頭 · 目前只核對了素材對照表"));
+    assert!(complete.contains("審查仍適用 · 資料和上次審查相符，仍須取得剪輯授權"));
+    assert!(!complete.contains("建議先做") && !complete.contains("[待辦]"));
+}
+
+#[test]
+fn chinese_handoff_preserves_exported_frame_windows_and_rejects_raw_drafts() {
+    for (rate, span) in [
+        ("ntsc", "[0/1, 1001/200) s"),
+        ("30", "[5/2, 9/2) s"),
+    ] {
+        let stem = format!("n10-06a-draft/frames-{rate}-unresolved");
+        let exported = fixture(&format!("{stem}.expected-v1.json"));
+        let draft = fixture(&format!("{stem}.draft.json"));
+        let check = |file: &Path, status| {
+            inspect(
+                &[
+                    "--zh-tw".as_ref(),
+                    "--share".as_ref(),
+                    "--coverage".as_ref(),
+                    file.as_os_str(),
+                ],
+                status,
+            )
+        };
+        let report = check(&exported, 0);
+        assert!(report.contains("S02@1") && report.contains(span), "{report}");
+        assert!(report.contains("S03@1  缺少素材"));
+        assert_eq!(first_step(&report), "請先看看 S03@1 這一段缺哪個鏡頭。");
+        assert!(!report.contains("No video asset was selected"));
+        let rejected = check(&draft, 1);
+        assert!(rejected.contains("video_coverage.invalid_shape  $.schema_version"));
+        assert!(first_step(&rejected).contains("V1 素材對照檔"));
+        assert!(first_step(&rejected).contains("--emit-v1"));
+        assert!(!rejected.contains(&stem) && !rejected.contains(span));
+        assert!(!rejected.contains("還不能排鏡頭") && !rejected.contains("可以開始排鏡頭"));
     }
 }
