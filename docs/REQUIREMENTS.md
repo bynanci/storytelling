@@ -277,6 +277,8 @@ The [research design map](research/README.md) traces P01–P11/S01 to ST-R01–S
 
 ## Skill distribution
 
+**SK-D01 / #113 source checkout.** The [source check](../scripts/test_skill_distribution.py) must verify the relative Codex link, directory identity and both entry files offline. A Windows text placeholder cannot count as a pass. [How to check the checkout](PLATFORMS.md#source-checkout)
+
 **SK-R01 / SK-D01.** A consumer can install Storytelling from GitHub with the Skills CLI.
 A consumer can also install the npm dependency and activate the bundled skill.
 Both routes must deliver the same instructions, references, helpers and license.

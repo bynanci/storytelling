@@ -7,6 +7,34 @@
 
 The [skill folder](../skills/storytelling) contains instructions, examples, a license, and optional Python scripts. An agent is an application that can load these instructions and call tools. You can also follow the instructions in a document or use them in a conversation.
 
+<a id="source-checkout"></a>
+
+## Codex cannot find Storytelling in the source repository
+
+If you installed the skill in another project, check [that copy](#copy-lifecycle). For a task that works on the Storytelling source itself, start at the root of the checkout. These commands work offline.
+
+```sh
+git rev-parse --is-inside-work-tree &&
+  git rev-parse --short HEAD &&
+  git ls-files --error-unmatch -- scripts/test_skill_distribution.py \
+    skills/storytelling/SKILL.md .agents/skills/storytelling
+```
+
+1. **No work tree or missing files.** Check the repository and revision selected for the current task. For an empty workspace, apply the intended repository to this task and check again. A GitHub sign-in alone cannot tell you which files the task has. An older revision might lack the test below.
+2. **The revision and three paths are correct.** Run just the source check with Python 3. It requires neither npm nor a running assistant.
+
+```sh
+python3 -B scripts/test_skill_distribution.py SourceCheckoutTest.test_codex_source_link -v
+```
+
+| Result | What to do |
+| --- | --- |
+| `OK` with one test and no skips | The source link leads to both guide files. Check `/skills` in Codex, then try `$storytelling` in this project. |
+| Missing file or wrong link | Review local changes first. The tracked link `.agents/skills/storytelling` should point to `../../skills/storytelling`. Keep any local edits before restoring the intended revision. |
+| `skipped` on Windows | Git checked out the link as a text file. Use `--copy` in a separate project. The source link remains unverified. |
+
+This checks the local file layout. Account access and skill activation require separate checks.
+
 <a name="用-npx-安裝"></a>
 <a name="install-from-github--直接安裝到-agent"></a>
 
@@ -115,7 +143,7 @@ Copy the complete `skills/storytelling/` folder to the destination. Project path
 | Gemini CLI | `.gemini/skills/storytelling/` or `.agents/skills/storytelling/` | `~/.gemini/skills/storytelling/` or `~/.agents/skills/storytelling/` | Run `/skills list` in a trusted workspace. After a manual copy, run `/skills reload`. Name Storytelling in your request. [Gemini CLI documentation](https://geminicli.com/docs/cli/using-agent-skills/) |
 | Claude web | Account settings | Account settings | Select **Customize → Skills → + → Create skill → Upload a skill**. Upload the ZIP file. Enable the skill. The account requires access to skills and code execution. Organization settings may restrict access. [Claude documentation](https://support.claude.com/en/articles/12512180-use-skills-in-claude) |
 
-In the source repository, `.agents/skills/storytelling` links to `skills/storytelling`. On Windows, Git can create a text file in place of that link. If this happens, use the copy option for installation.
+For the Storytelling repository itself, [check the source link](#source-checkout) before installing anything.
 
 Claude web accepts a ZIP file. Put only the `storytelling/` folder at the top of the archive. Check that the folder contains `SKILL.md`, `references/`, and `scripts/`. [ZIP format](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)
 
