@@ -106,7 +106,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 | M4-03／#109 | [唯讀 Rust 工具](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)檢查明確選取的輸入，另可演練歷史匯入與回覆遺失情境。若選 TypeScript，還需 #108。正式寫入與復原須等 #103–#106 驗收。#110 的 MCP 介面為選配。 |
 | [M4-04／#110](https://github.com/bynanci/storytelling/issues/110) · M4-R04 | [唯讀工具設計](docs/proposals/m4-04-readonly-tools/README.zh-TW.md)採用五項公開操作，僅提供有界摘要。[離線格式檢查](docs/validation/m4-04-tool-design.md)不含工具執行。須另審 G2、工作階段隔離與執行範圍。 |
 | M5、v1.0 | 規劃第二個編輯器、跨平台發行與獨立使用者評估。穩定版須通過相容性、遷移與復原驗收。 |
-| [M5-02／#112](https://github.com/bynanci/storytelling/issues/112) | 受阻於 #109、#111 及已接受的 M3 執行／復原流程。[前瞻式 v1 規程](docs/validation/m5-02-rough-cut-beta-v1.zh-TW.md)與匿名空白表單僅完成設計。[判準測試](examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py)涵蓋 216 組合成條件。尚未招募或開始 Beta。 |
+| [M5-02／#112](https://github.com/bynanci/storytelling/issues/112) | 受阻於 #109、#111 及已接受的 M3 執行／復原流程。[前瞻式 v1 規程](docs/validation/m5-02-rough-cut-beta-v1.zh-TW.md)與匿名空白表單僅完成設計。[判準測試](examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py)涵蓋 216 組合成條件，另核對空白表與第二個專案可比較的回流證據。尚未招募或開始 Beta。 |
 
 - [x] **M4-R01／#107 唯讀工程驗收。**八項原條件與獨立 consumer 出口通過，SDK／CLI 14 項與合併前後各九項 CI 皆通過；#107 全勾選並結案。沒有增加真人／Host／G5 證據。
 
