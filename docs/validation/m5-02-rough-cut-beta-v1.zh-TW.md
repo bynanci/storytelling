@@ -171,7 +171,9 @@ N-01 的 Skill 對普通筆記研究及 N-07 原生 CLI 規程回答的是不同
 
 ### 離線一致性檢查
 
-在儲存庫根目錄執行 `python3 examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py`。[測試](../../examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py)只核對合成的彙總邊界，不讀取試用紀錄，也不產生分派。
+在儲存庫根目錄執行 `python3 examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py`。[測試](../../examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py)核對合成的彙總邊界、[回訪空白表](../../examples/evaluation/m5-02-rough-cut-beta-v1/forms/README.zh-TW.md#核對第二次使用-s-的專案)與合成回流證據，不讀取試用紀錄，也不產生分派。
+
+另有七項檢查涵蓋表頭、起訖時間、工時上限、另一套素材包、缺漏證據、格式異常及尚未齊全的五人計數。測試使用已界定起訖的合成時點。正式研究仍須凍結時鐘與期限界線。以下保留原訂彙總判準的驗證紀錄。
 
 - RED。以 `e23b1c5` 原本三條規則分別判定時，三項測試失敗。安全完成 1 人、回流 0 人、無重大事件時，同時符合停止與縮小。安全完成 3 人、回流 2 人、重大事件已控制時，沒有符合的規則。兩例皆假設回流期限已結束，沒有主要失敗重現。
 - GREEN。兩例依序得到停止與待維護者審查，五項測試全部通過。完整組合涵蓋安全完成 0–5 人、回流 0–5 人、主要失敗是否重現，以及無重大事件、已控制、無法控制三種狀態。共 216 種組合，原判準有 16 種重疊、12 種缺漏。按順序判定後，120 種停止、72 種縮小、12 種繼續、12 種待維護者審查。測試將調查中（`incident_pending`）與事件受控後待維護者審查（`maintainer_review`）分開核對。這些數字只表示輸入組合數，不代表實際人數或機率。

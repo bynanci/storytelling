@@ -1333,3 +1333,95 @@ fn archived_demos_do_not_take_files_or_actions() {
     }
     assert_eq!(before, dir.contents());
 }
+
+#[test]
+fn writer_conflict_rejects_only_the_new_request_and_keeps_the_original_unknown() {
+    let input = fs::read(fixture("execution-contract-v1/cases.json")).unwrap();
+    let cases: serde_json::Value = serde_json::from_slice(&input).unwrap();
+    let rows = cases["cases"].as_array().unwrap();
+    for (id, status, code) in [
+        ("EX13", "rejected", "execution.writer_conflict"),
+        ("EX14", "unknown", "execution.unknown_outcome"),
+    ] {
+        let row = rows.iter().find(|row| row["id"] == id).unwrap();
+        let expected = &row["expected"];
+        assert_eq!(expected["outcome"], status);
+        assert_eq!(expected["code"], code);
+        for field in [
+            "fake_mutation_calls",
+            "fake_readback_calls",
+            "automatic_retries",
+            "undo_calls",
+        ] {
+            assert_eq!(expected[field], 0);
+        }
+    }
+
+    let en = inspect(&["--demo".as_ref(), "owner-conflict".as_ref()], 0);
+    assert!(en.contains("Practice only") && en.contains("No live ownership check"));
+    assert!(en.contains("New request") && en.contains("same project"));
+    assert!(en.contains("Earlier attempt") && en.contains("new approval"));
+    assert_eq!(
+        first_step(&en),
+        "Do not resend. Ask the current owner to check the original attempt."
+    );
+    let zh = inspect(
+        &[
+            "--zh-tw".as_ref(),
+            "--share".as_ref(),
+            "--demo".as_ref(),
+            "owner-conflict".as_ref(),
+        ],
+        0,
+    );
+    assert!(zh.contains("紙上演練") && zh.contains("未查核實際持有人"));
+    assert!(zh.contains("新請求") && zh.contains("同一專案"));
+    assert!(zh.contains("先前嘗試") && zh.contains("重新核准"));
+    assert_eq!(first_step(&zh), "不要重送。請目前的持有人查核原始嘗試。");
+    for text in [en, zh] {
+        assert!(text.contains("EX13 · rejected · execution.writer_conflict"));
+        assert!(text.contains("EX14 · unknown · execution.unknown_outcome"));
+        for forbidden in [
+            "applied_observed",
+            "FilmCraft",
+            "Historical walkthrough",
+            "歷史示範",
+            "--demo readback",
+        ] {
+            assert!(!text.contains(forbidden), "{text}");
+        }
+    }
+}
+
+#[test]
+fn writer_conflict_practice_never_loads_a_project_or_takes_an_action() {
+    let dir = Workspace::new();
+    let file = dir.write("PRIVATE", "not a project");
+    let before = dir.contents();
+    for flag in ["--coverage", "--execute", "--retry", "--approve", "--check"] {
+        let args: [&OsStr; 4] = [
+            "--demo".as_ref(),
+            "owner-conflict".as_ref(),
+            flag.as_ref(),
+            file.as_os_str(),
+        ];
+        let text = inspect(&args, 2);
+        assert!(!text.contains("PRIVATE"));
+        assert!(!text.contains("execution.writer_conflict"));
+    }
+    let output = Command::new(env!("CARGO_BIN_EXE_storytelling-handoff"))
+        .current_dir(&dir.0)
+        .args(["--demo", "owner-conflict"])
+        .output()
+        .unwrap();
+    assert!(output.status.success() && output.stderr.is_empty());
+    let clean = inspect(&["--demo".as_ref(), "owner-conflict".as_ref()], 0);
+    assert_eq!(output.stdout, clean.as_bytes());
+    assert_eq!(before, dir.contents());
+    for help in [
+        inspect(&["--help".as_ref()], 0),
+        inspect(&["--zh-tw".as_ref(), "--help".as_ref()], 0),
+    ] {
+        assert!(help.contains("--demo owner-conflict"));
+    }
+}

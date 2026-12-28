@@ -30,6 +30,7 @@ The later [evidence-grounded AI roundtable selection](docs/validation/g2-roundta
 ## Skill distribution
 
 - [x] **SK-D01.** Install from GitHub or add the skill as an npm development dependency. Both installations deliver the same skill files. See [installation](docs/PLATFORMS.md) and [SK-R01](docs/REQUIREMENTS.md#skill-distribution).
+- [x] **SK-D01 / #113 project copies.** [Two local packages with the same version](docs/validation/sk-d01-copy-lifecycle.md) exercise update, restoration and removal while retaining a project note. The release candidate still depends on #112.
 - [x] **M4-R03.5 / SK-R01 · One starting point.** The installed starter asks for one outline. A [handoff](examples/consumer-sdk-v1/HANDOFF.md) with pending work suggests one step before the full list. [Automated checks and limits](docs/validation/m4-03-handoff.md#one-starting-point) cover both entry points.
 
 The maintainer decides whether to publish to a public registry.
@@ -108,7 +109,7 @@ See [product tracker #114](https://github.com/bynanci/storytelling/issues/114) f
 | M4-03 / #109 | The [Rust client](examples/consumer-sdk-v1/HANDOFF.md) checks explicit selections and replays historical import and lost-reply examples. A TypeScript client also needs #108. Production writes and recovery require acceptance of #103–#106. The #110 MCP interface is optional. |
 | [M4-04 / #110](https://github.com/bynanci/storytelling/issues/110) · M4-R04 | [Optional tool design](docs/proposals/m4-04-readonly-tools/README.md) proposes bounded summaries for five public calls. [Offline schema checks](docs/validation/m4-04-tool-design.md) exercise no runtime. G2, session isolation and implementation require separate review. |
 | M5 and v1.0 | Test a second editor, independent users and distribution. Stable release needs migration, compatibility and recovery evidence. |
-| [M5-02 / #112](https://github.com/bynanci/storytelling/issues/112) | Blocked on #109, #111 and an accepted M3 execution/recovery path. The [prospective v1 protocol](docs/validation/m5-02-rough-cut-beta-v1.md) and blank anonymous forms are design-only. [Threshold checks](examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py) cover 216 synthetic combinations. No recruitment, session or beta result is recorded. |
+| [M5-02 / #112](https://github.com/bynanci/storytelling/issues/112) | Blocked on #109, #111 and an accepted M3 execution/recovery path. The [prospective v1 protocol](docs/validation/m5-02-rough-cut-beta-v1.md) and blank anonymous forms are design-only. [Threshold checks](examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py) cover 216 synthetic combinations and check the blank form and evidence needed for a comparable second project. No recruitment, session or beta result is recorded. |
 
 - [x] **M4-R01 / #107 read-only engineering acceptance.** All eight original criteria and the independent-consumer exit verified; SDK/CLI 14 cases and nine exact-head/post-merge jobs each passed. #107 is fully checked/completed, with no new human/Host/G5 evidence.
 
@@ -118,6 +119,7 @@ See [product tracker #114](https://github.com/bynanci/storytelling/issues/114) f
 
 - [x] **M4-R01 · Standalone reader.** [Bounded example and evidence](examples/consumer-sdk-v1/README.md) cover the 1 MiB declaration limit, single overflow byte and rejection of static nonregular files. The CI matrix checks the independent manifest and CLI parity.
 - [x] **M4-R03.1–5 · Rust prototype and automated replay.** Run the [handoff examples](examples/consumer-sdk-v1/HANDOFF.md) and see [RO-01–07 evidence](docs/validation/m4-03-handoff.md).
+- [x] **M4-R03.5 · Two editors, one project.** In the [practice case](docs/validation/m4-03-handoff.md#two-editors), rejecting the second request leaves the first outcome unknown.
 - [ ] **M4-R03 / #109 follow-up.** The [prototype decision](docs/adr/0015-read-only-handoff.md) covers local read-only use with explicit selection. The requester waived waiting for a trial. [Independent author observation](docs/proposals/m4-03-readonly-reference/acceptance.md#future-author-observation) remains unmeasured. Full execution and recovery require #103–#106.
 
 The [video task history](docs/delivery/VIDEO_TASK_HISTORY.md#next-actionable-work) lists individual dependencies, priorities and acceptance criteria. A full editor, codec suite, effects engine and arbitrary plug-ins remain outside the current backlog.

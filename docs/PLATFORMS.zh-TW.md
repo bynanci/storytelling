@@ -33,9 +33,30 @@ npx skills add ./node_modules/@bynanci/storytelling/skills/storytelling --skill 
 
 1. 執行 `npx skills list`。確認清單列出 `storytelling`。
 2. 提交 `package.json` 與 `package-lock.json`。團隊成員可依鎖定檔還原同一版。
-3. 更新套件後，再執行第二行以更新副本。
+3. 已安裝時，請先[檢查副本](#copy-lifecycle)，再更新或還原。
 
 只需閱讀指引或執行 Python 腳本時，第一行即可。Rust 命令列工具須從原始碼另行建置。現行安裝範例使用 GitHub 來源。維護者發布到 npm 登錄檔後，才可用套件名稱直接安裝。
+
+<a id="copy-lifecycle"></a>
+
+### 更新、還原或移除專案副本
+
+團隊可能已安裝新套件，開啟代理程式卻仍看到舊提示。使用 `--copy` 時，Codex 與 Claude Code 各自讀取獨立目錄。開發版本的版本號可能相同，須核對實際內容。
+
+1. **變更前**記錄核准的 Git 提交，保存配對的 `package.json`、`package-lock.json` 和套件來源。將兩份 Skill 目錄備份到代理程式不會掃描的位置。保留專案資料和本機修改。在 POSIX 環境比對副本與已安裝的依賴。
+
+   ```sh
+   skill=node_modules/@bynanci/storytelling/skills/storytelling
+   diff -qr "$skill/." .agents/skills/storytelling/.
+   diff -qr "$skill/." .claude/skills/storytelling/.
+   ```
+
+   若原本的目錄遺失、由多人共用、使用符號連結或有本機修改，請先停止並與負責人核對。這裡示範兩份已核對的專案副本。未安裝的目標略過即可。
+2. **更新**到專案核准的套件提交，檢閱鎖定檔差異，再對原本的目標重跑上方 `skills add` 複製步驟。重新比對各個目錄。內容一致時不會輸出差異。
+3. **還原**時另開乾淨的工作副本，將配對的套件描述與鎖定檔一起還原，確認原始套件來源仍可用，再執行 `npm ci`。此命令會替換該工作副本的 `node_modules`。覆蓋代理程式副本前先核對它們與即將換下的版本是否相符。從還原後的依賴重新複製並比對兩個目錄。
+4. **移除** npm 依賴時執行 `npm uninstall --save-dev @bynanci/storytelling`，檢閱兩個套件檔案的變更。代理程式的獨立副本仍會保留。若也要停用，僅將已核對的 Storytelling 目錄移至掃描範圍外的備份位置，再確認專案的 Skill 清單。保留其他 Skill、共用設定與專案檔案。
+
+[開發版演練](validation/sk-d01-copy-lifecycle.zh-TW.md)在臨時專案使用本機封裝檔，範圍限於專案副本。帳號層級安裝與下方的連結同步方式均另行處理。
 
 ### 從 npm 依賴同步（選用）
 

@@ -181,6 +181,26 @@ missing, the check fails. Confirm support before preparing another review.
 Never add a capability just to pass the check. The app reads declarations
 only. It cannot inspect the installed editor.
 
+## Two editors received different answers
+
+A producer waits for an import to finish. A colleague opens the same
+project under a different name and receives a refusal. What does that
+say about the first import?
+
+```sh
+"$tool" --demo owner-conflict
+```
+
+Read the two rows separately. **EX13** rejects the second request.
+**EX14** keeps the earlier attempt unknown even after a restart or new
+approval. Do not resend, rename the project to try again, or use another
+project’s recorded readback. Ask the current owner to check the original
+attempt and keep the project isolated until the outcome is reconciled.
+
+This is a [paper exercise](../../docs/validation/m3-06-recovery/README.md).
+It cannot inspect a project, determine its current owner or release a lock.
+For a real incident, keep the operation identity and evidence private.
+
 ## Handling files and results
 
 - Put `--zh-tw` first for Traditional Chinese. Add `--share` before the input

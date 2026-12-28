@@ -28,6 +28,7 @@
 ## 安裝與散布
 
 - [x] **SK-D01**　在新專案中從 GitHub 安裝 Skill，或透過 npm 加為開發依賴。兩種方式提供相同的 Skill 檔案。[安裝指南](docs/PLATFORMS.zh-TW.md) · [SK-R01 驗收](docs/REQUIREMENTS.zh-TW.md#skill-distribution)
+- [x] **SK-D01／#113 副本管理。** [兩份同版本號套件](docs/validation/sk-d01-copy-lifecycle.zh-TW.md)演練更新、還原及移除。保留專案筆記。正式候選版仍待 #112。
 - [x] **M4-R03.5／SK-R01 · 先給一個起點。** 安裝後的預設提示只要一份大綱。[交接工具](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)有待辦時，先建議一件事，再列全部明細。詳見[自動檢查與限制](docs/validation/m4-03-handoff.md#one-starting-point)。
 
 維護者另行決定是否發布至公開套件登錄站。
@@ -106,7 +107,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 | M4-03／#109 | [唯讀 Rust 工具](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)檢查明確選取的輸入，另可演練歷史匯入與回覆遺失情境。若選 TypeScript，還需 #108。正式寫入與復原須等 #103–#106 驗收。#110 的 MCP 介面為選配。 |
 | [M4-04／#110](https://github.com/bynanci/storytelling/issues/110) · M4-R04 | [唯讀工具設計](docs/proposals/m4-04-readonly-tools/README.zh-TW.md)採用五項公開操作，僅提供有界摘要。[離線格式檢查](docs/validation/m4-04-tool-design.md)不含工具執行。須另審 G2、工作階段隔離與執行範圍。 |
 | M5、v1.0 | 規劃第二個編輯器、跨平台發行與獨立使用者評估。穩定版須通過相容性、遷移與復原驗收。 |
-| [M5-02／#112](https://github.com/bynanci/storytelling/issues/112) | 受阻於 #109、#111 及已接受的 M3 執行／復原流程。[前瞻式 v1 規程](docs/validation/m5-02-rough-cut-beta-v1.zh-TW.md)與匿名空白表單僅完成設計。[判準測試](examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py)涵蓋 216 組合成條件。尚未招募或開始 Beta。 |
+| [M5-02／#112](https://github.com/bynanci/storytelling/issues/112) | 受阻於 #109、#111 及已接受的 M3 執行／復原流程。[前瞻式 v1 規程](docs/validation/m5-02-rough-cut-beta-v1.zh-TW.md)與匿名空白表單僅完成設計。[判準測試](examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py)涵蓋 216 組合成條件，另核對空白表與第二個專案可比較的回流證據。尚未招募或開始 Beta。 |
 
 - [x] **M4-R01／#107 唯讀工程驗收。**八項原條件與獨立 consumer 出口通過，SDK／CLI 14 項與合併前後各九項 CI 皆通過；#107 全勾選並結案。沒有增加真人／Host／G5 證據。
 
@@ -116,6 +117,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 
 - [x] **M4-R01 獨立範例讀取。**[範例與驗證](examples/consumer-sdk-v1/README.md)涵蓋 1 MiB 宣告上限、多讀一個位元組辨識超限及靜態非一般檔案拒絕。CI 分開執行範例測試及 CLI 結果比對。
 - [x] **M4-R03.1–5 · Rust 原型與自動重播。**[交接情境](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)及 [RO-01–07 測試紀錄](docs/validation/m4-03-handoff.md)。
+- [x] **M4-R03.5 · 兩位剪輯師共用專案。**[紙上演練](docs/validation/m4-03-handoff.md#two-editors)說明第二筆請求遭拒後，第一筆的結果仍然不明。
 - [ ] **M4-R03／#109 後續。**[原型決定](docs/adr/0015-read-only-handoff.md)涵蓋本機唯讀與明確選檔。使用者已指定原型不必等待真人試用。[獨立作者觀察](docs/proposals/m4-03-readonly-reference/acceptance.md#future-author-observation)尚未進行。正式執行及復原仍待 #103–#106 驗收。
 
 每張工程票的優先序、依賴與驗收條件見[逐項工程清單](docs/delivery/VIDEO_TASK_HISTORY.md#next-actionable-work)。現有範圍不包含完整剪輯器、編解碼器、特效引擎或任意外掛。新增功能時，先說明哪一項使用情境受阻。
