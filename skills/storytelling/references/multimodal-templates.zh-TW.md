@@ -2,7 +2,7 @@
 
 # 一份修傘活動公告，可以怎麼寫、怎麼拍？
 
-[English](multimodal-templates.md) · [怎麼把繁中寫得自然](writing-zh-tw.md)
+[English](multimodal-templates.md) · [怎麼把繁中寫得自然](writing-zh-tw.zh-TW.md)
 
 <a name="overview"></a>
 

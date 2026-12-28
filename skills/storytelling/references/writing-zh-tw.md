@@ -1,55 +1,55 @@
 <!-- SPDX-License-Identifier: MIT -->
-# 繁體中文怎麼寫，讀起來才順？
+# Writing for Traditional Chinese readers
 
-[回到 Storytelling](../SKILL.zh-TW.md) · [看完整範例](examples.zh-TW.md) · [核對原文](research-workflows.zh-TW.md)
+[繁體中文](writing-zh-tw.zh-TW.md) · [Storytelling](../SKILL.md) · [Examples](examples.md) · [Source checks](research-workflows.md)
 
-先想像讀者接到這段話的那一刻。鄰居在群組裡滑手機，想知道週六要帶什麼。剪輯師打開同事傳來的專案，想知道剛才那一刀到底剪了沒。先回答眼前這個問題，再補上判斷依據。
+Start with the question on the reader’s mind. A neighbor opening a group chat wants to know what to bring on Saturday. An editor taking over a project needs to know whether the last import went through. Answer that question first. Give the grounds for the answer where the reader needs them.
 
-作者指定地區、稱呼或用語時，沿用他的習慣。沒指定就從來稿判斷。下面用臺灣常見的說法示範。香港、澳門或其他地方的讀者有自己的用詞，照原本的生活情境寫。人物說話有個人特色，別為了統一用語，讓每個人聽起來都一樣。
+Use the author’s regional vocabulary and forms of address. When the author gives no region, follow the language of their material. The examples here use common phrasing in Taiwan. Readers in Hong Kong, Macau and other places have their own usage. Keep each character’s voice.
 
 <a id="spoken"></a>
 
-## 說給朋友聽
+## Tell a friend
 
-筆記裡寫著「阿禾扶住院門，小松鎖緊鬆掉的螺絲，門終於關得上了」。朋友上回來過，知道門不好關。
+The notes say that A-He held the gate, Xiao-Song tightened a loose screw, and the gate finally closed. The friend remembers that gate.
 
 > 還記得那扇關不上的門嗎？修好了！阿禾扶著門，小松把螺絲鎖緊，這下總算關得上了。
 
-換成沒看過那扇門的聽眾，直接從兩個人的動作講起。念一遍，哪裡要換氣就在哪裡斷句。前後主詞相同時可以省略，換人動手時把名字補回來。上面是試寫的口述稿，不能當成當事人的逐字引言。
+For someone who has never seen it, open with the two actions. Read the line aloud. Break where a speaker takes a breath. You can leave out a repeated subject, then name the next person when the action changes hands. This is a draft for retelling the event. Do not present it as a verbatim quote.
 
 <a id="notice"></a>
 
-## 同一場活動，換個地方說
+## Invite neighbors
 
-公告只寫「週六修傘，請帶一把傘」。先看對方請你寫哪一種。
+The only supplied information is a Saturday umbrella repair activity and a request to bring one umbrella.
 
-| 用在哪裡 | 可以直接用的稿子 |
+| Setting | Draft |
 | --- | --- |
-| 鄰里群組 | 週六一起來修傘吧！記得帶一把傘來。 |
-| 門口海報 | 週六修傘日<br>請自備一把傘 |
-| 廣播 | 週六，我們一起來修傘。來的時候，別忘了帶把傘。 |
+| Neighborhood group chat | 週六一起來修傘吧！記得帶一把傘來。 |
+| Poster at the entrance | 週六修傘日<br>請自備一把傘 |
+| Radio | 週六，我們一起來修傘。來的時候，別忘了帶把傘。 |
 
-群組可以像平常打招呼。站在門口的人一眼就要看見日期。廣播聽過就過了，把要帶的東西留在句尾。公告沒寫幾點、在哪裡、要不要報名，稿子裡就先不填。作者只要一則群組通知時，直接交那一則。
+A friendly invitation fits a group chat. A passerby should see the day immediately. A radio listener hears the line once, so close with the item to bring. Leave the time, place and registration arrangements open. If the author asks for one message, deliver that one.
 
 <a id="editing"></a>
 
-## 同事接手剪輯，先說現在能做什麼
+## Hand over an edit
 
-**沒收到回覆**　先別再按「匯入」。剛才那次可能已經匯入了。請目前負責這個專案的人打開時間軸，核對同一筆操作的紀錄。
+**No reply**　先別再按「匯入」。剛才那次可能已經匯入了。請目前負責這個專案的人打開時間軸，核對同一筆操作的紀錄。
 
-**換機後版本號相同**　兩台電腦顯示的版本號一樣，但審查檔記載的建置識別碼不同。請私下比對兩邊的識別碼，確認這次要用哪一版，再重新審查。
+**Same version label on a different workstation**　兩台電腦顯示的版本號一樣，但審查檔記載的建置識別碼不同。請私下比對兩邊的識別碼，確認這次要用哪一版，再重新審查。
 
-**少了一個鏡頭**　還缺 S03 關門的畫面。先確認有沒有拍到這一段，再決定要不要補拍。
+**Missing shot**　還缺 S03 關門的畫面。先確認有沒有拍到這一段，再決定要不要補拍。
 
-三句話分別對應三種情況，別把它們串成同一件事故。留住片段編號、精確時間和錯誤碼，讓接手的人找得到原件。只有檔案裡的紀錄時，要交代「檔案寫了什麼」。實際開過專案，才能說「我在時間軸上看到什麼」。
+Treat these as three separate situations. Keep clip IDs, exact times and error codes intact. Say what the file records when that is all you have. A claim about seeing the timeline requires opening the project.
 
 <a id="scope"></a>
 
-## 句子改短了，意思還在嗎？
+## Check what the shorter wording implies
 
-- **數字**　「這次試辦，整理一份資料的平均時間從 10 分鐘縮短到 8 分鐘。」換算成百分比，少的是原本耗時的 20%。只談這次試辦，別替所有團隊保證成效。
-- **因果**　「換了工具後，這次少花兩分鐘。」若紀錄只交代先後，先保留「後」。寫成「多虧這套工具」就替結果加上了原因。
-- **引語**　受訪者只說「我找了很久」，就照原話引述。要補上他在找哪一個按鈕，得先有別的資料可核對。
-- **時間**　週六改週日，順手找出「明天」「活動前一天」等相對日期。先確認預定刊登日，再決定這些字要不要改。
+- **Numbers**　「這次試辦，整理一份資料的平均時間從 10 分鐘縮短到 8 分鐘。」The trial group spent 20% less time per item. Keep the denominator and population.
+- **Causation**　「換了工具後，這次少花兩分鐘。」The word 後 preserves sequence. Saying 多虧這套工具 would add a cause.
+- **Quotes**　If the speaker said only 「我找了很久」, quote those words. Naming the button they were looking for requires another source.
+- **Dates**　If Saturday changes to Sunday, look for 明天 and 活動前一天. Check the scheduled publication date before changing relative references.
 
-交稿前讀給自己聽。碰到「進行確認」「執行匯出」這類字眼，試著直接寫「確認」「匯出」。保留專有名詞、原話和必要的保留語氣。最後再對一次誰做了什麼、哪些事還沒確認，以及哪些細節只限某一版使用。
+Read the draft aloud. Try 確認 in place of 進行確認 and 匯出 in place of 執行匯出. Preserve technical names, exact quotes and uncertainty. Check who did what and which details belong to only one version.

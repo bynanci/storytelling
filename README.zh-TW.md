@@ -16,7 +16,7 @@
 
 週六一起來修傘吧！記得帶一把傘來。
 
-想多看幾種寫法，說一聲要幾版就好。只給筆記、沒指定形式時，助理會先整理成一份簡短的口述大綱。換成海報或廣播，可以看看[同一則邀請怎麼換個說法](skills/storytelling/references/writing-zh-tw.md#notice)。
+想多看幾種寫法，說一聲要幾版就好。只給筆記、沒指定形式時，助理會先整理成一份簡短的口述大綱。換成海報或廣播，可以看看[同一則邀請怎麼換個說法](skills/storytelling/references/writing-zh-tw.zh-TW.md#notice)。
 
 準備把粗剪交給同事？[交接工具](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)會先指出最該處理的一件事，再列出完整清單。
 

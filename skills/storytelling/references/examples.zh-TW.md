@@ -2,7 +2,7 @@
 
 # 手上只有幾句筆記，可以寫成什麼？
 
-[English](examples.md) · [繁中寫作練習](writing-zh-tw.md)
+[English](examples.md) · [繁中寫作練習](writing-zh-tw.zh-TW.md)
 
 以下人名和數字都是虛構的。S1、S2 方便你回頭查資料，平常直接貼上筆記也行。
 

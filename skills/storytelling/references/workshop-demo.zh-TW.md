@@ -2,7 +2,7 @@
 
 # 用一張公告、一幅圖和兩聲敲擊，邀鄰居來修傘
 
-[English](workshop-demo.md) · [其他寫法](writing-zh-tw.md#notice)
+[English](workshop-demo.md) · [其他寫法](writing-zh-tw.zh-TW.md#notice)
 
 這場工作坊是虛構的。公告、圖稿和音效都是為這次練習製作的，隨套件採用 [MIT 授權](../LICENSE)。手邊有檔案就打開來看、放來聽。只有文字描述也能先寫稿。
 

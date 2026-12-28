@@ -2,7 +2,7 @@
 
 # 從動筆到交稿，什麼時候該回頭核對？
 
-[English](research-workflows.md) · [編輯規則](editorial-rules.zh-TW.md) · [研究依據](research-foundations.zh-TW.md) · [繁中寫作範例](writing-zh-tw.md)
+[English](research-workflows.md) · [編輯規則](editorial-rules.zh-TW.md) · [研究依據](research-foundations.zh-TW.md) · [繁中寫作範例](writing-zh-tw.zh-TW.md)
 
 六個做法都已收在 `storytelling` 裡，不用另裝工具。寫短稿時，先看 W1，再核對用到的資料就夠了。想比較兩種寫法，再看 W2。遇到改稿或交接，直接查 W5。修訂次數沿用主指引的上限。
 
