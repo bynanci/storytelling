@@ -393,10 +393,34 @@ test('newer inputs stay intact and cannot establish review freshness', async (t)
 });
 
 // Fixed examples only. The JSON supplies no paths, commands or operation dispatch.
+// Only the published synthetic packet has these labels. Never derive live handles.
+const exercise = new Map([
+  ['RT-01', ['query_impact', '1']],
+  ['RT-02', ['video_coverage', '2']],
+  ['RT-03', ['plan_story', '3']],
+  ['RT-04', ['prepare_story_review', '4']],
+  ['RT-05', ['check_story_review', '5']],
+  ['RT-06', ['check_story_review', '6']],
+]);
+
 function sameAnswer(item, reply, expected) {
-  return item.call.name === reply.name &&
-    item.call.arguments.selection_id === reply.selection_id &&
-    isDeepStrictEqual(reply.result, expected);
+  const entry = exercise.get(item.case);
+  if (!entry) return false;
+  const [operation, number] = entry;
+  const name = 'storytelling_' + operation + '_v1';
+  const label = number.padStart(32, '0');
+  const selection_id = 'sel_' + label;
+  return isDeepStrictEqual(item.call, { name, arguments: { selection_id } }) &&
+    isDeepStrictEqual(reply, {
+      version: '1',
+      status: 'ok',
+      name,
+      selection_id,
+      evidence_ref: 'ev_' + label,
+      approval_granted: false,
+      executable: false,
+      result: expected,
+    });
 }
 
 test('each proposed summary agrees with its own read-only SDK observation', async () => {
@@ -456,8 +480,30 @@ test('each proposed summary agrees with its own read-only SDK observation', asyn
     assert.equal(reply.approval_granted, false);
     assert.equal(reply.executable, false);
     assert.equal(sameAnswer(item, reply, expected), true, item.case);
+    for (const field of ['executable', 'approval_granted']) {
+      assert.equal(sameAnswer(item, { ...reply, [field]: true }, expected), false, field);
+    }
+    for (const change of [{ status: 'domain_error' }, { version: '2' }, { extra: true }]) {
+      assert.equal(sameAnswer(item, { ...reply, ...change }, expected), false, item.case);
+    }
+    assert.equal(sameAnswer({ ...item, case: 'RT-07' }, reply, expected), false);
+    const wrongOp = structuredClone(item);
+    const otherName = examples.find((e) => e.call.name !== item.call.name).call.name;
+    wrongOp.call.name = otherName;
+    wrongOp.reply.name = otherName;
+    assert.equal(sameAnswer(wrongOp, wrongOp.reply, expected), false);
+    const altered = structuredClone(item);
+    altered.call.arguments.extra = true;
+    assert.equal(sameAnswer(altered, reply, expected), false, item.case);
     for (const other of examples) {
       if (item === other) continue;
+      const copied = { ...reply, evidence_ref: other.reply.evidence_ref };
+      assert.equal(sameAnswer(item, copied, expected), false, item.case + ' evidence');
+      const renamed = structuredClone(item);
+      const selection = other.call.arguments.selection_id;
+      renamed.call.arguments.selection_id = selection;
+      renamed.reply.selection_id = selection;
+      assert.equal(sameAnswer(renamed, renamed.reply, expected), false, item.case + ' selection');
       const label = item.case + ' with the result from ' + other.case;
       const changed = { ...reply, result: other.reply.result };
       assert.equal(sameAnswer(item, changed, expected), false, label);

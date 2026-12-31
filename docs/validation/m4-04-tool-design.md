@@ -122,6 +122,32 @@ No identifier from an example selects an input path or operation. The fixed
 labels do not establish live evidence ownership, identity or access control.
 This exercise adds no callable tool, selection store or session.
 
+## A correct answer with the wrong link
+
+An editor switches cuts. An answer can correctly say that the review is
+stale and still link to the notes for the previous cut. Test the whole
+fixed question and reply in the [Node exercise](../../examples/typescript-consumer-v1/handoff.test.mjs).
+
+In the isolated Node 24.24.0 comparison on the six saved examples, the
+earlier `sameAnswer` helper rejected all 30 crossed results. It accepted
+all 30 swapped evidence references and all 30 selections changed in both
+the question and answer. The surrounding test separately checked both
+permission flags on the original replies. The Python exercise already
+rejected swapped references.
+
+The added assertions first failed on a flipped `executable` flag with
+the old helper. With the complete comparison, the six original pairs
+passed and all 90 substitutions above failed the comparison. The test
+also rejects a changed operation on both sides, an unknown case, either
+permission enabled, a different status or version and extra fields.
+The isolated comparison used stored summaries. In the full transfer test,
+the SDK supplies the six expected results independently. Run it with the
+prerequisites and command in the preceding section.
+
+These labels identify fixed examples only. No session, selection registry
+or callable tool is under test. A live record would require independent
+binding, expiry, cancellation and authorization checks.
+
 ## Still required before a callable tool
 
 | Requirement | Future negative controls | Expected behavior |
