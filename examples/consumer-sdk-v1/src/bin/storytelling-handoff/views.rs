@@ -165,6 +165,7 @@ pub fn coverage(r: &mut Report, bytes: &[u8]) -> Result<()> {
     }
     let mut missing = 0;
     let mut first_missing = None;
+    let mut first_use = std::collections::BTreeMap::new();
     for mapping in &result.mappings {
         let unit = &mapping.unit_ref;
         let id = format!("{}@{}", unit.unit_id, unit.revision);
@@ -175,6 +176,28 @@ pub fn coverage(r: &mut Report, bytes: &[u8]) -> Result<()> {
                 asset.revision,
                 window(range)
             ));
+            // Compare validated, reduced fractions before any display formatting.
+            let key = (
+                asset.asset_id.as_str(),
+                asset.revision,
+                range.start.numerator.as_str(),
+                range.start.denominator.as_str(),
+                range.end.numerator.as_str(),
+                range.end.denominator.as_str(),
+            );
+            if let Some(first) = first_use.get(&key) {
+                let note = match lang {
+                    Language::English => format!(
+                        "    {id} uses the same source range as {first}. Keep it if the replay is intentional."
+                    ),
+                    Language::Chinese => format!(
+                        "    {id} 和 {first} 選到同一段素材。如果是刻意重播，可以保留。"
+                    ),
+                };
+                r.line(&note);
+            } else {
+                first_use.insert(key, id);
+            }
         } else {
             missing += 1;
             first_missing.get_or_insert_with(|| id.clone());
