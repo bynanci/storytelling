@@ -21,7 +21,11 @@ struct Sandbox(PathBuf);
 impl Sandbox {
     fn new(case: &str) -> Self {
         let time = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
-        let name = format!("story-{}-{}-{case}", process::id(), time.as_nanos());
+        Self::at(case, time.as_nanos())
+    }
+
+    fn at(case: &str, tick: u128) -> Self {
+        let name = format!("story-{}-{tick}-{case}", process::id());
         let dir = std::env::temp_dir().join(name);
         fs::create_dir(&dir).unwrap();
         fs::File::create_new(dir.join("effects")).unwrap();
@@ -37,6 +41,20 @@ impl Drop for Sandbox {
     fn drop(&mut self) {
         let _ = fs::remove_dir_all(&self.0);
     }
+}
+
+#[test]
+fn same_case_and_clock_tick_keep_separate_effects_and_cleanup() {
+    let first = Sandbox::at("fixed-tick", 42);
+    fs::write(first.0.join("effects"), b"first").unwrap();
+    let second = Sandbox::at("fixed-tick", 42);
+    assert_ne!(first.0, second.0);
+    assert!(fs::read(second.0.join("effects")).unwrap().is_empty());
+    fs::write(second.0.join("effects"), b"second").unwrap();
+    let other = second.0.clone();
+    drop(second);
+    assert!(!other.try_exists().unwrap());
+    assert_eq!(fs::read(first.0.join("effects")).unwrap(), b"first");
 }
 
 fn digest(data: &[u8]) -> String {
