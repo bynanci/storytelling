@@ -1899,3 +1899,104 @@ fn chinese_help_places_the_saved_bundle_before_the_other_three_files() {
     assert!(text.contains("--check 先放審查包，再依序放這三個檔案。"));
     assert!(text.contains("--check BUNDLE PROPOSAL SNAPSHOT CONTEXT"));
 }
+
+#[test]
+fn explain_conflicts_in_zh_tw_without_discarding_selections_or_the_coverage_gap() {
+    let dir = Workspace::new();
+    let gap = fixture("narrative-video-coverage-v1/valid-unresolved.json");
+    let input = fixture("planner-v1/conflicting.json");
+    let mut request: serde_json::Value = serde_json::from_slice(&fs::read(input).unwrap()).unwrap();
+    request["brief"]["intent"] = "PRIVATE briefing to the producer".into();
+    let check = |request: &serde_json::Value, step: &str, expected: &[&str]| {
+        let path = dir.write(
+            "PRIVATE-selected.json",
+            serde_json::to_vec(request).unwrap(),
+        );
+        let before = dir.contents();
+        for share in [false, true] {
+            let mut args: Vec<&OsStr> = vec!["--zh-tw".as_ref()];
+            if share {
+                args.push("--share".as_ref());
+            }
+            args.extend([
+                OsStr::new("--coverage"),
+                gap.as_os_str(),
+                OsStr::new("--plan"),
+                path.as_os_str(),
+            ]);
+            let text = inspect(&args, 1);
+            assert_eq!(first_step(&text), step, "{text}");
+            assert!(text.contains("planner.brief_conflict  $.brief"));
+            assert!(text.contains("還不能排鏡頭"));
+            assert!(!text.contains("PRIVATE") && !text.contains("建議的鏡頭順序"));
+            let mut rest = text.as_str();
+            for &fact in expected {
+                rest = rest
+                    .split_once(fact)
+                    .unwrap_or_else(|| panic!("{fact}: {text}"))
+                    .1;
+            }
+        }
+        assert_eq!(dir.contents(), before);
+    };
+    let overlap = "required-excluded  opening  $.brief.manual_selected_asset_ids[1]";
+    let order = "order-cycle  detail, opening  $.brief.hard_constraints[1].asset_ids[1]";
+    let unknown = "unknown-asset  tower  $.brief.hard_constraints[2].asset_ids[0]";
+    let choose = "請先確認 opening 要保留還是排除。";
+    check(
+        &request,
+        choose,
+        &[overlap, "這段素材同時出現在必選和排除清單裡。"],
+    );
+    let rules = request["brief"]["hard_constraints"].as_array_mut().unwrap();
+    rules.push(serde_json::json!({"type":"asset-order","asset_ids":["opening","detail"]}));
+    rules.push(serde_json::json!({"type":"must-exclude","asset_ids":["tower"]}));
+    check(
+        &request,
+        "素材清單裡找不到 tower，請先核對編號。",
+        &[
+            unknown,
+            "請對照素材清單，確認編號是否正確。",
+            overlap,
+            "這段素材同時出現在必選和排除清單裡。",
+            order,
+            "照這個順序排，最後又得繞回第一個鏡頭。",
+        ],
+    );
+    request["brief"]["hard_constraints"] =
+        serde_json::json!([{"type":"asset-order","asset_ids":["opening","detail"]}]);
+    check(
+        &request,
+        "請先確認 detail 和 opening 哪個鏡頭要排在前面。",
+        &[
+            "order-cycle  detail, opening  $.brief.hard_constraints[0].asset_ids[1]",
+            "照這個順序排，最後又得繞回第一個鏡頭。",
+        ],
+    );
+    request["brief"]["assets"] = serde_json::json!([
+        {"id":"opening"}, {"id":"detail"}, {"id":"exit"}
+    ]);
+    request["brief"]["hard_constraints"] =
+        serde_json::json!([{"type":"asset-order","asset_ids":["opening","exit","detail"]}]);
+    check(
+        &request,
+        "請從 detail 開始，逐一核對這 3 個鏡頭的先後順序。",
+        &[
+            "order-cycle  detail, opening, exit  $.brief.hard_constraints[0].asset_ids[2]",
+            "照這個順序排，最後又得繞回第一個鏡頭。",
+        ],
+    );
+    let mut changed = request.clone();
+    changed["brief"]["manual_selected_asset_ids"] = serde_json::json!(["opening", "detail"]);
+    changed["brief"]["hard_constraints"] = serde_json::json!([]);
+    let valid = dir.write(
+        "PRIVATE-resolved.json",
+        serde_json::to_vec(&changed).unwrap(),
+    );
+    let clean = inspect(
+        &["--zh-tw".as_ref(), "--plan".as_ref(), valid.as_os_str()],
+        0,
+    );
+    assert!(clean.contains("建議的鏡頭順序"));
+    assert!(!clean.contains("planner.brief_conflict") && !clean.contains("建議先做"));
+}

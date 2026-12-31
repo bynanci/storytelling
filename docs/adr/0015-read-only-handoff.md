@@ -38,6 +38,11 @@ Show scope, authority, media, host, receipt and recovery limits even on failure.
   with matching labels. Rejected or missing sections supply no comparison.
   The hint leaves priorities, exit codes and every SDK result unchanged.
 - RO-04 · `--plan REQUEST` displays the SDK's ordered windows or its conflict.
+
+  For Traditional Chinese, explain the first conflicting choice and each row
+  using the SDK's conflict kinds and asset IDs. Keep the original order, IDs,
+  field paths, exit code and independent coverage result. Do not infer which
+  shot is correct, which file is missing or whether the editor should reshoot.
   Retain the target result and reasons for skipped candidates. A valid
   duration shortfall can still require editorial attention.
 - RO-05/06 · `--review PROPOSAL SNAPSHOT CONTEXT` prepares and checks a retained
