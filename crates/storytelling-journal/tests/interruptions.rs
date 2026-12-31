@@ -25,7 +25,11 @@ impl Sandbox {
     }
 
     fn at(case: &str, tick: u128) -> Self {
-        let name = format!("story-{}-{tick}-{case}", process::id());
+        use std::sync::atomic::{AtomicU64, Ordering};
+        // Parallel parents can run the same case within one clock tick.
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let serial = NEXT.fetch_add(1, Ordering::Relaxed);
+        let name = format!("story-{}-{tick}-{serial}-{case}", process::id());
         let dir = std::env::temp_dir().join(name);
         fs::create_dir(&dir).unwrap();
         fs::File::create_new(dir.join("effects")).unwrap();

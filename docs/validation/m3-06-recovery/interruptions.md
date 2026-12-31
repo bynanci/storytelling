@@ -84,6 +84,22 @@ remains ignored except when invoked explicitly. Separate formatting checks
 required wrapping assertions and sorting the imported limit. See the PR for
 the submitted revision.
 
+## Two tests start at the same time
+
+Several parents use the same `queued` worker. Their process ID, case and clock
+reading can all match. A [macOS branch run](https://github.com/bynanci/storytelling/actions/runs/52949010236/job/163933973286)
+reported `AlreadyExists` during directory creation. The [same revision](https://github.com/bynanci/storytelling/actions/runs/52949070289/job/163933866145)
+passed that test on the pull request. The failure occurred before the disputed
+result could be checked. The log does not identify the other directory owner.
+
+The [fixed-tick test](https://github.com/bynanci/storytelling/actions/runs/52951561056/job/163942221325) holds two sandboxes open at tick 42 with the
+same case name. The second creation failed with `AlreadyExists` before the
+fix. A process-local counter now distinguishes the directories. Both stay
+private to the test that created them. The test writes two different effect
+logs, removes one directory and reads the first log again. Directory creation
+is still exclusive. The production journal and the helper's stop rules did
+not change.
+
 ## Reproduce and interpret
 
 From the repository root with Rust 1.89, run
