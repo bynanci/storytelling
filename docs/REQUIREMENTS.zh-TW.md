@@ -305,7 +305,7 @@ see the [validation record](validation/m3-03-filmcraft-execution.md).
 
 下列為提案需求，尚非實作測試結果。[ADR 0011](adr/0011-production-execution-contract-v1.md)及[設計／案例／工作包](validation/m3-04-execution-contract.md)追溯至[合成案例](../tests/fixtures/execution-contract-v1/cases.json)。設計向量檢查不能代替正式契約測試或人工驗收。
 
-[W01 實作紀錄](validation/m3-04-w01.zh-TW.md)分列 M3-EX01–08 的已測項目、合成觀測與尚未執行的生命週期測試。最終 G2 另審。
+[W01 實作紀錄](validation/m3-04-w01.zh-TW.md)分列 M3-EX01–08 的已測項目、合成觀測與尚未執行的生命週期測試。若結果有多處錯誤，應先檢查明列的收據版本，再按欄位順序指出第一個需要補齊的識別碼或佐證。最終 G2 另審。
 
 | ID | Proposed requirement | Designed cases (not passing runtime tests) |
 | --- | --- | --- |

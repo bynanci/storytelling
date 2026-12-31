@@ -421,12 +421,15 @@ fn pointer(s: &str) -> bool {
     }
     true
 }
-fn outcome(v: &Value, path: &str) -> Check<OutcomeV1> {
+// Earlier fields can be required for a particular outcome. Look ahead without
+// reporting an invalid tag until its own position in the schema.
+fn declared_outcome(o: &Object) -> Option<OutcomeV1> {
+    let tag = o.get("outcome")?;
     // Externally tagged unit variants also accept objects in serde. V1 does not.
-    if !v.is_string() {
-        return Err(invalid(path));
+    if !tag.is_string() {
+        return None;
     }
-    OutcomeV1::deserialize(v).map_err(|_| invalid(path))
+    OutcomeV1::deserialize(tag).ok()
 }
 impl ExecutionReceiptV1 {
     fn parse(v: &Value) -> Check<Self> {
@@ -436,37 +439,27 @@ impl ExecutionReceiptV1 {
         let base = "/receipt/payload";
         let o = closed(raw, base, RECEIPT_FIELDS)?;
         version(o, "/receipt/payload/schema_version")?;
+        let declared = declared_outcome(o);
+        let needs_readback = matches!(declared, Some(Applied | NotApplied | Partial));
+        let needs_stop = matches!(declared, Some(Applied | NotApplied));
         for &k in &RECEIPT_FIELDS[1..] {
             match k {
                 "attempt_id" => integer(o, k, 1, 64)?,
                 "operation_fence_epoch" | "project_fence_epoch" => integer(o, k, 1, i64::MAX)?,
                 "recorded_at_ms" => integer(o, k, 0, i64::MAX)?,
                 "outcome" => {
-                    if matches!(
-                        outcome(field(o, base, k)?, "/receipt/payload/outcome")?,
-                        Ready | Rejected
-                    ) {
+                    if matches!(declared, None | Some(Ready | Rejected)) {
                         return Err(invalid("/receipt/payload/outcome"));
                     }
                 }
-                "target_revision_after_sha256" | "readback_sha256" | "quiescence_sha256" => {
-                    checked_str(o, base, k, true)?
+                "target_revision_after_sha256" | "readback_sha256" => {
+                    checked_str(o, base, k, !needs_readback)?
                 }
+                "quiescence_sha256" => checked_str(o, base, k, !needs_stop)?,
                 _ => checked_str(o, base, k, false)?,
             }
         }
         let payload = ReceiptPayloadV1::deserialize(raw).map_err(|_| invalid(base))?;
-        if matches!(payload.outcome, Applied | NotApplied | Partial) {
-            if payload.target_revision_after_sha256.is_none() {
-                return Err(invalid("/receipt/payload/target_revision_after_sha256"));
-            }
-            if payload.readback_sha256.is_none() {
-                return Err(invalid("/receipt/payload/readback_sha256"));
-            }
-            if payload.outcome != Partial && payload.quiescence_sha256.is_none() {
-                return Err(invalid("/receipt/payload/quiescence_sha256"));
-            }
-        }
         let sha256 = string(wrapper, "/receipt", "sha256", is_hash)?.to_owned();
         Ok(Self { payload, sha256 })
     }
@@ -484,6 +477,13 @@ impl ExecutionResultV1 {
     pub fn parse(bytes: &[u8]) -> Check<Self> {
         use OutcomeV1::*;
         let v = document(bytes)?;
+        // An explicit receipt version shares the document version stage.
+        // A missing payload or field still fails during the normal shape walk.
+        if let Some(payload) = v.pointer("/receipt/payload").and_then(Value::as_object)
+            && payload.contains_key("schema_version")
+        {
+            version(payload, "/receipt/payload/schema_version")?;
+        }
         let o = closed(
             &v,
             "",
@@ -496,19 +496,13 @@ impl ExecutionResultV1 {
                 "error",
             ],
         )?;
-        checked_str(o, "", "operation_id", true)?;
-        checked_str(o, "", "intent_sha256", true)?;
+        let declared = declared_outcome(o);
+        let nullable = matches!(declared, None | Some(Rejected));
+        checked_str(o, "", "operation_id", nullable)?;
+        checked_str(o, "", "intent_sha256", nullable)?;
         let operation_id = o["operation_id"].as_str().map(String::from);
         let intent_sha256 = o["intent_sha256"].as_str().map(String::from);
-        let outcome = outcome(field(o, "", "outcome")?, "/outcome")?;
-        if outcome != Rejected {
-            if operation_id.is_none() {
-                return Err(invalid("/operation_id"));
-            }
-            if intent_sha256.is_none() {
-                return Err(invalid("/intent_sha256"));
-            }
-        }
+        let outcome = declared.ok_or_else(|| invalid("/outcome"))?;
         let raw = field(o, "", "receipt")?;
         let receipt = if matches!(outcome, Ready | Rejected) {
             if !raw.is_null() {
