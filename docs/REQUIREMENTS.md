@@ -406,4 +406,6 @@ identity digests and legacy CLI behavior stay unchanged.
 
 ## Rough-cut pilot design · M5-02 / #112
 
+An [invalid aggregate](validation/m5-02-rough-cut-beta-v1.md#invalid-tallies) must remain unknown at its step in the decision table. Only integer counts from 0 through 5 and explicit Boolean flags qualify. A malformed follow-up cannot cancel an earlier confirmed stop or incident review.
+
 The [proposed protocol](validation/m5-02-rough-cut-beta-v1.md) preserves individual scores and counts each outcome once. [Boundary tests](../examples/evaluation/m5-02-rough-cut-beta-v1/test_decision_rules.py) separate unknowns, measured zeros, incident review and ordered recommendations. Follow-up distinguishes the actual pack, session endpoints, build and recovery evidence from the plan. A protocol freeze, accepted M3, #109 and #111 are prerequisites for the trial.
