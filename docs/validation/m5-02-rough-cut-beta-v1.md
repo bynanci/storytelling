@@ -178,6 +178,31 @@ Seven additional checks cover the form, both window endpoints, the time cap, the
 - RED. A test model of the three independent rules at `e23b1c5` failed three assertions. With 1 safe completion, 0 returns and no incident, both Stop and Narrow matched. With 3 completions, 2 returns and a contained incident, no rule matched. Both examples assume closed follow-up and no repeated major failure.
 - GREEN. The examples now yield Stop and maintainer review respectively. All five tests passed. The closed grid covers 0–5 completions × 0–5 returns × repeated or not × no incident, contained or uncontained. Of 216 combinations, the original rules had 16 overlaps and 12 gaps. The ordered rules give 120 Stop, 72 Narrow, 12 Continue and 12 maintainer review cases. The test distinguishes an ongoing investigation (`incident_pending`) from review after containment (`maintainer_review`). These are combinations of inputs. They carry no participant counts or outcome probabilities.
 
+<a name="invalid-tallies"></a>
+
+### What if a count or flag is wrong?
+
+Five assigned slots cannot yield six completed sessions. Leave a count
+unknown unless it is an integer from 0 to 5. A Boolean such as `False`
+cannot stand in for a count of zero. A string such as `"false"` cannot
+confirm that follow-up has closed. Require a Boolean for closure and for a
+repeat finding. Treat an invalid field as unknown **when its row is reached**.
+Keep the original entry for review.
+
+- Three safe completions and two returns with a text closure flag leave the
+  decision pending. The same counts with confirmed closure, no repeat and
+  no incident meet the existing Continue threshold.
+- One confirmed safe completion still triggers Stop if the return tally is
+  malformed. An uncontained incident still triggers Stop if the safe count
+  is missing. An investigation still takes priority over an unknown count.
+
+The synthetic model now checks invalid counts, flags and rule precedence.
+Before the fix the five original aggregate tests passed, but adding three
+test methods exposed 26 failing subtests and seven type errors. All eight
+aggregate tests then passed. The full 15-test check also passed with the
+tracked blank form supplied in memory. The original 216 combinations and
+thresholds are unchanged. These checks make no study or release decision.
+
 ## 10. Pre-session and report checklist
 
 Before first session, attach privately or record in the issue: accepted protocol ID/revision/hash; base commit and source/build receipt; host/editor/app/OS versions; pack manifest and key hashes; consent/privacy handling; allocation seed/hash; facilitator/scorer codes; exact timer and interruption fixture; and the maintainer's pre-session acceptance.

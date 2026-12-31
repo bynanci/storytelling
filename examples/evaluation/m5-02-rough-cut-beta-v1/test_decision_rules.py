@@ -11,8 +11,15 @@ from itertools import product
 from pathlib import Path
 
 
+def _slot_count(value):
+    # A five-person count can be unknown. Booleans are integers in Python.
+    return value if type(value) is int and 0 <= value <= 5 else None
+
+
 def _recommend(safe, returns, repeated, critical, *, closed=True):
     """Model section 9 on five-slot counts. None denotes an unknown value."""
+    safe = _slot_count(safe)
+    returns = _slot_count(returns)
     if critical == "uncontained" or (safe is not None and safe <= 1):
         return "stop"
     if critical == "under_review":
@@ -21,11 +28,11 @@ def _recommend(safe, returns, repeated, critical, *, closed=True):
         return "pending"
     if safe == 2 or repeated is True:
         return "narrow"
-    if not closed or returns is None:
+    if closed is not True or returns is None:
         return "pending"
     if returns < 2:
         return "narrow"
-    if repeated is None:
+    if type(repeated) is not bool:
         return "pending"
     if critical == "contained":
         return "maintainer_review"
@@ -81,6 +88,33 @@ class ProposedThresholds(unittest.TestCase):
         self.assertEqual(_recommend(2, None, False, "under_review"), "incident_pending")
         self.assertEqual(_recommend(2, None, False, "none"), "narrow")
         self.assertEqual(_recommend(3, None, True, "none"), "narrow")
+
+    def test_invalid_counts_are_unknown_even_when_they_compare_as_numbers(self):
+        for value in (-1, 6, True, False, 3.0, float("nan"), float("inf"), "3", [], {}):
+            with self.subTest(field="safe", value=value):
+                self.assertEqual(_recommend(value, 2, False, "none"), "pending")
+            with self.subTest(field="returns", value=value):
+                self.assertEqual(_recommend(3, value, False, "none"), "pending")
+
+    def test_only_confirmed_boolean_flags_can_clear_the_last_two_checks(self):
+        for value in ("false", "yes", 0, 1, [], {}, None):
+            with self.subTest(field="repeated", value=value):
+                self.assertEqual(_recommend(3, 2, value, "none"), "pending")
+            with self.subTest(field="closed", value=value):
+                self.assertEqual(_recommend(3, 2, False, "none", closed=value), "pending")
+
+    def test_bad_later_inputs_cannot_hide_a_confirmed_earlier_decision(self):
+        for bad in ("unknown", -2, False, 6):
+            with self.subTest(bad=bad):
+                self.assertEqual(_recommend(bad, bad, bad, "uncontained"), "stop")
+                self.assertEqual(_recommend(1, bad, bad, "under_review"), "stop")
+                self.assertEqual(_recommend(bad, bad, bad, "under_review"), "incident_pending")
+                self.assertEqual(_recommend(2, bad, bad, "none"), "narrow")
+                self.assertEqual(_recommend(3, bad, True, "none"), "narrow")
+                self.assertEqual(_recommend(3, 1, bad, "none"), "narrow")
+                self.assertEqual(_recommend(bad, 0, True, "none"), "pending")
+                self.assertEqual(_recommend(3, bad, False, "contained"), "pending")
+
 
 
 def _return_observed(**facts):
