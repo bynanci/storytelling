@@ -17,6 +17,21 @@
 
 [交接測試](../../examples/typescript-consumer-v1/handoff.test.mjs)比對 CLI、Node 客戶端與 Rust 畫面。舊稿配新提示表、新稿配舊提示表都應以結束碼 1 拒絕，在 `$.document_id` 回報 `narrative.cue.document_mismatch`。讀取端比較宣告的文件識別碼，不會重算 OpenFilm 的快照雜湊或驗證檔案真偽。手動改過的副本仍可能沿用識別碼。
 
+<a name="repeated-shot"></a>
+## 同一段影片在片中出現兩次
+
+剪輯師想用同一個鏡頭前後呼應，製片則想知道第三段到底要不要補拍。
+測試會在暫存資料夾複製一份 `railway/selected.json`，把第一段的剪點改成和第二段一樣。
+這是刻意安排的例子。就算兩段用的是同一個畫面，也得看過影片才能決定合不合適。
+
+兩段都取自 `video-1@1`，從第 0.1 秒開始，到第 0.3 秒前結束。
+請分開保留 `unit-1@1` 和 `unit-2@1`，只在第二段提醒前面用過。
+`unit-3@1` 還沒選畫面，先問剪輯師有沒有合適的鏡頭，再決定要不要補拍。
+
+[OpenFilm 的模擬操作](n10-openfilm-handoff.md#two-uses-of-one-cut)把這段原片分別放在時間軸的第 1 秒和第 2 秒。
+兩段都在片長的 10%、50% 和 90% 處各查一次，六次都找到指定的片段。另有 42 次模擬操作因版本不同、剪輯尚未儲存、時間超出範圍等原因停下來。
+這裡以程式模擬介面和播放器，沒有打開剪輯軟體。照下方指令重跑的是 Storytelling 讀取測試。
+
 ## 在 Storytelling 專案重播
 
 使用專案指定的 Rust 工具鏈與 [Node 設定](../../examples/typescript-consumer-v1/README.md)。最後三個命令使用 POSIX shell。

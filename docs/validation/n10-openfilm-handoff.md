@@ -26,6 +26,38 @@ must exit 1 with `narrative.cue.document_mismatch` at `$.document_id`.
 The reader compares the declared IDs. It does not recompute OpenFilm's snapshot
 hash or authenticate a file. Hand-edited copies can reuse a label.
 
+## Two uses of one cut
+
+A producer wants to keep the same shot in two places, then check
+what is missing from a third beat. Use a temporary copy of `railway/selected.json`.
+Give the first mapping the second mapping's exact source range. Keep the
+two unit references, the video alias and the third unresolved row. The
+copy is for this transfer test only. Its script is synthetic. Matching
+source ranges cannot establish that the picture fits either beat.
+
+The separate OpenFilm comparison used [the exporter](https://github.com/bynanci/open-film/blob/63d6a900e8058012559a47834c2479e22746a94a/packages/exporters/src/storytelling.ts)
+and [its test setup](https://github.com/bynanci/open-film/blob/63d6a900e8058012559a47834c2479e22746a94a/packages/exporters/tests/storytelling.test.ts)
+at `63d6a900e8058012559a47834c2479e22746a94a`
+([license](https://github.com/bynanci/open-film/blob/63d6a900e8058012559a47834c2479e22746a94a/LICENSE) · [notice](https://github.com/bynanci/open-film/blob/63d6a900e8058012559a47834c2479e22746a94a/NOTICE)).
+Use the railway titles and intent, an eight-second asset, two normal-speed
+clips starting at timeline seconds 1 and 2 and a third beat without a clip.
+Both clips start at source second 0.1 and last 0.2 s. The compact object
+matched the temporary input byte for byte. No OpenFilm code was copied
+into this repository.
+
+In a Node 24.24.0 in-memory exercise, the [frame handoff](https://github.com/bynanci/open-film/blob/63d6a900e8058012559a47834c2479e22746a94a/apps/desktop/src/components/StorytellingCoverage.vue#L96-L144)
+and [standard editor navigation](https://github.com/bynanci/open-film/blob/63d6a900e8058012559a47834c2479e22746a94a/apps/desktop/src/components/TimelineEditor.vue#L3217)
+selected the intended clip on six checks at 10%, 50% and 90%. Thirty
+stale-revision, inactive, pending, saving or absent-clip checks and twelve
+out-of-range, nonfinite or busy checks did not request a seek. The exercise
+used stand-ins for the UI state and media calls. It did not run Vue, play a
+video, observe a displayed frame or check a native host.
+
+Use the existing transfer test command below to compare the SDK, CLI and
+handoff report. Both units must keep `video-1@1` and `[1/10, 3/10) s`. Only
+the second row may point back to the first. The third remains the only
+unresolved row. The app cannot decide to schedule a pickup or remove a shot.
+
 ## Replay on a Storytelling checkout
 
 Use the pinned Rust toolchain and [Node setup](../../examples/typescript-consumer-v1/README.md).

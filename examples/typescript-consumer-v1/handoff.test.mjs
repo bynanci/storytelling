@@ -464,3 +464,50 @@ test('each proposed summary agrees with its own read-only SDK observation', asyn
     }
   }
 });
+
+test('a replay keeps both occurrences and leaves the third shot undecided', async (t) => {
+  const directory = mkdtempSync(join(tmpdir(), 'storytelling-replay-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const source = sample('railway/selected.json');
+  const original = readFileSync(source);
+  const input = JSON.parse(original);
+  // Reuse the exact source window. The two unit references must remain distinct.
+  input.mappings[0].source_range = structuredClone(input.mappings[1].source_range);
+  const bytes = Buffer.from(JSON.stringify(input));
+  const file = join(directory, 'reused.json');
+  writeFileSync(file, bytes, { flag: 'wx', mode: 0o600 });
+  const sdk = client();
+  const report = take(await sdk.videoCoverage(bytes));
+  const native = spawnSync(bridge, ['render-video-coverage', '-'], {
+    shell: false, input: bytes, timeout: 15000, encoding: 'utf8',
+  });
+  assert.ifError(native.error);
+  assert.equal(native.status, 0);
+  assert.equal(native.stderr, '');
+  assert.deepEqual(report, JSON.parse(native.stdout));
+  assert.deepEqual(report.mappings, input.mappings);
+  assert.deepEqual(report.selected_unit_refs, input.selected_unit_refs);
+  assert.equal(report.ready_for_planning, false);
+  assert.deepEqual(report.diagnostics, [
+    { code: 'video_coverage.unresolved_required', path: '$.mappings[2]' },
+  ]);
+  const tw = screen(['--zh-tw', '--share', '--coverage', file]);
+  for (const id of ['unit-1', 'unit-2']) {
+    assert.ok(tw.includes(id + '@1  video-1@1  [1/10, 3/10) s'));
+  }
+  assert.equal(tw.match(/選到同一段素材/g)?.length, 1);
+  assert.ok(tw.includes('unit-2@1 和 unit-1@1 選到同一段素材。'));
+  assert.match(tw, /還缺畫面的段落  1\/3/);
+  assert.match(tw, /建議先做  請先看看 unit-3@1 這一段缺哪個鏡頭。/);
+  assert.doesNotMatch(tw, /月台|車門|雨後|reused\.json|no single verifiable/);
+  const en = screen(['--share', '--coverage', file]);
+  assert.match(en, /unit-2@1 uses the same source range as unit-1@1/);
+  assert.ok(tw.includes('先確認有沒有選好代表鏡頭，再決定要不要補拍。'));
+  assert.ok(en.includes('Check the shot selection before scheduling a pickup.'));
+  const done = screen(['--zh-tw', '--share', '--coverage', sample('railway/complete.json')]);
+  assert.doesNotMatch(done, /再決定要不要補拍|選到同一段素材/);
+  const ready = screen(['--share', '--coverage', sample('railway/complete.json')]);
+  assert.doesNotMatch(ready, /scheduling a pickup|uses the same source range/);
+  assert.deepEqual(readFileSync(file), bytes);
+  assert.deepEqual(readFileSync(source), original);
+});

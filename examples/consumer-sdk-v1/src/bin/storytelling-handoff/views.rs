@@ -263,8 +263,12 @@ pub fn coverage(r: &mut Report, bytes: &[u8]) -> Result<()> {
         ));
     } else {
         r.line(lang.text(
-            "Planning blocked · select footage for the missing units",
-            "還不能排鏡頭 · 請先為缺畫面的段落選好素材",
+            "Planning blocked · check the missing shots below",
+            "還不能排鏡頭 · 請查看下方缺畫面的段落",
+        ));
+        r.line(lang.text(
+            "Check the shot selection before scheduling a pickup.",
+            "先確認有沒有選好代表鏡頭，再決定要不要補拍。",
         ));
     }
     let mut missing = 0;

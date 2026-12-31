@@ -126,6 +126,16 @@ For a failed file read, translate only the fixed review roles. Count positions
 after the named option. A saved bundle shifts the other three positions by
 one. Keep the original diagnostic and clear any partial comparison.
 
+## Check the shot selection before a pickup
+
+A producer may be holding a list of gaps while the editor already has
+usable footage. An unresolved row says the export has no selected range for that beat.
+It cannot say whether the team needs to shoot again. Ask the editor to
+check the selected shot. Keep the first unresolved unit at the top of the
+follow-up list even when two earlier rows reuse the same source window.
+The [transfer test](../validation/n10-openfilm-handoff.md#two-uses-of-one-cut)
+keeps both uses and checks a complete export as a control.
+
 ## Rehearsing a missing reply
 
 A team handing off a rough cut needs to see why it should pause even when

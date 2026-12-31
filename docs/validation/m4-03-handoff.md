@@ -216,6 +216,21 @@ All ten positions must identify the role, omit the path and return exit 3
 without a partial comparison. Check the Chinese help against the actual order.
 These are synthetic process checks. No author, workstation or media was observed.
 
+<a name="pickup-check"></a>
+## Check the shot selection before a pickup
+
+The [railway transfer](n10-openfilm-handoff.md#two-uses-of-one-cut)
+keeps the same source window for two distinct beats. At [the test-only
+commit](https://github.com/bynanci/storytelling/actions/runs/52948524287/job/163932062983) (`36d52f3`),
+six existing Node cases passed. The seventh agreed with the SDK and
+the CLI on both mappings and the unresolved third row, then failed on
+the missing Traditional Chinese reminder. The test also checks English,
+a complete export, hidden notes and paths, and unchanged input bytes.
+
+Run `node --test examples/typescript-consumer-v1/handoff.test.mjs` after
+[building both readers and the handoff](n10-openfilm-handoff.md#replay-on-a-storytelling-checkout).
+This synthetic comparison cannot establish whether any footage is usable.
+
 ## Historical walkthroughs
 
 Base [`b01d0aa`](https://github.com/bynanci/storytelling/commit/b01d0aa9e7cf6c2f9147733c1fe33f12ce6348be).
