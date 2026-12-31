@@ -96,6 +96,12 @@ one frame of the street. A new picture window also changes the narration
 pair. Download [both files together](../../docs/validation/n10-openfilm-handoff.md)
 even if the words did not change. Review the original text before sharing.
 
+What if two beats use the same detail shot?
+[Keep both uses](../../docs/validation/n10-openfilm-handoff.md#two-uses-of-one-cut)
+if the repetition is intentional. For a missing street shot, first check
+whether the editor has selected it. If a usable shot is already in the bin,
+select it and export again before putting the street on the pickup list.
+
 <a name="draft-handoff"></a>
 
 ### A draft and a missing shot need different fixes
