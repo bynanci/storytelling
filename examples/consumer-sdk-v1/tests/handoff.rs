@@ -768,7 +768,7 @@ fn market_recap_reports_the_missed_target_and_why_interview_was_skipped() {
     let text = inspect(&["--plan".as_ref(), input.as_os_str()], 0);
     assert_eq!(
         first_step(&text),
-        "Compare the 13 s cut with the 15 s target."
+        "The 13 s cut is 2 s short of the 15 s target."
     );
     for fact in [
         "hands  [2/1, 10/1) s",
@@ -792,6 +792,7 @@ fn market_recap_reports_the_missed_target_and_why_interview_was_skipped() {
         "{text}"
     );
     assert!(text.contains("Skipped  interview  not-needed"), "{text}");
+    assert_eq!(first_step(&text), "The 8 s cut is 1 s over the 7 s target.");
 }
 
 #[test]
@@ -1155,7 +1156,7 @@ fn a_fractional_target_stays_exact_in_the_first_step() {
     );
     assert_eq!(
         first_step(&report),
-        "這版長 13 秒，請和目標片長 29/2 秒比一下。"
+        "這版長 13 秒，離 14.5 秒的目標還差 1.5 秒。"
     );
     assert!(report.contains("總長  13/1 s") && report.contains("未達目標  29/2 s"));
 }
@@ -1601,4 +1602,93 @@ fn matching_requires_the_same_asset_and_both_exact_endpoints() {
     let report = inspect(&["--coverage".as_ref(), file.as_os_str()], 1);
     assert!(report.contains("video_coverage.stale_asset_revision"));
     assert!(!report.contains("same source range") && !report.contains("Planning ready"));
+}
+
+#[test]
+fn the_target_gap_is_exact_and_does_not_force_an_edit() {
+    let dir = Workspace::new();
+    let input = root("examples/consumer-sdk-v1/scenarios/market-recap.json");
+    let mut request: serde_json::Value = serde_json::from_slice(&fs::read(input).unwrap()).unwrap();
+    let cases = [
+        ("15", "1", "這版長 13 秒，離 15 秒的目標還差 2 秒。"),
+        ("7", "1", "這版長 8 秒，比 7 秒的目標多了 1 秒。"),
+        ("40", "3", "這版長 13 秒，離 40/3 秒的目標還差 1/3 秒。"),
+        ("7999", "1000", "這版長 8 秒，比 7.999 秒的目標多了 0.001 秒。"),
+        (
+            "1300000000000000001",
+            "100000000000000000",
+            "這版長 13 秒，離 1300000000000000001/100000000000000000 秒的目標還差 1/100000000000000000 秒。",
+        ),
+    ];
+    for (num, den, expected) in cases {
+        request["brief"]["preferences"]["target_duration"] =
+            serde_json::json!({"numerator":num,"denominator":den});
+        let file = dir.write("target", serde_json::to_vec(&request).unwrap());
+        let report = inspect(
+            &[
+                "--zh-tw".as_ref(),
+                "--share".as_ref(),
+                "--plan".as_ref(),
+                file.as_os_str(),
+            ],
+            0,
+        );
+        assert_eq!(first_step(&report), expected);
+        assert!(report.contains(&format!("{num}/{den} s")));
+        assert!(report.contains("hands  [2/1, 10/1) s"));
+        assert!(!report.contains("補拍") && !report.contains("刪掉"));
+    }
+}
+
+#[test]
+fn a_fractional_cut_keeps_its_ranges_and_yields_to_missing_footage() {
+    let dir = Workspace::new();
+    let input = root("examples/consumer-sdk-v1/scenarios/market-recap.json");
+    let mut request: serde_json::Value = serde_json::from_slice(&fs::read(input).unwrap()).unwrap();
+    request["brief"]["preferences"]["target_duration"] =
+        serde_json::json!({"numerator":"35","denominator":"4"});
+    request["candidates"][0]["source_range"]["end"] =
+        serde_json::json!({"numerator":"21","denominator":"2"});
+    request["max_shots"] = 1.into();
+    let file = dir.write("single", serde_json::to_vec(&request).unwrap());
+    let report = inspect(&["--plan".as_ref(), file.as_os_str()], 0);
+    assert_eq!(
+        first_step(&report),
+        "The 8.5 s cut is 0.25 s short of the 8.75 s target."
+    );
+    assert!(report.contains("hands  [2/1, 21/2) s"));
+    assert!(report.contains("Total  17/2 s") && report.contains("Below target  35/4 s"));
+    let coverage = root("examples/consumer-sdk-v1/scenarios/workshop.json");
+    let both = inspect(
+        &[
+            "--zh-tw".as_ref(),
+            "--plan".as_ref(),
+            file.as_os_str(),
+            "--coverage".as_ref(),
+            coverage.as_os_str(),
+        ],
+        0,
+    );
+    assert_eq!(first_step(&both), "請先看看 oven@1 這一段缺哪個鏡頭。");
+    assert!(both.contains("請確認片長  未達目標  35/4 s · 還差 0.25 秒"));
+}
+
+#[test]
+fn meeting_or_omitting_a_target_needs_no_duration_check() {
+    let dir = Workspace::new();
+    let input = root("examples/consumer-sdk-v1/scenarios/market-recap.json");
+    let mut request: serde_json::Value = serde_json::from_slice(&fs::read(input).unwrap()).unwrap();
+    request["brief"]["preferences"]["target_duration"]["numerator"] = "13".into();
+    let file = dir.write("met", serde_json::to_vec(&request).unwrap());
+    let met = inspect(&["--plan".as_ref(), file.as_os_str()], 0);
+    assert!(met.contains("Target met  13/1 s"));
+    let prefs = request["brief"]["preferences"].as_object_mut().unwrap();
+    prefs.remove("target_duration");
+    let file = dir.write("absent", serde_json::to_vec(&request).unwrap());
+    let absent = inspect(&["--plan".as_ref(), file.as_os_str()], 0);
+    assert!(!absent.contains("Target met"));
+    for report in [&met, &absent] {
+        assert!(report.contains("Total  13/1 s"));
+        assert!(!report.contains("Next step") && !report.contains("Check duration"));
+    }
 }
