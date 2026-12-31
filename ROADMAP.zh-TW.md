@@ -4,7 +4,7 @@
 
 Storytelling 的第一個跨媒體目標是讓作者能改稿。試想一張活動通知改了日期。作者應能找出受影響的口述稿和海報，也能保留單一版本的構圖選擇。[設計依據與使用情境](docs/WHY_STORYTELLING.zh-TW.md)
 
-請從 [#114 產品化追蹤表](https://github.com/bynanci/storytelling/issues/114)查看目前的依賴關係與待決事項。2026-11-17 的 [#107 唯讀 SDK 驗收紀錄](docs/validation/sdk-acceptance-2026-11-17.zh-TW.md)保留當時的十五項門檻。
+最新進度和待決事項請看 [#114](https://github.com/bynanci/storytelling/issues/114)。[唯讀 SDK 驗收紀錄](docs/validation/sdk-acceptance-2026-11-17.zh-TW.md)列出 #107 結案當天（2026-11-17）還有哪些工作，共 15 項。
 
 <a id="product-objective"></a>
 
@@ -23,7 +23,7 @@ Skill 可以獨立安裝。目前套件版本為 `0.1.0-dev.0`。使用者可從
 
 <a id="cross-media-narrative-roadmap"></a>
 
-N10-06A／#129 的[精確時間輸入輔助](docs/adr/0012-draft-exact-video-range-input.md)已由 [PR #130](https://github.com/bynanci/storytelling/pull/130) 以 `125e5b1` 合併。最終 head `b63552e` 與合併後 main 六項 CI 均通過；[驗證紀錄](docs/validation/n10-06a-exact-input.md)保留原 draft-only G2 決定及 RED／GREEN。[B/C/D 提案／檢查表](docs/validation/continuation-2026-11-14.md)也已納入 main，各自的技術 G2、實作及證據門檻仍待完成。獨立作者／媒體／Host 驗收及 G5 維持分開。
+拍攝者可以用秒數或影格標記畫面的起點和終點。[草稿輸入工具 N10-06A](docs/adr/0012-draft-exact-video-range-input.md) 已在 [PR #130](https://github.com/bynanci/storytelling/pull/130) 合併為 `125e5b1`。送審版本 `b63552e` 和合併後的主分支各通過六項檢查。[驗證紀錄](docs/validation/n10-06a-exact-input.md)保留了草稿格式的決議和修正前後的測試結果。#129 的 [B、C、D 提案與檢查表](docs/validation/continuation-2026-11-14.md)也已合併。預先提示輸入錯誤、核對實際檔案和剪輯前的演練仍須分別審查。獨立作者試用、媒體核對、實機測試與 G5 各自驗收。
 
 ## 跨媒體敘事的開發順序
 
@@ -50,8 +50,8 @@ N10-06A／#129 的[精確時間輸入輔助](docs/adr/0012-draft-exact-video-ran
 | M1 影片交接 | 限定格式的匯入與 OTIO 匯出已採納。M1-03 已在 Linux 驗證 25 fps 純畫面專案。 | FilmCraft 已實測匯入、CPU 預覽、讀回、存檔與重開。音訊、其他設定與人工驗收仍待測。 |
 | M2 鏡頭規劃 | 限定範圍的條件稽核、固定區間規劃與執行結果比對已採納。完整求解器仍待開發。 | 相同輸入須能重現結果。硬性條件無法滿足時，應指出衝突。 |
 | M3 審閱與執行 | P1 審閱、P2 唯讀交接與 M3-02 操作日誌已採納。M3-03 已有隔離測試。[#106 的六項實機檢查](docs/validation/m3-07-filmcraft/README.zh-TW.md)與正式執行器仍待驗收。 | 核對授權、提案、成品與操作擁有者。部分完成或結果不明時，需從日誌和實際專案復原。 |
-| M4 用戶端 | #107 唯讀 Rust SDK 已驗收。[#108 Node 用戶端](examples/typescript-consumer-v1/README.zh-TW.md)採用 #151 的本機程序協定。[#109 唯讀介面](docs/proposals/m4-03-readonly-reference/README.zh-TW.md)可獨立使用 Rust。 | 正式寫入須先通過 #103–#106，並限定單一寫入者。#110 MCP 為選配。 |
-| M5 測試版 | M5-02／#112 仍受阻於 #109、#111 及已接受的 M3 執行／復原流程。[前瞻式 v1 規程](docs/validation/m5-02-rough-cut-beta-v1.zh-TW.md)僅為設計，Beta 尚未開始。 | 使用結果、實測平台組合與安裝證據。 |
+| M4 用戶端 | #107 的唯讀 Rust SDK 和 [#108 的 Node 工具](examples/typescript-consumer-v1/README.zh-TW.md)都已通過唯讀驗收。[#109 原型](docs/proposals/m4-03-readonly-reference/README.zh-TW.md)也可以只用 Rust 執行。 | 要讓工具寫入專案，須先通過 #103–#106，並確保同一時間只有一方能寫入。#110 的 MCP 介面可另外選用。 |
+| M5 試用 | 等 #109 和 #111 完成，並驗收 M3 的執行和復原流程，才能開始 #112 的試用。目前只備妥[試用計畫](docs/validation/m5-02-rough-cut-beta-v1.zh-TW.md)。 | 保留實際使用結果、受測的軟體與作業系統版本，以及安裝紀錄。 |
 | v1.0 穩定版 | 尚未排定。 | 採納公開契約、遷移方式、安全、復原及相容性驗收結果。 |
 
 [#109 Rust 交接原型](examples/consumer-sdk-v1/HANDOFF.zh-TW.md)已在 #170 合併。原型交付無需等待真人試用，尚無獨立作者觀察。[#110 選用工具提案](docs/proposals/m4-04-readonly-tools/README.zh-TW.md)只對照公開唯讀介面，G2 仍待決定。正式執行取決於 #103–#106 的驗收結果。
@@ -65,8 +65,8 @@ N10-06A／#129 的[精確時間輸入輔助](docs/adr/0012-draft-exact-video-ran
 | M1-01 → M1-02 → M1-03 | 接續 M0。驗證限定格式的交接後，才執行編輯器測試。 |
 | M2-01 → M2-02 → M2-03 | M2-01 接續 M1-01。需求與測試素材可先準備。 |
 | M3-01/P1 → P2 → M3-02 → M3-03 | P1 需要 M1-03 與 M2-02。P2 將選定提案交給唯讀 OTIO 審閱流程。 |
-| M3-04／#103 → #104 → #105 → #106 | [Execution V1](docs/migration/EXECUTION_CONTRACT_V1.zh-TW.md)已由 [PR #117](https://github.com/bynanci/storytelling/pull/117) 以 `a23a290` 合併為提案文件。[W01 純驗證](docs/validation/m3-04-w01.zh-TW.md)已實作。#103 最終契約另審，通過後才能進入 #104。復原和實機驗收各自進行。 |
-| M4 → M5 → v1.0 | 唯讀 SDK 不必等待正式 M3；execution／one-writer app、第二宿主、Beta 與 RC 仍依 #103–#106／#109／#111–#113 的實際驗收順序。 |
+| M3-04／#103 → #104 → #105 → #106 | [PR #117](https://github.com/bynanci/storytelling/pull/117) 合併了[執行契約提案](docs/migration/EXECUTION_CONTRACT_V1.zh-TW.md)（`a23a290`）。[#172](https://github.com/bynanci/storytelling/pull/172) 合併了 [W01 的資料核對與測試](docs/validation/m3-04-w01.zh-TW.md)（`c51a64d`）。即使收據核對無誤，也還需要剪輯授權。維護者通過 #103 最終契約後，才能開始 #104。復原和實機測試另行驗收。 |
+| M4 → M5 → v1.0 | 目前就能用唯讀工具核對資料。等 #103–#106 驗收後，先在 #109 確認同一時間只有一方能寫入，再依序測試第二套剪輯軟體（#111）、邀請獨立使用者試用（#112），最後整理候選版的驗收資料（#113）。是否發布另行決定。 |
 
 [P2 契約](docs/migration/PLANNER_OTIO_REVIEW_V1.md)及 [M3-02 日誌](https://github.com/bynanci/storytelling/pull/56)已納入主分支。[M3-03 隔離測試](docs/validation/m3-03-filmcraft-execution.md)重現了編輯器執行成功、呼叫端卻未收到回覆的情況。逾時後須先讀回專案。若操作仍可能執行，或讀回結果不明，應停止重送。
 
@@ -103,4 +103,4 @@ N10-06A／#129 的[精確時間輸入輔助](docs/adr/0012-draft-exact-video-ran
 ## Gemini R1技能評估紀錄（SK-EVAL-R1）
 
 [40案模型評分報告與視覺化](docs/research/evaluations/2026-11-13-gemini-r1/README.zh-TW.md)保存原始數值、來源勘誤與宣告分組限制。這是W4/W6的診斷觀察，不新增已驗收需求、真人結果或完成的技能改善。
-沿用[#115](https://github.com/bynanci/storytelling/issues/115)總追蹤。[SK-E01／#118](https://github.com/bynanci/storytelling/issues/118)已合併交付[離線紀錄與盲測流程](docs/research/evaluations/sk-e01/README.zh-TW.md)。[SK-E02／#119](https://github.com/bynanci/storytelling/issues/119)已建立評估專用的[證據計畫、裁定與資料包勘誤契約](docs/research/evaluations/sk-e02/README.zh-TW.md)；合成驗證不會補上 R1 來源脈絡，也不是新的評估結果。[SK-E03／#120](https://github.com/bynanci/storytelling/issues/120)、[SK-E04／#121](https://github.com/bynanci/storytelling/issues/121)及[SK-E05／#122](https://github.com/bynanci/storytelling/issues/122)仍是獨立後續工作。既有N與M驗收、#54處置及#112真人門檻維持各自證據範圍。
+評測進度請看 [#115](https://github.com/bynanci/storytelling/issues/115)。[SK-E01／#118](https://github.com/bynanci/storytelling/issues/118) 提供[離線紀錄與盲測流程](docs/research/evaluations/sk-e01/README.zh-TW.md)。[SK-E02／#119](https://github.com/bynanci/storytelling/issues/119) 說明[如何留存證據、處理歧見和更正資料](docs/research/evaluations/sk-e02/README.zh-TW.md)。[SK-E03／#120](https://github.com/bynanci/storytelling/issues/120) 已完成模擬練習。[SK-E04／#121](https://github.com/bynanci/storytelling/issues/121) 已交付評分流程和分析工具，議題已結案。原始資料仍不齊全，還無法重跑 R1 評分。[SK-E05／#122](https://github.com/bynanci/storytelling/issues/122) 要先取得符合條件的先導研究結果，訂好研究計畫後才能用未看過的案例測試。N、M 系列任務和 #54 維持原有決議。真人試用由 #112 另行記錄。
