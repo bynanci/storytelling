@@ -90,6 +90,30 @@ the first unit and no action. Adjacent, partially overlapping, near-equal
 and other-asset ranges must stay distinct. A stale revision still fails
 before a coverage report is shown. These checks use synthetic declarations.
 
+<a name="shot-conflicts"></a>
+
+## When the same shot is required and excluded
+
+M4-R03.2/5 · #109 · 2026-12-31 · [English](../../examples/consumer-sdk-v1/HANDOFF.md#shot-conflicts) · [繁體中文](../../examples/consumer-sdk-v1/HANDOFF.zh-TW.md#shot-conflicts)
+
+A producer has selected `opening` by hand, but the exclusion list also
+contains it. [Before the change](https://github.com/bynanci/storytelling/actions/runs/52961954066/job/163976693127)
+the Linux process test compiled and failed on the generic next step
+`選鏡條件互相衝突，請先決定要保留哪一項。`. The report already showed the
+correct ID and path lower down. The test expects
+`請先確認 opening 要保留還是排除。`. The separate formatting check requested
+line wrapping in the new test. Its expectations remain the same.
+
+Run `cargo test --manifest-path examples/consumer-sdk-v1/Cargo.toml --locked --test handoff`.
+The synthetic cases cover the overlapping lists, an unknown ID in an
+exclusion alongside two other conflicts, and two- and three-shot cycles.
+Check both ordinary and share output for the SDK order, IDs and paths, the
+independent missing shot, exit 1 and unchanged files. Never infer that an
+unknown ID means a file is missing. The resolved example expects a plan
+and exit 0. No choice, score, SDK response, edit or permission changes.
+See the pull request and merged revision for hosted results. No participant
+trial or editor connection is involved.
+
 ## Local verification
 
 - The standalone manifest passed `cargo fmt --check`, Clippy with all targets

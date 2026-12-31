@@ -73,6 +73,25 @@ fn review_file(role: &str) -> Option<String> {
     ))
 }
 
+fn conflict_step(rows: &[Value]) -> Option<String> {
+    let row = rows.first()?;
+    let ids = row["asset_ids"].as_array()?;
+    let first = ids.first()?.as_str()?;
+    match row["kind"].as_str()? {
+        "unknown-asset" => Some(format!("素材清單裡找不到 {first}，請先核對編號。")),
+        "required-excluded" => Some(format!("請先確認 {first} 要保留還是排除。")),
+        "order-cycle" if ids.len() == 2 => {
+            let second = ids[1].as_str()?;
+            Some(format!("請先確認 {first} 和 {second} 哪個鏡頭要排在前面。"))
+        }
+        "order-cycle" if ids.len() > 2 => Some(format!(
+            "請從 {first} 開始，逐一核對這 {} 個鏡頭的先後順序。",
+            ids.len()
+        )),
+        _ => None,
+    }
+}
+
 impl Report {
     pub fn new(lang: Language, share: bool) -> Self {
         let mut report = Self {
@@ -183,6 +202,19 @@ No receipt · Readback unavailable · Recovery unavailable",
         // Never leave a partial result visible after a failed comparison.
         self.text.truncate(start);
         self.pending.truncate(previous);
+        // Keep the SDK's order for both the first suggestion and the full list.
+        let details = match &error {
+            Failure::Rejected(e) if e.code() == "planner.brief_conflict" => e
+                .source_details_json()
+                .ok()
+                .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok()),
+            _ => None,
+        };
+        let rows = details
+            .as_ref()
+            .and_then(|v| v["conflicts"].as_array())
+            .map(Vec::as_slice)
+            .unwrap_or_default();
         let step = match &error {
             // The role is supplied by the caller. Never display a local path.
             Failure::Read(role) => match self.lang {
@@ -215,13 +247,11 @@ No receipt · Readback unavailable · Recovery unavailable",
                     "請對照原始匯出檔，確認提案版本和選鏡資料。",
                 )
                 .into(),
-            Failure::Rejected(e) if e.code() == "planner.brief_conflict" => self
-                .lang
-                .text(
-                    "Resolve the conflicting selections in the brief.",
-                    "選鏡條件互相衝突，請先決定要保留哪一項。",
-                )
-                .into(),
+            Failure::Rejected(e) if e.code() == "planner.brief_conflict" => match self.lang {
+                Language::English => "Resolve the conflicting selections in the brief.".into(),
+                Language::Chinese => conflict_step(rows)
+                    .unwrap_or_else(|| "選鏡條件互相衝突，請先決定要保留哪一項。".into()),
+            },
             Failure::Rejected(e) if e.code() == "review.context_missing_capability" => self
                 .lang
                 .text(
@@ -278,34 +308,37 @@ No receipt · Readback unavailable · Recovery unavailable",
                     None => self.line(error.code()),
                 }
                 if error.code() == "planner.brief_conflict" {
-                    self.conflicts(&error);
+                    self.conflicts(rows);
                 }
             }
         }
     }
 
-    fn conflicts(&mut self, error: &SdkErrorV1) {
+    fn conflicts(&mut self, rows: &[Value]) {
         self.line(self.lang.text(
             "Reconcile the brief's conflicting selections before planning again.",
             "請先處理下列衝突，再重新選鏡頭。",
         ));
         // Show only typed SDK conflict identifiers, never input JSON or free-form errors.
-        if let Ok(bytes) = error.source_details_json()
-            && let Ok(details) = serde_json::from_slice::<Value>(&bytes)
-            && let Some(rows) = details["conflicts"].as_array()
-        {
-            for row in rows {
-                if let (Some(kind), Some(path), Some(ids)) = (
-                    row["kind"].as_str(),
-                    row["path"].as_str(),
-                    row["asset_ids"].as_array(),
-                ) {
-                    let assets = ids
-                        .iter()
-                        .filter_map(Value::as_str)
-                        .collect::<Vec<_>>()
-                        .join(", ");
-                    self.line(&format!("  {kind}  {assets}  {path}"));
+        for row in rows {
+            if let (Some(kind), Some(path), Some(ids)) = (
+                row["kind"].as_str(),
+                row["path"].as_str(),
+                row["asset_ids"].as_array(),
+            ) {
+                let assets = ids
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                self.line(&format!("  {kind}  {assets}  {path}"));
+                if let Language::Chinese = self.lang {
+                    self.line(match kind {
+                        "unknown-asset" => "    請對照素材清單，確認編號是否正確。",
+                        "required-excluded" => "    這段素材同時出現在必選和排除清單裡。",
+                        "order-cycle" => "    照這個順序排，最後又得繞回第一個鏡頭。",
+                        _ => continue,
+                    });
                 }
             }
         }

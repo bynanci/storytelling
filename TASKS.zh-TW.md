@@ -125,6 +125,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 - [x] **M4-R03.5 · 片長差多少。** [市集短片](examples/consumer-sdk-v1/HANDOFF.zh-TW.md#duration-gap)會列出比目標多了幾秒或還差幾秒。保留原本選的鏡頭，有缺畫面的段落仍先處理。詳見[測試紀錄](docs/validation/m4-03-handoff.md#duration-gap)。
 - [x] **M4-R03.5 · 現在還要核對什麼？** [社區報導](examples/consumer-sdk-v1/HANDOFF.zh-TW.md#source-check)把先前的決定和現在要核對的來源分開列。審查時若讀不到檔案，繁中提示會指出該檢查第幾個檔案。詳見[測試紀錄](docs/validation/m4-03-handoff.md#source-check)。
 - [x] **M4-R03.5 · 先選片，再決定要不要補拍。** [同一段影片用了兩次](docs/validation/n10-openfilm-handoff.zh-TW.md#repeated-shot)，SDK 和命令列都保留兩筆紀錄。交接時只在第二次出現時提醒，仍請剪輯師先檢查缺畫面的第三段。詳見[測試紀錄](docs/validation/m4-03-handoff.md#pickup-check)。
+- [x] **M4-R03.2/5 · [選鏡條件互相衝突時，先查哪裡？](examples/consumer-sdk-v1/HANDOFF.zh-TW.md#shot-conflicts)** 繁中提示會說明是找不到素材編號、同一段同時列為必選和排除，還是鏡頭順序排不出來。保留每一筆診斷、其他段落缺少畫面的提示和原本的結束碼。[測試紀錄](docs/validation/m4-03-handoff.md#shot-conflicts)
 - [ ] **M4-R03／#109 後續。**[原型決定](docs/adr/0015-read-only-handoff.md)涵蓋本機唯讀與明確選檔。使用者已指定原型不必等待真人試用。[獨立作者觀察](docs/proposals/m4-03-readonly-reference/acceptance.md#future-author-observation)尚未進行。正式執行及復原仍待 #103–#106 驗收。
 
 每張工程票的優先序、依賴與驗收條件見[逐項工程清單](docs/delivery/VIDEO_TASK_HISTORY.md#next-actionable-work)。現有範圍不包含完整剪輯器、編解碼器、特效引擎或任意外掛。新增功能時，先說明哪一項使用情境受阻。

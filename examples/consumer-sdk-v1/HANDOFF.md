@@ -175,8 +175,22 @@ detail still shows `29/2 s`. The prompt uses a decimal only when it fits
 exactly in three places, so a third of a second stays `1/3`. If another
 item comes first, look for the difference under **Check duration**.
 
-The second command deliberately exits 1. The brief both selects and excludes
-`opening`. Resolve that choice at its source. This input yields no proposal.
+<a name="shot-conflicts"></a>
+
+### Which shot choice needs attention?
+
+The second command exits 1. The editor chose `opening` by hand, but
+the brief also excludes it. The path `$.brief.manual_selected_asset_ids[1]`
+points to the second manual choice. Check both lists with the editor before
+changing either one. No plan is produced.
+
+With `--zh-tw`, the first suggestion names the decision to revisit.
+An unknown ID means the label is absent from the declared list. It says
+nothing about a missing file. If the editor asked for detail before opening
+and then specified the reverse order, agree on which shot comes first.
+A longer cycle needs a check of the whole sequence. All original conflict
+rows stay visible, even with `--share`. A separate coverage gap remains open.
+Check the asset IDs before passing the report on.
 
 <a name="source-check"></a>
 

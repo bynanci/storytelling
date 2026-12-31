@@ -440,6 +440,8 @@ M0、M1-01 與限定範圍的 M2-01 稽核只支援前兩項。
 
 **M4-R03.5 · 決定補拍前先查選片結果。** 必要段落還缺畫面時，請剪輯師先確認有沒有選好代表鏡頭。即使其他段落重複用到同一個鏡頭，也要指出哪一段還缺畫面。畫面都選好了就不該提示補拍。[兩種讀取方式](validation/n10-openfilm-handoff.zh-TW.md#repeated-shot)要用同一份輸入，保留所有對照紀錄、第一個缺畫面的段落和原始診斷訊息。
 
+**M4-R03.2/5 · [選鏡衝突](../examples/consumer-sdk-v1/HANDOFF.zh-TW.md#shot-conflicts)。** 繁中提示須指出第一筆衝突涉及哪些素材。分清楚編號不在清單裡、同時必選又排除，以及鏡頭順序互相矛盾三種情況。保留每筆診斷的代碼、素材編號、欄位位置和原始順序。其他段落缺畫面時仍要提醒。選鏡條件有衝突時回傳結束碼 1，不得替使用者改選。
+
 **M4-R03.5 · 繁中交接提示。** [交接工具](../examples/consumer-sdk-v1/HANDOFF.zh-TW.md#draft-handoff)須分清楚檔案讀不進來、還沒選鏡頭、審查已過期，以及尚未取得剪輯授權等情況。版本欄位不合格式時，只能提示如何取得 V1 檔案。不得假定收到的是草稿、替使用者轉檔，或改寫 SDK 診斷。[測試](../examples/consumer-sdk-v1/tests/handoff.rs)須保留兩種幀率的精確剪點和未選的鏡頭。
 
 [ADR 0015](adr/0015-read-only-handoff.md) 定義[命令入口](../examples/consumer-sdk-v1/src/bin/storytelling-handoff/main.rs)。M4-R03.1–4 要求分開顯示來源、修訂影響、素材缺漏與規劃結果，審查時保留原始回應，說明執行限制並保護檔案路徑。M4-R03.5 的[獨立歷史示範](validation/m4-03-handoff.md#historical-walkthroughs)涵蓋匯入成功、回覆遺失與後續回讀。另區分 [RO-01–07 程序測試](../examples/consumer-sdk-v1/tests/handoff.rs)和獨立作者觀察。詳見[驗證紀錄與待補證據](validation/m4-03-handoff.md)。[兩位剪輯師的演練](validation/m4-03-handoff.md#two-editors)分開顯示遭拒的新請求及結果不明的原始嘗試。
