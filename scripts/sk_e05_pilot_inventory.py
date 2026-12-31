@@ -64,6 +64,11 @@ def compare_inventory(inventory, record):
         plan = expected.get(case["case_id"])
         if plan is None or plan["shared_inputs"] != case["shared_inputs"]:
             raise RecordError("case or shared inputs differ from the frozen inventory")
+        # Blank labels can agree across both copies without identifying anything.
+        # Preserve every nonblank value exactly, including surrounding whitespace.
+        model = case["shared_inputs"]["model"]
+        if any(not model[field].strip() for field in ("provider", "model_id", "model_revision")):
+            raise RecordError("missing model identity")
         slots = _index(plan["slots"], {"run_id", "replicate_id", "order"}, "run_id")
         if len(slots) != len(case["runs"]):
             raise RecordError("unexpected or missing scheduled slot")
@@ -72,8 +77,13 @@ def compare_inventory(inventory, record):
             if (slot is None or slot["replicate_id"] != run["replicate_id"]
                     or slot["order"] != run["order"]):
                 raise RecordError("run, replicate or presentation order changed")
-            if run["judge_context_id"] is not None:
-                contexts[run["judge_context_id"]] += 1
+            if not run["replicate_id"].strip():
+                raise RecordError("missing replicate label")
+            context = run["judge_context_id"]
+            if context is not None:
+                if not context.strip():
+                    raise RecordError("missing judge context label")
+                contexts[context] += 1
 
     # A repeated label across cases needs inspection. The metadata cannot
     # establish whether contexts were fresh, even if all labels were distinct.
