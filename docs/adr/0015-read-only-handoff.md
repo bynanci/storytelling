@@ -99,6 +99,19 @@ and planning decision. A shared hint uses the same visible unit IDs. It
 never quotes notes or compares inputs across reports. The client cannot
 judge frame identity, partial overlaps or editorial intent.
 
+## Duration differences
+
+Use the common clock already reported by the planner. Scale only validated
+times with denominators that divide its rate. Subtract in unsigned ticks,
+reduce the result and show a decimal only when the fraction is exact within
+three places. Scale only the fractional remainder to avoid overflow. Retain
+the original fractions below the prompt. A future unsupported clock falls
+back to the two exact times without claiming a difference.
+
+A target is a preference. Its difference belongs in the duration item,
+even when another suggestion takes priority. The report never prescribes
+filler, dropping a shot or exceeding a hard limit.
+
 ## Rehearsing a missing reply
 
 A team handing off a rough cut needs to see why it should pause even when

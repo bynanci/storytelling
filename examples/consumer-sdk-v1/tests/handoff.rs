@@ -1613,7 +1613,11 @@ fn the_target_gap_is_exact_and_does_not_force_an_edit() {
         ("15", "1", "這版長 13 秒，離 15 秒的目標還差 2 秒。"),
         ("7", "1", "這版長 8 秒，比 7 秒的目標多了 1 秒。"),
         ("40", "3", "這版長 13 秒，離 40/3 秒的目標還差 1/3 秒。"),
-        ("7999", "1000", "這版長 8 秒，比 7.999 秒的目標多了 0.001 秒。"),
+        (
+            "7999",
+            "1000",
+            "這版長 8 秒，比 7.999 秒的目標多了 0.001 秒。",
+        ),
         (
             "1300000000000000001",
             "100000000000000000",
@@ -1691,4 +1695,25 @@ fn meeting_or_omitting_a_target_needs_no_duration_check() {
         assert!(report.contains("Total  13/1 s"));
         assert!(!report.contains("Next step") && !report.contains("Check duration"));
     }
+}
+
+#[test]
+fn a_long_cut_scales_the_remainder_without_overflow() {
+    let dir = Workspace::new();
+    let input = root("examples/consumer-sdk-v1/scenarios/market-recap.json");
+    let mut request: serde_json::Value = serde_json::from_slice(&fs::read(input).unwrap()).unwrap();
+    let maximum = serde_json::json!({"numerator":"3689348814741910323","denominator":"200"});
+    request["brief"]["preferences"]["target_duration"] =
+        serde_json::json!({"numerator":"1","denominator":"1000"});
+    request["max_duration"] = maximum.clone();
+    request["candidates"][0]["duration"] = maximum.clone();
+    request["candidates"][0]["source_range"]["start"]["numerator"] = "0".into();
+    request["candidates"][0]["source_range"]["end"] = maximum;
+    let file = dir.write("long", serde_json::to_vec(&request).unwrap());
+    let report = inspect(&["--plan".as_ref(), file.as_os_str()], 0);
+    assert_eq!(
+        first_step(&report),
+        "The 18446744073709551.615 s cut is 18446744073709551.614 s over the 0.001 s target."
+    );
+    assert!(report.contains("Total  3689348814741910323/200 s"));
 }

@@ -177,6 +177,25 @@ without a model trial, participant observation, time-saved claim or editor
 access. Revert the presentation, guidance and tests together to restore the
 previous defaults. No persisted data, SDK API or wire format changes.
 
+<a name="duration-gap"></a>
+
+## Duration of the market recap
+
+[Before the change](https://github.com/bynanci/storytelling/actions/runs/52935646361/job/163889077188)
+at `ceef58e`, 43 handoff cases passed and four failed on the old English
+and Chinese comparison prompts. In particular, the client printed `17/2`
+and `35/4` without giving the quarter-second shortfall. The
+[format check](https://github.com/bynanci/storytelling/actions/runs/52935646361/job/163889076803)
+also requested a multiline tuple for the millisecond case.
+
+Run `cargo test --manifest-path examples/consumer-sdk-v1/Cargo.toml --locked --test handoff`.
+The [market example](../../examples/consumer-sdk-v1/HANDOFF.md#duration-gap)
+and its synthetic variations check both directions, a fractional cut and
+target, exact decimal and non-decimal gaps, and a gap smaller than one
+millisecond. The large-cut case exercises a total of `u64::MAX` ticks.
+Missing footage stays first. Absent and met targets add no duration item.
+None of these examples tests a player's clock, native media or a person.
+
 ## Historical walkthroughs
 
 Base [`b01d0aa`](https://github.com/bynanci/storytelling/commit/b01d0aa9e7cf6c2f9147733c1fe33f12ce6348be).
