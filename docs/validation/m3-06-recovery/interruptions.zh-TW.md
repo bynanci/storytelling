@@ -54,6 +54,16 @@
 
 2026-12-28 的 Linux [dbc3249](https://github.com/bynanci/storytelling/actions/runs/52220220688/job/161484149988) 重現三次不應發生的嘗試。另外兩個案例的計數器和停止工作的空白目標都使用單一位元組 1，導致重播相同摘要。分開證據後，[15d2ac9](https://github.com/bynanci/storytelling/actions/runs/52220394784/job/161484780128) 的五個案例都回傳 `Ok(2)`。加入獨立核對並模擬稍後出現的空白畫面後，[b2db424](https://github.com/bynanci/storytelling/actions/runs/52220602170/job/161485525961) 在 Linux 兩種除錯組態都通過十項父程序測試。子程序入口仍只在明確呼叫時執行。另依格式檢查調整斷言換行與常數的匯入順序。最終版本結果見 PR。
 
+## 兩個測試剛好同時啟動
+
+好幾個測試都會模擬同一個排隊中的操作。它們在同一個程序內執行，讀到的時間也可能完全相同。
+[macOS 分支測試](https://github.com/bynanci/storytelling/actions/runs/52949010236/job/163933973286)建立資料夾時遇到同名目錄，還沒檢查爭議紀錄就停了。
+[同一版的 PR 測試](https://github.com/bynanci/storytelling/actions/runs/52949070289/job/163933866145)卻能通過。紀錄沒有指出是哪個測試先建立了目錄。
+
+[重現方式](https://github.com/bynanci/storytelling/actions/runs/52951561056/job/163942221325)是讓兩次測試用相同名稱，並把時間都固定在 42。第一次建立的資料夾還在，第二次就遇到 `AlreadyExists`。
+現在每個資料夾都有自己的流水號，測試各寫一份模擬剪輯紀錄。刪掉第二個資料夾後，第一份紀錄仍須完整。
+遇到既有資料夾時仍會停下來。這項調整只影響測試，正式日誌和停止重送的條件都沒變。
+
 ## 重現與解讀
 
 在專案根目錄使用 Rust 1.89 執行
