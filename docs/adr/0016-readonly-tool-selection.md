@@ -28,6 +28,11 @@ assistant cannot edit its own selection, inspect arbitrary files, create grants
 or dispatch a plan. Operation and recovery status have no accepted public
 read-only SDK method and are excluded.
 
+In the six offline examples, the Node test checks each complete question and
+reply against the published operation and synthetic labels for its case. The
+SDK supplies the observed result separately. The labels only identify these
+examples. No application should derive a live identifier from a case number.
+
 A future adapter must prove raw admission, role and session isolation,
 bounded retention and cancellation, exact input preservation, SDK parity,
 revocation while a result is pending and refusal of unknown operations.

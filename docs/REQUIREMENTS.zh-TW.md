@@ -446,7 +446,7 @@ M0、M1-01 與限定範圍的 M2-01 稽核只支援前兩項。
 
 ## 選用的唯讀工具設計 · M4-R04／[#110](https://github.com/bynanci/storytelling/issues/110)
 
-[ADR 0016](adr/0016-readonly-tool-selection.md)與[提案](proposals/m4-04-readonly-tools/README.zh-TW.md)列出 M4-R04.1–5 的格式、選取隔離、來源識別、回覆上限與失效條件。[離線檢查與六個情境](validation/m4-04-tool-design.md)驗證格式。M4-R04.2–4 的範例須保留指定提問、證據連結及相符的公開 SDK 結果，包含目標已過期的情況。工具與工作階段行為須另經 G2 才能實作。
+[ADR 0016](adr/0016-readonly-tool-selection.md)與[提案](proposals/m4-04-readonly-tools/README.zh-TW.md)列出 M4-R04.1–5 的格式、選取隔離、來源識別、回覆上限與失效條件。[離線檢查與六個情境](validation/m4-04-tool-design.md)驗證格式。M4-R04.2–4 的 Node 測試要逐欄核對每個範例的提問和回覆。即使正確指出審查已過期，若附上另一版的查核紀錄、換了操作、新增欄位或更動授權狀態，這筆回覆仍須判為錯誤。工具如何運作、工作階段如何管理，須另經 G2 審查才能實作。
 
 ## 評估診斷維護
 

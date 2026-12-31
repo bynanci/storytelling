@@ -110,6 +110,11 @@ use the same operation. Showing the first reply under the second selection
 would present the new target as current. Showing the second answer with the
 first evidence link would send the producer back to the wrong cut.
 
+For RT-06, even a correct stale result with the link from RT-05 points to
+the wrong notes. The [Node comparison](../../validation/m4-04-tool-design.md#a-correct-answer-with-the-wrong-link)
+checks the entire question and reply, including the selected cut, evidence
+link and both permission flags.
+
 Open the evidence for the exact question. If the link, selection or result
 does not belong to that question, discard the reply. Request a fresh check
 of the intended selection. A matching answer still grants no approval.
