@@ -76,6 +76,12 @@ failed three. The mixed case lacked the link to `mix@2`. The three-use case
 found zero hints instead of two. The exact-match control found zero instead
 of one. These were assertion failures in the hosted run.
 
+With the hint at `f4fd15a`, [all 44 process tests passed on Ubuntu](https://github.com/bynanci/storytelling/actions/runs/52934657355/job/163885887437).
+The [format check](https://github.com/bynanci/storytelling/actions/runs/52934657355/job/163885887691)
+requested a block around the Chinese match arm. The follow-up changes that
+layout and records this run. See [PR #195](https://github.com/bynanci/storytelling/pull/195)
+for checks on the resulting commit.
+
 Run `cargo test --manifest-path examples/consumer-sdk-v1/Cargo.toml --locked --test handoff`.
 Check the [class trailer](../../examples/consumer-sdk-v1/HANDOFF.md#replay)
 in both languages. The first action should still name `oven@1`. A shared

@@ -190,9 +190,9 @@ pub fn coverage(r: &mut Report, bytes: &[u8]) -> Result<()> {
                     Language::English => format!(
                         "    {id} uses the same source range as {first}. Keep it if the replay is intentional."
                     ),
-                    Language::Chinese => format!(
-                        "    {id} 和 {first} 選到同一段素材。如果是刻意重播，可以保留。"
-                    ),
+                    Language::Chinese => {
+                        format!("    {id} 和 {first} 選到同一段素材。如果是刻意重播，可以保留。")
+                    }
                 };
                 r.line(&note);
             } else {
