@@ -65,6 +65,31 @@ corresponding changes. They are separate from the historical M3 evidence.
    before file access on Unix and exercise a real Traditional Chinese filename
    with spaces on all three platforms. Application behavior did not change.
 
+<a name="replay"></a>
+
+## Repeated shots in the class trailer
+
+At [`c386a35`](https://github.com/bynanci/storytelling/commit/c386a3550f4888c194fe09762b2ae5d443ed068b)
+the [Ubuntu process run](https://github.com/bynanci/storytelling/actions/runs/52933920978/job/163883228087)
+compiled the new cases against the original client. It passed 41 tests and
+failed three. The mixed case lacked the link to `mix@2`. The three-use case
+found zero hints instead of two. The exact-match control found zero instead
+of one. These were assertion failures in the hosted run.
+
+With the hint at `f4fd15a`, [all 44 process tests passed on Ubuntu](https://github.com/bynanci/storytelling/actions/runs/52934657355/job/163885887437).
+The [format check](https://github.com/bynanci/storytelling/actions/runs/52934657355/job/163885887691)
+requested a block around the Chinese match arm. The follow-up changes that
+layout and records this run. See [PR #195](https://github.com/bynanci/storytelling/pull/195)
+for checks on the resulting commit.
+
+Run `cargo test --manifest-path examples/consumer-sdk-v1/Cargo.toml --locked --test handoff`.
+Check the [class trailer](../../examples/consumer-sdk-v1/HANDOFF.md#replay)
+in both languages. The first action should still name `oven@1`. A shared
+report omits its note. Three mapped uses should produce two links back to
+the first unit and no action. Adjacent, partially overlapping, near-equal
+and other-asset ranges must stay distinct. A stale revision still fails
+before a coverage report is shown. These checks use synthetic declarations.
+
 ## Local verification
 
 - The standalone manifest passed `cargo fmt --check`, Clippy with all targets

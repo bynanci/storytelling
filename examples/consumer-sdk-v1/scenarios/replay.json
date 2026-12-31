@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "coverage_id": "class-replay",
+  "narrative_document": {
+    "schema_version": 1,
+    "document_id": "bread-class-trailer",
+    "document_revision": 1,
+    "purpose": "烘焙課預告。片頭和片尾都拍講師摺麵糰。",
+    "audience": "課程剪輯與現場製作人員",
+    "units": [
+      {
+        "id": "mix",
+        "revision": 2,
+        "origin": "supplied_observation",
+        "text": "講師以雙手摺疊麵糰。",
+        "based_on": []
+      },
+      {
+        "id": "oven",
+        "revision": 1,
+        "origin": "supplied_observation",
+        "text": "講師把烤好的麵包放上網架。",
+        "based_on": []
+      },
+      {
+        "id": "ending",
+        "revision": 1,
+        "origin": "supplied_observation",
+        "text": "最後再看一次講師的手勢。",
+        "based_on": []
+      }
+    ],
+    "relations": [],
+    "variants": [
+      {
+        "id": "class-recap",
+        "name": "一堂烘焙課",
+        "kind": "spoken_outline",
+        "beats": [
+          {
+            "id": "hands",
+            "unit_ref": { "unit_id": "mix", "revision": 2 },
+            "text": "看講師摺麵糰的手勢。"
+          },
+          {
+            "id": "rack",
+            "unit_ref": { "unit_id": "oven", "revision": 1 },
+            "text": "麵包出爐了。"
+          },
+          {
+            "id": "again",
+            "unit_ref": { "unit_id": "ending", "revision": 1 },
+            "text": "結尾再看一次，手掌沿著麵糰邊緣往裡摺。"
+          }
+        ]
+      }
+    ]
+  },
+  "variant_id": "class-recap",
+  "selected_unit_refs": [
+    { "unit_id": "mix", "revision": 2 },
+    { "unit_id": "oven", "revision": 1 },
+    { "unit_id": "ending", "revision": 1 }
+  ],
+  "asset_catalog": {
+    "catalog_id": "class-reel",
+    "revision": 3,
+    "assets": [
+      {
+        "asset_id": "hands-camera",
+        "revision": 1,
+        "duration": { "numerator": "12", "denominator": "1" }
+      }
+    ]
+  },
+  "mappings": [
+    {
+      "unit_ref": { "unit_id": "mix", "revision": 2 },
+      "status": "mapped",
+      "asset_ref": {
+        "asset_id": "hands-camera",
+        "revision": 1
+      },
+      "source_range": {
+        "start": { "numerator": "5", "denominator": "2" },
+        "end": { "numerator": "9", "denominator": "2" }
+      }
+    },
+    {
+      "unit_ref": { "unit_id": "oven", "revision": 1 },
+      "status": "unresolved",
+      "reason": "出爐畫面被遮住了。先問攝影師有沒有其他角度。"
+    },
+    {
+      "unit_ref": { "unit_id": "ending", "revision": 1 },
+      "status": "mapped",
+      "asset_ref": {
+        "asset_id": "hands-camera",
+        "revision": 1
+      },
+      "source_range": {
+        "start": { "numerator": "5", "denominator": "2" },
+        "end": { "numerator": "9", "denominator": "2" }
+      }
+    }
+  ]
+}

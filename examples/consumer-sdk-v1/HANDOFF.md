@@ -128,6 +128,26 @@ or select a shot of the food alone. Those instructions are the author's
 Chinese notes. The program does not infer consent or examine the footage.
 The second command omits notes and retains both unit IDs and diagnostic paths.
 
+<a name="replay"></a>
+
+### Was the closing shot meant to repeat?
+
+```sh
+"$tool" --coverage "$samples/replay.json"
+"$tool" --share --coverage "$samples/replay.json"
+```
+
+The bread class trailer opens and closes with the same fold. Under
+`ending@1`, the report points back to `mix@2`. Both use `hands-camera@1`
+from 2.5 up to 4.5 seconds. Keep the replay if it helps the class follow
+the gesture. If you pasted it by mistake, choose a different closing shot
+in the source table. The first task is still to find a clear angle on the
+bread coming out of the oven (`oven@1`). The shared report keeps the replay
+hint and hides the crew note.
+
+Only an exact match in this table gets a hint. The tool reads the declared
+ranges and never opens a video or chooses a take.
+
 ### Fit a market recap into 15 seconds
 
 ```sh

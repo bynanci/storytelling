@@ -86,6 +86,19 @@ Rollback removes the new entry and tests and restores the example manifest
 and reader. No migration is needed. Keep #109 open for the full workflow and
 the separate #103–106 production authority, host and recovery gates.
 
+## Identical source ranges
+
+Use one lookup table per successful coverage result. Key it by the asset ID,
+revision and both reduced rational endpoints. Retain the first selected unit
+for each key. A later match adds one line beside that row, even if several
+other units also match. This bounds output to one hint per later use and
+avoids comparing rounded times or formatted strings.
+
+A repeated range can be a deliberate replay. Keep it out of the action list
+and planning decision. A shared hint uses the same visible unit IDs. It
+never quotes notes or compares inputs across reports. The client cannot
+judge frame identity, partial overlaps or editorial intent.
+
 ## Rehearsing a missing reply
 
 A team handing off a rough cut needs to see why it should pause even when
