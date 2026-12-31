@@ -196,6 +196,26 @@ millisecond. The large-cut case exercises a total of `u64::MAX` ticks.
 Missing footage stays first. Absent and met targets add no duration item.
 None of these examples tests a player's clock, native media or a person.
 
+<a name="source-check"></a>
+
+## Earlier changes and pending checks
+
+At `61d24ee`, [Linux ran 54 process tests](https://github.com/bynanci/storytelling/actions/runs/52942055597/job/163910447057).
+The unused-source control and all 48 previous cases passed. Five assertions
+failed on the original labels, impact count, decision history, file guidance
+and help. The [format job](https://github.com/bynanci/storytelling/actions/runs/52942055597/job/163910446984)
+also requested a line wrap in the synthetic revision setup.
+
+Run `cargo test --manifest-path examples/consumer-sdk-v1/Cargo.toml --locked --test handoff`.
+The [newsletter](../../examples/consumer-sdk-v1/HANDOFF.md#source-check)
+tests a later correction to a different source and to the same source,
+a completed review, and a change after the last reference was removed.
+Compare the historical decision with the current source versions.
+For the file exercise, use one nonexistent path at a time in a valid selection.
+All ten positions must identify the role, omit the path and return exit 3
+without a partial comparison. Check the Chinese help against the actual order.
+These are synthetic process checks. No author, workstation or media was observed.
+
 ## Historical walkthroughs
 
 Base [`b01d0aa`](https://github.com/bynanci/storytelling/commit/b01d0aa9e7cf6c2f9147733c1fe33f12ce6348be).

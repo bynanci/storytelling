@@ -57,6 +57,22 @@ pub struct Report {
     pub share: bool,
 }
 
+// The caller supplies a fixed role, never the selected path.
+fn review_file(role: &str) -> Option<String> {
+    let (flag, name) = role.split_once(' ')?;
+    let (position, label) = match name {
+        "bundle" if flag == "--check" => (0, "審查包"),
+        "proposal" => (1, "提案原檔"),
+        "snapshot" => (2, "專案快照"),
+        "context" => (3, "審查設定檔"),
+        _ => return None,
+    };
+    let slot = position + i32::from(flag == "--check");
+    Some(format!(
+        "請檢查 {flag} 後面的第 {slot} 個檔案，這裡要放{label}。"
+    ))
+}
+
 impl Report {
     pub fn new(lang: Language, share: bool) -> Self {
         let mut report = Self {
@@ -149,6 +165,10 @@ No receipt · Readback unavailable · Recovery unavailable",
         );
         self.line("  --review PROPOSAL SNAPSHOT CONTEXT [--against PROPOSAL SNAPSHOT CONTEXT]");
         self.line("  --check BUNDLE PROPOSAL SNAPSHOT CONTEXT");
+        if let Language::Chinese = self.lang {
+            self.line("--review 和 --against 後面依序放提案原檔、專案快照和審查設定檔。");
+            self.line("--check 先放審查包，再依序放這三個檔案。");
+        }
         self.line(self.lang.text(
             "Select --review or --check once. Use regular files and the exact proposal response. --share hides free-text reasons.",
             "審查時，--review 和 --check 只能選一個。請選一般檔案，提案要用原始回應。加上 --share 可隱藏備註。",
@@ -167,10 +187,8 @@ No receipt · Readback unavailable · Recovery unavailable",
             // The role is supplied by the caller. Never display a local path.
             Failure::Read(role) => match self.lang {
                 Language::English => format!("Check the selected {role} file."),
-                Language::Chinese if role.starts_with("--") => {
-                    format!("請檢查 {role} 選的是哪個檔案。")
-                }
-                Language::Chinese => format!("請檢查「{name}」用的是哪個檔案。"),
+                Language::Chinese => review_file(role)
+                    .unwrap_or_else(|| format!("請檢查「{name}」用的是哪個檔案。")),
             },
             Failure::Rejected(e)
                 if e.code() == "video_coverage.invalid_shape"

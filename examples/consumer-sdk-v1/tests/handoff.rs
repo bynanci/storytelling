@@ -1717,3 +1717,185 @@ fn a_long_cut_scales_the_remainder_without_overflow() {
     );
     assert!(report.contains("Total  3689348814741910323/200 s"));
 }
+
+fn impact_report(ledger: &Path, change: &str) -> String {
+    inspect(
+        &[
+            "--zh-tw".as_ref(),
+            "--share".as_ref(),
+            "--impact".as_ref(),
+            ledger.as_os_str(),
+            change.as_ref(),
+        ],
+        0,
+    )
+}
+
+#[test]
+fn source_labels_explain_who_said_what_without_quoting_the_script() {
+    let file = fixture("narrative-v1/n03-author-reviewed-v1.json");
+    let report = inspect(
+        &[
+            "--zh-tw".as_ref(),
+            "--share".as_ref(),
+            "--narrative".as_ref(),
+            file.as_os_str(),
+        ],
+        0,
+    );
+    for fact in [
+        "S02@1 (supplied_observation) · 提供者的描述",
+        "I01@1 (author_interpretation) · 作者的解讀",
+        "C01@1 (creative_proposal) · 創作構想",
+        "來源標記只說明內容從哪裡來，事實還要另外查證。",
+    ] {
+        assert!(report.contains(fact), "{report}");
+    }
+    assert!(!report.contains("阿梅") && !report.contains("紅傘"));
+    assert!(!report.contains("[待辦]"));
+}
+
+#[test]
+fn a_past_correction_does_not_take_credit_for_a_later_recheck() {
+    let ledger = fixture("narrative-v1/n04-revision-history-v1.json");
+    let shared = impact_report(&ledger, "shared-observation-change");
+    assert!(shared.contains("S02@1 → S02@2"));
+    assert!(shared.contains("當時有 3 個版本引用這筆來源"));
+    assert!(shared.contains("oral@2  current · 引用的來源都已是最新版"));
+    assert!(shared.contains("illustration-wide@3  current · 引用的來源都已是最新版"));
+    assert!(shared.contains("illustration-close@3  needs_review · 有來源已更新，請再核對"));
+    assert!(shared.contains("這次查的是 S02，目前要核對的是另一筆來源 C01。"));
+    for report in [&shared, &impact_report(&ledger, "b-only-detail-change")] {
+        assert_eq!(
+            first_step(report),
+            "請對照 C01@2，確認 illustration-close@3 引用的 C01@1 是否要更新。"
+        );
+        assert!(report.contains("請再核對來源  C01@1 → C01@2"));
+        assert!(report.contains("當時的決定  illustration-close@2"));
+        assert!(report.contains("creative_proposal C01@1  accepted · 作者當時採用了這個構想"));
+        assert!(!report.contains("紅傘") && !report.contains("阿梅"));
+    }
+    assert!(shared.contains("declined · 作者當時沒採用這個構想"));
+    let detail = impact_report(&ledger, "b-only-detail-change");
+    assert!(detail.contains("當時有 1 個版本引用這筆來源"));
+    assert!(!detail.contains("另一筆來源") && !detail.contains("illustration-wide"));
+    let en = inspect(
+        &[
+            "--impact".as_ref(),
+            ledger.as_os_str(),
+            "shared-observation-change".as_ref(),
+        ],
+        0,
+    );
+    assert!(en.contains("Recheck source  C01@1 → C01@2"));
+    assert!(en.contains("The pending check concerns a different source from S02."));
+    assert_eq!(first_step(&en), "Recheck C01@1 in illustration-close@3.");
+}
+
+#[test]
+fn a_finished_review_and_a_later_revision_of_the_same_source_stay_distinct() {
+    let path = fixture("narrative-v1/n04-revision-history-v1.json");
+    let mut doc: serde_json::Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    let dir = Workspace::new();
+    let events = doc["events"].as_array_mut().unwrap();
+    events.pop().unwrap();
+    events[2]["decision"] = "edited".into();
+    let done = dir.write("done", serde_json::to_vec(&doc).unwrap());
+    let current = impact_report(&done, "shared-observation-change");
+    assert!(current.contains("edited · 作者當時修改了這個構想"));
+    assert_eq!(current.matches("引用的來源都已是最新版").count(), 3);
+    assert!(!current.contains("[待辦]") && !current.contains("請再核對來源"));
+    doc["events"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::json!({
+            "kind":"source_revision", "id":"another-correction",
+            "unit_id":"S02", "expected_revision":2, "text":"PRIVATE-TEST"
+        }));
+    let next = dir.write("later", serde_json::to_vec(&doc).unwrap());
+    let later = impact_report(&next, "shared-observation-change");
+    assert!(later.contains("S02@1 → S02@2"));
+    assert_eq!(later.matches("請再核對來源  S02@2 → S02@3").count(), 3);
+    assert!(later.contains("這筆來源後來又改過。"));
+    assert!(!later.contains("另一筆來源") && !later.contains("PRIVATE-TEST"));
+    let direct = impact_report(&next, "another-correction");
+    assert!(!direct.contains("後來又改過") && !direct.contains("另一筆來源"));
+    assert_eq!(direct.matches("請再核對來源  S02@2 → S02@3").count(), 3);
+}
+
+#[test]
+fn a_source_with_no_remaining_uses_creates_no_review_task() {
+    let path = fixture("narrative-v1/n04-revision-history-v1.json");
+    let mut doc: serde_json::Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    // Remove C01 from the wide shot, then revise it before the close-up uses it.
+    let events = doc["events"].as_array_mut().unwrap();
+    let edit = events.pop().unwrap();
+    events.truncate(2);
+    events.push(edit);
+    let dir = Workspace::new();
+    let unused = dir.write("unused", serde_json::to_vec(&doc).unwrap());
+    let report = impact_report(&unused, "b-only-detail-change");
+    assert!(report.contains("C01@1 → C01@2"));
+    assert!(report.contains("沒有直接受影響的版本"));
+    assert!(!report.contains("[待辦]") && !report.contains("請再核對來源"));
+    assert!(!report.contains("illustration-"));
+}
+
+#[test]
+fn chinese_file_guidance_points_to_the_exact_review_argument() {
+    let dir = Workspace::new();
+    let p = dir.write("proposal", PROPOSAL);
+    let s = dir.write("snapshot", SNAPSHOT);
+    let c = dir.write("context", CONTEXT);
+    let b = dir.write("bundle", BUNDLE);
+    let missing = dir.0.join("PRIVATE-TEST-交接");
+    let review = [p.as_os_str(), s.as_os_str(), c.as_os_str()];
+    let roles = [
+        ("proposal", "提案原檔"),
+        ("snapshot", "專案快照"),
+        ("context", "審查設定檔"),
+    ];
+    for flag in ["--review", "--against", "--check"] {
+        let mut prefix: Vec<&OsStr> = vec!["--zh-tw".as_ref(), "--share".as_ref()];
+        if flag == "--against" {
+            prefix.push("--review".as_ref());
+            prefix.extend(review);
+        }
+        prefix.push(flag.as_ref());
+        let mut paths = review.to_vec();
+        let mut fields = roles.to_vec();
+        if flag == "--check" {
+            paths.insert(0, b.as_os_str());
+            fields.insert(0, ("bundle", "審查包"));
+        }
+        for (index, (role, label)) in fields.iter().enumerate() {
+            let mut args = prefix.clone();
+            args.extend_from_slice(&paths);
+            args[prefix.len() + index] = missing.as_os_str();
+            let text = inspect(&args, 3);
+            let slot = index + 1;
+            assert_eq!(
+                first_step(&text),
+                format!("請檢查 {flag} 後面的第 {slot} 個檔案，這裡要放{label}。")
+            );
+            assert!(text.contains(&format!("無法讀取所選的檔案  {flag} {role}")));
+            for hidden in [
+                "PRIVATE-TEST",
+                "原定審查版本",
+                "原審查包的識別碼",
+                "審查仍適用",
+                "審查已過期",
+            ] {
+                assert!(!text.contains(hidden), "{text}");
+            }
+        }
+    }
+}
+
+#[test]
+fn chinese_help_places_the_saved_bundle_before_the_other_three_files() {
+    let text = inspect(&["--zh-tw".as_ref(), "--help".as_ref()], 0);
+    assert!(text.contains("--review 和 --against 後面依序放提案原檔、專案快照和審查設定檔。"));
+    assert!(text.contains("--check 先放審查包，再依序放這三個檔案。"));
+    assert!(text.contains("--check BUNDLE PROPOSAL SNAPSHOT CONTEXT"));
+}

@@ -5,6 +5,9 @@
 
 The original MIT examples [workshop.json](workshop.json) and
 [market-recap.json](market-recap.json) demonstrate editorial decisions.
+[replay.json](replay.json) adapts this directory's MIT workshop example at
+`c51a64d5b6c439d601798dd4eae9d28e0d6d12d4` for a class trailer that
+uses the same shot twice. See the [replay walkthrough](../HANDOFF.md#replay).
 The projects, hashes, constraints, consent question and subjects are fictional.
 No video, participant data or real approval is present.
 
