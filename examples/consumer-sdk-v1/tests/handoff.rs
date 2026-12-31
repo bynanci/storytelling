@@ -1516,3 +1516,89 @@ fn a_missing_version_cannot_identify_the_file_as_an_authoring_draft() {
     let script = inspect(&["--narrative".as_ref(), selection.as_os_str()], 1);
     assert!(!script.contains("--emit-v1") && !script.contains("PRIVATE"));
 }
+
+#[test]
+fn a_replayed_source_window_keeps_the_missing_shot_first() {
+    let file = root("examples/consumer-sdk-v1/scenarios/replay.json");
+    let before = fs::read(&file).unwrap();
+    let local = inspect(&["--coverage".as_ref(), file.as_os_str()], 0);
+    assert_eq!(first_step(&local), "Check the missing shot for oven@1.");
+    assert!(local.contains("Missing units  1/3"));
+    assert!(local.contains("出爐畫面被遮住了"));
+    assert!(local.contains("video_coverage.unresolved_required  $.mappings[1]"));
+    assert!(local.contains("ending@1 uses the same source range as mix@2"));
+    let shared = inspect(
+        &[
+            "--zh-tw".as_ref(),
+            "--share".as_ref(),
+            "--coverage".as_ref(),
+            file.as_os_str(),
+        ],
+        0,
+    );
+    assert_eq!(first_step(&shared), "請先看看 oven@1 這一段缺哪個鏡頭。");
+    assert!(shared.contains("還缺畫面的段落  1/3"));
+    assert!(!shared.contains("出爐畫面被遮住了"));
+    assert_eq!(shared.matches("hands-camera@1  [5/2, 9/2) s").count(), 2);
+    assert!(shared.contains("ending@1 和 mix@2 選到同一段素材"));
+    assert!(shared.contains("如果是刻意重播，可以保留。"));
+    assert_eq!(fs::read(file).unwrap(), before);
+}
+
+#[test]
+fn repeated_windows_point_to_the_first_unit_without_blocking_planning() {
+    let dir = Workspace::new();
+    let sample = root("examples/consumer-sdk-v1/scenarios/replay.json");
+    let mut doc: serde_json::Value = serde_json::from_slice(&fs::read(sample).unwrap()).unwrap();
+    doc["mappings"][1] = doc["mappings"][0].clone();
+    doc["mappings"][1]["unit_ref"] = doc["selected_unit_refs"][1].clone();
+    let file = dir.write("triple", serde_json::to_vec(&doc).unwrap());
+    let report = inspect(&["--coverage".as_ref(), file.as_os_str()], 0);
+    assert!(report.contains("Planning ready"));
+    let repeats = report.matches("uses the same source range as mix@2");
+    assert_eq!(repeats.count(), 2);
+    assert!(report.contains("oven@1 uses the same source range as mix@2"));
+    assert!(report.contains("ending@1 uses the same source range as mix@2"));
+    assert!(!report.contains("Next step") && !report.contains("[Follow-up]"));
+    assert!(!report.contains("video_coverage."));
+}
+
+#[test]
+fn matching_requires_the_same_asset_and_both_exact_endpoints() {
+    let dir = Workspace::new();
+    let source = fixture("narrative-video-coverage-v1/valid-complete.json");
+    let mut doc: serde_json::Value = serde_json::from_slice(&fs::read(source).unwrap()).unwrap();
+    let check = |input: &serde_json::Value, expected: usize| {
+        let file = dir.write("sequence", serde_json::to_vec(input).unwrap());
+        let report = inspect(&["--coverage".as_ref(), file.as_os_str()], 0);
+        assert!(report.contains("Planning ready"), "{report}");
+        let repeats = report.matches("uses the same source range");
+        assert_eq!(repeats.count(), expected);
+    };
+    check(&doc, 0); // Adjacent windows.
+    doc["mappings"][1]["source_range"]["start"] =
+        doc["mappings"][0]["source_range"]["start"].clone();
+    check(&doc, 0); // Shared start, different end.
+    doc["mappings"][1]["source_range"]["end"] = doc["mappings"][0]["source_range"]["end"].clone();
+    check(&doc, 1);
+    // This start and 5/2 round to the same binary64 value.
+    let close = serde_json::json!({
+        "numerator": "12500000000000000001",
+        "denominator": "5000000000000000000"
+    });
+    doc["mappings"][1]["source_range"]["start"] = close;
+    check(&doc, 0);
+    doc["mappings"][1]["source_range"] = doc["mappings"][0]["source_range"].clone();
+    let mut other = doc["asset_catalog"]["assets"][0].clone();
+    other["asset_id"] = "CLIP-02".into();
+    let assets = doc["asset_catalog"]["assets"].as_array_mut().unwrap();
+    assets.push(other);
+    doc["mappings"][1]["asset_ref"]["asset_id"] = "CLIP-02".into();
+    check(&doc, 0);
+    doc["mappings"][1]["asset_ref"]["asset_id"] = "CLIP-01".into();
+    doc["mappings"][1]["asset_ref"]["revision"] = 2.into();
+    let file = dir.write("stale", serde_json::to_vec(&doc).unwrap());
+    let report = inspect(&["--coverage".as_ref(), file.as_os_str()], 1);
+    assert!(report.contains("video_coverage.stale_asset_revision"));
+    assert!(!report.contains("same source range") && !report.contains("Planning ready"));
+}
