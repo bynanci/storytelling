@@ -1805,10 +1805,13 @@ fn a_finished_review_and_a_later_revision_of_the_same_source_stay_distinct() {
     assert!(current.contains("edited · 作者當時修改了這個構想"));
     assert_eq!(current.matches("引用的來源都已是最新版").count(), 3);
     assert!(!current.contains("[待辦]") && !current.contains("請再核對來源"));
-    doc["events"].as_array_mut().unwrap().push(serde_json::json!({
-        "kind":"source_revision", "id":"another-correction",
-        "unit_id":"S02", "expected_revision":2, "text":"PRIVATE-TEST"
-    }));
+    doc["events"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::json!({
+            "kind":"source_revision", "id":"another-correction",
+            "unit_id":"S02", "expected_revision":2, "text":"PRIVATE-TEST"
+        }));
     let next = dir.write("later", serde_json::to_vec(&doc).unwrap());
     let later = impact_report(&next, "shared-observation-change");
     assert!(later.contains("S02@1 → S02@2"));

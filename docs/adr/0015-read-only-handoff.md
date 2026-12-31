@@ -112,6 +112,20 @@ A target is a preference. Its difference belongs in the duration item,
 even when another suggestion takes priority. The report never prescribes
 filler, dropping a shot or exceeding a hard limit.
 
+## What the editor needs to check
+
+Use the SDK impact query for the original set of directly affected variants.
+Look up their current references in the same validated history. The last
+record for a unit in its append-only history gives its latest revision.
+Compare both the unit and the revision with the original change. A pending
+check may concern another source, or another change to the same source.
+Keep the original decision attached to its own version. Never quote the
+script or turn a source label into a claim about facts or approval.
+
+For a failed file read, translate only the fixed review roles. Count positions
+after the named option. A saved bundle shifts the other three positions by
+one. Keep the original diagnostic and clear any partial comparison.
+
 ## Rehearsing a missing reply
 
 A team handing off a rough cut needs to see why it should pause even when

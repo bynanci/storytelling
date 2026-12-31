@@ -135,6 +135,8 @@ draft="$fixtures/n10-06a-draft/frames-ntsc-unresolved"
 
 第二個命令示範條件互相衝突，預期結束碼為 1。`opening` 同時列在必選和排除清單中。請先回到原始規劃要求確認取捨。這次沒有產生提案。
 
+<a name="source-check"></a>
+
 ### 社區報導，確定口述和插畫要改哪幾版
 
 ```sh
@@ -144,7 +146,11 @@ ledger="$fixtures/narrative-v1/n04-revision-history-v1.json"
 "$tool" --zh-tw --impact "$ledger" b-only-detail-change
 ```
 
-更正誰鎖緊門鉸鏈的螺絲，直接影響口述稿和兩幅插畫。移動想像中的紅傘則只影響近景。請區分「當時受影響」與「最新狀態」。作者曾接受 `C01@1`，目前 `illustration-close@3` 仍須依新版重查。`creative_proposal` 表示想像的細節，`supplied_observation` 表示提供者說自己看到的事。來源標記不代表已查證事實。
+社區電子報要更正一件事。修門那天，究竟是誰鎖緊了鉸鏈上的螺絲？口述稿、遠景和近景都提到這件事。查 `shared-observation-change` 會看到這三個版本當時都受影響，現在也都已引用更正後的 `S02@2`。
+
+為什麼近景還要再看一次？因為後來有人提議把紅傘移到門框後方。查 `b-only-detail-change` 只會列出近景。作者當初在近景採用了紅傘的構想，在遠景則沒採用。請對照近景引用的 `C01@1` 和後來的 `C01@2`，再決定傘要放哪裡。
+
+工具會標明哪些是提供者的描述、哪些是作者的解讀、哪些是創作構想。要確認當天發生了什麼，仍得另外查證。
 
 ### 剪輯交付，找出舊審查過期的原因
 
@@ -157,7 +163,9 @@ c="$fixtures/story-review-v1/context.json"
 "$tool" --zh-tw --check docs/validation/m4-01-readonly-sdk/baseline-bundle.stdout "$p" "$s" "$c"
 ```
 
-`--review` 用原始提案回應、快照與審查設定在記憶體建立審查包。`--against` 用第二組輸入核對同一包資料。目標版本由 `read-only` 改為 `read-only-next`，原審查包的識別碼仍保留。`--check` 可直接檢查既有審查包。它只能顯示本次輸入的目標版本，原始目標只留下摘要值。
+第一次審查時，在 `--review` 後面依序放提案原檔、專案快照和審查設定檔。工具會在記憶體裡建立審查包。要看換了版本後原本的審查還適不適用，就在 `--against` 後面照同樣順序放新版資料。這裡只把目標版本從 `read-only` 改成 `read-only-next`，原審查包的識別碼仍會保留。
+
+已有審查包就用 `--check`，先放審查包，再放上面三個檔案。舉例來說，工具若讀不到專案快照，請檢查 `--against` 後面的第 2 個檔案。用 `--check` 時，快照排在第 3 個。這種查法只顯示本次選的目標版本，原先的版本只留了摘要值。
 
 請保留 `plan-story` 的原始回應，連最後的換行也要保留。重新排版 JSON 可能使 `artifact` 發生變更。`--plan` 僅預覽另一份獨立請求，不會替換已審查的提案。
 

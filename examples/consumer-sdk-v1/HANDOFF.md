@@ -172,6 +172,8 @@ item comes first, look for the difference under **Check duration**.
 The second command deliberately exits 1. The brief both selects and excludes
 `opening`. Resolve that choice at its source. This input yields no proposal.
 
+<a name="source-check"></a>
+
 ### Review a shared correction and an illustration change
 
 ```sh
@@ -183,10 +185,13 @@ ledger="$fixtures/narrative-v1/n04-revision-history-v1.json"
 
 A correction to who tightened a hinge directly affected the spoken outline
 and two illustrations. Moving an imagined umbrella affects only the close-up.
-Compare the event with the latest status. The earlier author decision on
-`C01@1` remains in the history while `illustration-close@3` needs review.
-`creative_proposal` identifies an invented detail. `supplied_observation`
-identifies the declared origin of an observation. The tool checks no facts.
+All three variants already cite `S02@2`. The close-up still cites `C01@1`.
+Compare it with `C01@2` before changing the illustration. The author
+accepted the earlier idea for the close-up and declined it for the wide shot.
+Neither decision covers the new placement.
+
+A source tag distinguishes a supplied observation, an author's interpretation
+and a creative proposal. Check facts separately.
 
 ### Find out why an exported review went stale
 
@@ -204,6 +209,11 @@ and context. `--against` checks that bundle against the second set. The
 target changes from `read-only` to `read-only-next`. The original bundle's
 identities stay labeled as such. `--check` opens an existing bundle. Only
 the checked target is available in plain text for that operation.
+
+If the snapshot is unreadable, check file 2 after `--review` or `--against`.
+With `--check`, the saved bundle comes first, so the snapshot is file 3.
+The Chinese prompt counts from the named option. Check the files locally
+before sharing a report.
 
 Use the exact saved `plan-story` response, including its final newline.
 An editor that reformats the JSON can change `artifact`. A request passed to

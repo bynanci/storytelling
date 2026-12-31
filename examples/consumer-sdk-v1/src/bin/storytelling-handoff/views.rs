@@ -1,10 +1,18 @@
 // SPDX-License-Identifier: MIT
-use crate::report::{Language, Priority, Report, Result};
+use crate::report::{Failure, Language, Priority, Report, Result};
 use storytelling_engine::consumer_v1 as sdk;
 
 fn source(report: &mut Report, tag: &sdk::NarrativeSourceTagV1) {
+    let detail = match report.lang {
+        Language::English => "",
+        Language::Chinese => match tag.origin {
+            sdk::NarrativeOriginV1::SuppliedObservation => " · 提供者的描述",
+            sdk::NarrativeOriginV1::AuthorInterpretation => " · 作者的解讀",
+            sdk::NarrativeOriginV1::CreativeProposal => " · 創作構想",
+        },
+    };
     report.line(&format!(
-        "  {}@{} ({})",
+        "  {}@{} ({}){detail}",
         tag.unit_id,
         tag.revision,
         tag.origin.as_str()
@@ -17,6 +25,9 @@ pub fn narrative(r: &mut Report, bytes: &[u8]) -> Result<()> {
         "{}@{}",
         document.document_id, document.document_revision
     ));
+    if let Language::Chinese = r.lang {
+        r.line("來源標記只說明內容從哪裡來，事實還要另外查證。");
+    }
     for variant in document.variants {
         match variant {
             sdk::NarrativeProjectedVariantV1::SpokenOutline { id, beats, .. } => {
@@ -49,47 +60,79 @@ pub fn impact(r: &mut Report, bytes: &[u8], id: &str) -> Result<()> {
         "{}  {}  {}",
         history.document_id, event.id, event.kind
     ));
-    if let (Some(unit), Some(from), Some(to)) =
-        (event.unit_id, event.from_revision, event.to_revision)
-    {
+    let Some(unit) = event.unit_id.as_deref() else {
+        return Err(Failure::Presentation);
+    };
+    if let (Some(from), Some(to)) = (event.from_revision, event.to_revision) {
         r.line(&format!("{unit}@{from} → {unit}@{to}"));
     }
-    if event.affected_variants.is_empty() {
+    let count = event.affected_variants.len();
+    if count == 0 {
         r.line(lang.text("No directly affected variants", "沒有直接受影響的版本"));
+        return Ok(());
+    }
+    match lang {
+        Language::English => r.line(&format!("Direct references at the time  {count}")),
+        Language::Chinese => r.line(&format!("當時有 {count} 個版本引用這筆來源。")),
     }
     let mut recheck = 0;
     let mut first_recheck = None;
     for id in &event.affected_variants {
-        if let Some(variant) = history
+        let variant = history
             .current_variants
             .iter()
             .find(|v| &v.variant_id == id)
-        {
+            .ok_or(Failure::Presentation)?;
+        let draft = format!("{id}@{}", variant.revision);
+        let detail = match (lang, variant.status.as_str()) {
+            (Language::Chinese, "current") => " · 引用的來源都已是最新版",
+            (Language::Chinese, "needs_review") => " · 有來源已更新，請再核對",
+            _ => "",
+        };
+        r.line(&format!(
+            "{}  {draft}  {}{detail}",
+            lang.text("Latest", "最新狀態"),
+            variant.status
+        ));
+        if !variant.stale_source_refs.is_empty() {
+            recheck += 1;
+        }
+        for stale in &variant.stale_source_refs {
+            let current = history
+                .source_history
+                .iter()
+                .rev()
+                .find(|s| s.unit_id == stale.unit_id)
+                .ok_or(Failure::Presentation)?;
+            let source = format!("{}@{}", stale.unit_id, stale.revision);
+            let latest = format!("{}@{}", current.unit_id, current.revision);
             r.line(&format!(
-                "{}  {id}@{}  {}",
-                lang.text("Latest", "最新狀態"),
-                variant.revision,
-                variant.status
+                "  {}  {source} → {latest}",
+                lang.text("Recheck source", "請再核對來源")
             ));
-            if let Some(stale) = variant.stale_source_refs.first() {
-                recheck += 1;
-                first_recheck.get_or_insert_with(|| {
-                    let source = format!("{}@{}", stale.unit_id, stale.revision);
-                    let draft = format!("{id}@{}", variant.revision);
-                    match lang {
-                        Language::English => format!("Recheck {source} in {draft}."),
-                        Language::Chinese => format!("請核對 {draft} 引用的 {source}。"),
-                    }
-                });
-            }
-            for stale in &variant.stale_source_refs {
-                r.line(&format!(
-                    "  {}  {}@{}",
-                    lang.text("Recheck source", "請再核對來源"),
-                    stale.unit_id,
-                    stale.revision
+            // This draft may now need a different check from the selected event.
+            if stale.unit_id != unit {
+                match lang {
+                    Language::English => r.line(&format!(
+                        "  The pending check concerns a different source from {unit}."
+                    )),
+                    Language::Chinese => r.line(&format!(
+                        "  這次查的是 {unit}，目前要核對的是另一筆來源 {}。",
+                        stale.unit_id
+                    )),
+                }
+            } else if event.from_revision != Some(stale.revision) {
+                r.line(lang.text(
+                    "  This source changed again later.",
+                    "  這筆來源後來又改過。",
                 ));
             }
+            first_recheck.get_or_insert_with(|| match lang {
+                Language::English => format!("Recheck {source} in {draft}."),
+                Language::Chinese => {
+                    format!("請對照 {latest}，確認 {draft} 引用的 {source} 是否要更新。")
+                }
+            });
         }
         for decision in history
             .author_decisions
@@ -97,9 +140,17 @@ pub fn impact(r: &mut Report, bytes: &[u8], id: &str) -> Result<()> {
             .filter(|d| &d.variant_id == id)
         {
             let proposal = &decision.proposal_ref;
+            let note = match lang {
+                Language::English => "",
+                Language::Chinese => match decision.decision {
+                    sdk::NarrativeAuthorDecisionV1::Accepted => " · 作者當時採用了這個構想",
+                    sdk::NarrativeAuthorDecisionV1::Edited => " · 作者當時修改了這個構想",
+                    sdk::NarrativeAuthorDecisionV1::Declined => " · 作者當時沒採用這個構想",
+                },
+            };
             r.line(&format!(
-                "  {}  {id}@{}  creative_proposal {}@{}  {}",
-                lang.text("Author decision", "作者決定"),
+                "  {}  {id}@{}  creative_proposal {}@{}  {}{note}",
+                lang.text("Author decision", "當時的決定"),
                 decision.variant_revision,
                 proposal.unit_id,
                 proposal.revision,
@@ -111,9 +162,8 @@ pub fn impact(r: &mut Report, bytes: &[u8], id: &str) -> Result<()> {
         r.follow_up(
             Priority::Variant,
             format!(
-                "{}  {recheck}/{}",
-                lang.text("Recheck variants", "要再核對來源的版本"),
-                event.affected_variants.len()
+                "{}  {recheck}/{count}",
+                lang.text("Recheck variants", "要再核對來源的版本")
             ),
             step,
         );

@@ -436,6 +436,8 @@ M0、M1-01 與限定範圍的 M2-01 稽核只支援前兩項。
 
 **M4-R03.5 · 片長差多少。** 待辦清單須寫清楚[比目標多了幾秒或還差幾秒](../examples/consumer-sdk-v1/HANDOFF.zh-TW.md#duration-gap)。若要先確認片長，建議裡還要列出這一版有多長、目標是幾秒。保留完整的分數、鏡頭選擇、處理順序與結束碼。片長剛好或未設定目標時，不列這項待辦。詳見[測試紀錄](validation/m4-03-handoff.md#duration-gap)。
 
+**M4-R03.5 · [核對來源](../examples/consumer-sdk-v1/HANDOFF.zh-TW.md#source-check)。** 分開列出當時受影響的版本和現在還要核對的來源。保留來源標記和作者當時的決定，標明稿件引用哪一版、來源後來改到哪一版，無須引述原文。審查時若讀不到檔案，繁中提示要說明是哪個選項後面的第幾個檔案，以及該放哪種資料。不可顯示路徑或推斷審查結果。
+
 **M4-R03.5 · 繁中交接提示。** [交接工具](../examples/consumer-sdk-v1/HANDOFF.zh-TW.md#draft-handoff)須分清楚檔案讀不進來、還沒選鏡頭、審查已過期，以及尚未取得剪輯授權等情況。版本欄位不合格式時，只能提示如何取得 V1 檔案。不得假定收到的是草稿、替使用者轉檔，或改寫 SDK 診斷。[測試](../examples/consumer-sdk-v1/tests/handoff.rs)須保留兩種幀率的精確剪點和未選的鏡頭。
 
 [ADR 0015](adr/0015-read-only-handoff.md) 定義[命令入口](../examples/consumer-sdk-v1/src/bin/storytelling-handoff/main.rs)。M4-R03.1–4 要求分開顯示來源、修訂影響、素材缺漏與規劃結果，審查時保留原始回應，說明執行限制並保護檔案路徑。M4-R03.5 的[獨立歷史示範](validation/m4-03-handoff.md#historical-walkthroughs)涵蓋匯入成功、回覆遺失與後續回讀。另區分 [RO-01–07 程序測試](../examples/consumer-sdk-v1/tests/handoff.rs)和獨立作者觀察。詳見[驗證紀錄與待補證據](validation/m4-03-handoff.md)。[兩位剪輯師的演練](validation/m4-03-handoff.md#two-editors)分開顯示遭拒的新請求及結果不明的原始嘗試。
