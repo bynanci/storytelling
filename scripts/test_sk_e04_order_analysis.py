@@ -482,6 +482,54 @@ class PilotInventoryTests(unittest.TestCase):
         with self.assertRaises(RecordError):
             inspect_bytes(data, hashlib.sha256(data).hexdigest(), json.dumps(self.record).encode())
 
+    def test_blank_labels_cannot_count_as_complete_metadata(self):
+        for blank in (" ", "\t\n", "\u3000"):
+            for field in ("provider", "model_id", "model_revision", "replicate_id",
+                          "judge_context_id", "run_id", "case_id"):
+                with self.subTest(blank=repr(blank), field=field):
+                    record = copy.deepcopy(self.record)
+                    plan = copy.deepcopy(self.inventory)
+                    here = record["cases"][0]
+                    frozen = plan["cases"][0]
+                    if field == "judge_context_id":
+                        # Even a timeout has an attempted call and needs a context.
+                        here["runs"][2][field] = blank
+                    elif field == "replicate_id":
+                        for row in here["runs"][:2] + frozen["slots"][:2]:
+                            row[field] = blank
+                    elif field == "run_id":
+                        here["runs"][0][field] = frozen["slots"][0][field] = blank
+                    elif field == "case_id":
+                        here[field] = frozen[field] = blank
+                    else:
+                        for case in record["cases"] + plan["cases"]:
+                            case["shared_inputs"]["model"][field] = blank
+                    data = json.dumps(plan).encode()
+                    with self.assertRaises(RecordError):
+                        inspect_bytes(data, hashlib.sha256(data).hexdigest(),
+                                      json.dumps(record).encode())
+
+    def test_compare_labels_exactly_without_trimming_or_reassigning_contexts(self):
+        plan = copy.deepcopy(self.inventory)
+        record = copy.deepcopy(self.record)
+        rows = record["cases"][0]["runs"]
+        for run in rows[:2]:
+            run["replicate_id"] = " R1 "
+        with self.assertRaises(RecordError):
+            compare_inventory(plan, record)
+        for slot in plan["cases"][0]["slots"][:2]:
+            slot["replicate_id"] = " R1 "
+        # Distinct labels are not evidence of isolation. Do not normalize them.
+        rows[0]["judge_context_id"] = "session"
+        rows[1]["judge_context_id"] = " session "
+        saved = copy.deepcopy((plan, record))
+        report = compare_inventory(plan, record)
+        self.assertEqual(report["repeated_context_labels"], 0)
+        self.assertEqual(report["planned_pair_count"], 5)
+        self.assertEqual(report["comparable_pair_count"], 3)
+        self.assertIs(report["can_start_holdout"], False)
+        self.assertEqual((plan, record), saved)
+
     def test_cli_keeps_metadata_and_paths_out_of_diagnostics(self):
         with tempfile.TemporaryDirectory(prefix="PRIVATE-inventory-") as directory:
             plan = Path(directory) / "PRIVATE-plan.json"
@@ -495,6 +543,15 @@ class PilotInventoryTests(unittest.TestCase):
             ok = subprocess.run(command, capture_output=True, text=True, check=True)
             self.assertEqual(ok.stderr, "")
             self.assertIs(json.loads(ok.stdout)["can_start_holdout"], False)
+            blank = copy.deepcopy(self.record)
+            blank["cases"][0]["runs"][2]["judge_context_id"] = "\u3000"
+            submitted.write_bytes(json.dumps(blank).encode())
+            missing = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(missing.returncode, 2)
+            self.assertEqual(missing.stdout, "")
+            self.assertNotIn("PRIVATE", missing.stderr)
+            self.assertEqual(len(missing.stderr.splitlines()), 1)
+            submitted.write_bytes(json.dumps(self.record).encode())
             # Reject a mismatched inventory pin even with an otherwise valid record.
             bad_pin = command.copy()
             bad_pin[3] = "0" * 64

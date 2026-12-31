@@ -185,7 +185,9 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 ## Gemini R1技能評估紀錄（SK-EVAL-R1）
 
 [40案模型評分報告與視覺化](docs/research/evaluations/2026-11-13-gemini-r1/README.zh-TW.md)保存原始數值、來源勘誤與宣告分組限制。這是W4/W6的診斷觀察，不新增已驗收需求、真人結果或完成的技能改善。
-沿用[#115](https://github.com/bynanci/storytelling/issues/115)總追蹤。[SK-E01／#118](https://github.com/bynanci/storytelling/issues/118)與[SK-E02／#119](https://github.com/bynanci/storytelling/issues/119)已合併。[SK-E03／#120](https://github.com/bynanci/storytelling/issues/120)已結案，交付四個中英合成回歸案例及非獨立開發演練；不構成效益結果。[SK-E04／#121](https://github.com/bynanci/storytelling/issues/121)已建立凍結反序協定、錨點 rubric 與描述性分析工具（[前置資料包](docs/research/evaluations/sk-e04/README.zh-TW.md)）。原始草稿／資料包位元組、精確提示／量表及模型設定缺失，無法執行；未知歷史欄位維持未知。[SK-E05／#122](https://github.com/bynanci/storytelling/issues/122)仍獨立追蹤，需待相依工作完成，才可主張 holdout 效益。[排程清單工具](docs/research/evaluations/sk-e05/README.zh-TW.md)可在離線核對時找出漏案或漏掉的整組配對。原始資料及先導研究估計仍缺。既有 N/M 任務、#54 處置及 #112 真人證據門檻維持各自範圍。
+整體進度請看 [#115](https://github.com/bynanci/storytelling/issues/115)。[SK-E01／#118](https://github.com/bynanci/storytelling/issues/118)與[SK-E02／#119](https://github.com/bynanci/storytelling/issues/119)已合併。[SK-E03／#120](https://github.com/bynanci/storytelling/issues/120)已結案。團隊用四個中英對照的模擬案例進行回歸測試。這次演練由開發團隊自行進行，無法據此判斷成效。[SK-E04／#121](https://github.com/bynanci/storytelling/issues/121)已訂好調換稿件順序後重新評分的方式，並備妥評分標準、各分數的判斷依據和統計工具（[評測準備資料](docs/research/evaluations/sk-e04/README.zh-TW.md)）。目前缺少當時的草稿和資料包原檔、完整提示詞、評分量表和模型設定，還無法重新評分。查不到的紀錄保留為未知。
+
+[SK-E05／#122](https://github.com/bynanci/storytelling/issues/122)另案追蹤。先補齊研究資料，才能用未看過的案例檢驗修改指令是否有效。[離線核對排程](docs/research/evaluations/sk-e05/README.zh-TW.md)時，可以找出整個案例或整組配對漏列的情況。模型資料、配對編號或送出評分請求時的工作階段編號若只填空白，工具也會提醒補查。原始資料和先導研究結果仍不齊全。N/M 系列任務、#54 的決議和 #112 的實際試用各自驗收。
 
 - [x] **SK-E04／#121 輸入完整性維護。**[PR #138](https://github.com/bynanci/storytelling/pull/138) 已以 `3e0f0d0` 合併嚴格 JSON／UTF-8／辨識欄位及 artifact ID／雜湊檢查；最終 head 十二項 CI／matrix 全通過，包含 24 項分析器回歸，合法 v1／v2 輸出不變。見 [RED／GREEN 紀錄](docs/validation/sk-e04-input-boundary.zh-TW.md)。翻轉率仍按配對加權，逐案分數平均不變。僅驗證工具修正；R1 實際重評與 #122 仍受阻於已授權研究證據。
 

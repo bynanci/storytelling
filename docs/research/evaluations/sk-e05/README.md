@@ -32,6 +32,23 @@ python3 -B scripts/sk_e05_pilot_inventory.py INVENTORY SHA256 RECORD
 
 **Exit 0** prints aggregate counts and `can_start_holdout: false`. Failed and not-attempted pair counts can overlap. Inspect every repeated context label across cases, including any duplicate caused by case-local naming. Distinct labels cannot prove clean contexts. Check evidence bytes, actual allocation, chronology, missing outcomes and outstanding adjudication separately. The digest pins bytes. It does not prove who created them or when.
 
+## What if a judge timed out?
+
+A timeout still means someone attempted the call. A blank context label
+cannot identify that attempt. Keep the failed row and check the private log.
+Only `not_attempted` has a null context. Never invent a label to pass the check.
+
+A pair ID or any of the model provider, identifier and revision can consist entirely
+of spaces in both files. Those values also stop the inventory check. Compare
+the original nonblank strings exactly. For example, `R1` and ` R1 ` stay
+distinct. Distinct labels cannot prove isolation.
+
+Using only the public synthetic fixture, the previous check accepted all 15
+blank substitutions across those five fields. It already rejected blank case
+and run IDs. The regression tests include a space, a tab with a newline and
+an ideographic space. The valid fixture keeps five planned pairs and three
+comparable pairs. This does not change the underlying order analyzer.
+
 ## Reproduce the accounting check
 
 ```sh
