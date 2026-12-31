@@ -148,6 +148,8 @@ hint and hides the crew note.
 Only an exact match in this table gets a hint. The tool reads the declared
 ranges and never opens a video or chooses a take.
 
+<a name="duration-gap"></a>
+
 ### Fit a market recap into 15 seconds
 
 ```sh
@@ -157,9 +159,15 @@ ranges and never opens a video or chooses a take.
 
 Eight seconds of the potter's hands plus five of the finished bowl fit.
 The preferred nine-second interview would exceed the cap. `duration-limit`
-explains its omission. The resulting 13-second proposal is valid. If the
-interview is essential, the editor can choose different source windows and
-rerun the planner. Source windows include the start and exclude the end.
+explains its omission. The report says the 13-second cut is 2 seconds short
+of the 15-second target. A shorter cut is valid. If the interview is
+essential, choose different source windows and run the planner again.
+Source windows include the start and exclude the end.
+
+For a target of 14.5 seconds the same cut is 1.5 seconds short. The
+detail still shows `29/2 s`. The prompt uses a decimal only when it fits
+exactly in three places, so a third of a second stays `1/3`. If another
+item comes first, look for the difference under **Check duration**.
 
 The second command deliberately exits 1. The brief both selects and excludes
 `opening`. Resolve that choice at its source. This input yields no proposal.

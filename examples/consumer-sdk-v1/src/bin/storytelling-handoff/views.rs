@@ -125,13 +125,67 @@ fn time(value: &sdk::TimeValue) -> String {
     format!("{}/{}", value.numerator, value.denominator)
 }
 
-// Only simplify whole seconds in the prompt. Preserve every exact time below it.
-fn prompt_time(value: &sdk::TimeValue) -> String {
-    if value.denominator == "1" {
-        value.numerator.clone()
-    } else {
-        time(value)
+// Use the planner's common clock. Only show a decimal if it is exact to
+// the millisecond. Keep the raw SDK times in the detailed report.
+fn prompt_seconds(ticks: u64, rate: u64) -> String {
+    let (mut divisor, mut rest) = (rate, ticks);
+    while rest != 0 {
+        (divisor, rest) = (rest, divisor % rest);
     }
+    let (n, d) = (ticks / divisor, rate / divisor);
+    if d == 1 {
+        return n.to_string();
+    }
+    if !1000_u64.is_multiple_of(d) {
+        return format!("{n}/{d}");
+    }
+    // Scale only the remainder, which is smaller than d.
+    let millis = (n % d) * (1000 / d);
+    let seconds = format!("{}.{millis:03}", n / d);
+    seconds.trim_end_matches('0').to_owned()
+}
+
+fn duration_prompt(
+    lang: Language,
+    result: &sdk::PlannedStoryV1,
+    target: &sdk::TimeValue,
+) -> Option<(String, String)> {
+    let rate = result.content_clock_rate.parse::<u64>().ok()?;
+    if rate == 0 {
+        return None;
+    }
+    let ticks = |v: &sdk::TimeValue| {
+        let n = v.numerator.parse::<u64>().ok()?;
+        let d = v.denominator.parse::<u64>().ok()?;
+        if d == 0 || !rate.is_multiple_of(d) {
+            return None;
+        }
+        n.checked_mul(rate / d)
+    };
+    let actual = ticks(&result.total_duration)?;
+    let goal = ticks(target)?;
+    let gap = prompt_seconds(actual.abs_diff(goal), rate);
+    let over = actual > goal;
+    let actual = prompt_seconds(actual, rate);
+    let goal = prompt_seconds(goal, rate);
+    Some(match (lang, over) {
+        (Language::English, true) => (
+            format!("{gap} s over"),
+            format!("The {actual} s cut is {gap} s over the {goal} s target."),
+        ),
+        (Language::English, false) => (
+            format!("{gap} s short"),
+            format!("The {actual} s cut is {gap} s short of the {goal} s target."),
+        ),
+        (Language::Chinese, true) => (
+            format!("多了 {gap} 秒"),
+            format!("這版長 {actual} 秒，比 {goal} 秒的目標多了 {gap} 秒。"),
+        ),
+        (Language::Chinese, false) => (
+            format!("還差 {gap} 秒"),
+            format!("這版長 {actual} 秒，離 {goal} 秒的目標還差 {gap} 秒。"),
+        ),
+    })
 }
 
 fn window(range: &sdk::SourceRange) -> String {
@@ -273,21 +327,17 @@ pub fn plan(r: &mut Report, bytes: &[u8]) -> Result<()> {
         };
         let status = format!("{label}  {} s", time(target));
         if matches!(result.target_status, Above | Below) {
-            let actual = prompt_time(&result.total_duration);
-            let goal = prompt_time(target);
-            let step = match lang {
-                Language::English => {
-                    format!("Compare the {actual} s cut with the {goal} s target.")
-                }
-                Language::Chinese => {
-                    format!("這版長 {actual} 秒，請和目標片長 {goal} 秒比一下。")
-                }
+            let label = lang.text("Check duration", "請確認片長");
+            let mut summary = format!("{label}  {status}");
+            let step = if let Some((gap, prompt)) = duration_prompt(lang, &result, target) {
+                summary.push_str(&format!(" · {gap}"));
+                prompt
+            } else {
+                // If a future clock cannot be represented, retain the exact SDK fields.
+                let actual = time(&result.total_duration);
+                format!("{label}  {actual} s / {} s", time(target))
             };
-            r.follow_up(
-                Priority::Duration,
-                format!("{}  {status}", lang.text("Check duration", "請確認片長")),
-                step,
-            );
+            r.follow_up(Priority::Duration, summary, step);
         }
         r.line(&status);
     }
