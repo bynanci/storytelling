@@ -825,3 +825,116 @@ fn malformed_result_fields_precede_conflicting_not_applied_evidence() {
     report["receipt"]["sha256"] = json!("0".repeat(64));
     check(&report, "execution.identity_mismatch", "/receipt/sha256");
 }
+
+#[test]
+fn receipt_version_is_checked_before_result_shape_but_after_document_admission() {
+    let mut result = json(RESULT);
+    result["receipt"]["payload"]["schema_version"] = json!(2);
+    let check = |doc: &Value, code: &str, path: &str| {
+        assert_eq!(
+            ExecutionResultV1::parse(&wire(doc)).unwrap_err(),
+            ValidationError::new(code, path)
+        );
+    };
+    let path = "/receipt/payload/schema_version";
+    check(&result, "execution.unsupported_version", path);
+    for extra in ["/operation_id", "/intent_sha256", "/outcome"] {
+        let mut both = result.clone();
+        *both.pointer_mut(extra).unwrap() = json!([]);
+        check(&both, "execution.unsupported_version", path);
+    }
+    result["receipt"]["payload"]["extra"] = json!(0);
+    result["receipt"]["extra"] = json!(0);
+    result["extra"] = json!(0);
+    check(&result, "execution.unsupported_version", path);
+    result["receipt"]["payload"]["schema_version"] = json!("2");
+    check(&result, "execution.invalid_shape", path);
+    result["schema_version"] = json!(3);
+    check(&result, "execution.unsupported_version", "/schema_version");
+    let mut too_big = wire(&result);
+    too_big.resize(65537, b' ');
+    assert_eq!(
+        ExecutionResultV1::parse(&too_big).unwrap_err(),
+        ValidationError::new("execution.input_too_large", "$")
+    );
+    let dup = br#"{"schema_version":1,"receipt":{"payload":{"schema_version":2,"x":1,"x":2}}}"#;
+    assert_eq!(
+        ExecutionResultV1::parse(dup).unwrap_err(),
+        ValidationError::new("execution.invalid_json", "$")
+    );
+}
+
+#[test]
+fn earlier_required_evidence_wins_over_later_malformed_receipt_fields() {
+    let check = |doc: &Value, path: &str| {
+        assert_eq!(
+            ExecutionResultV1::parse(&wire(doc)).unwrap_err(),
+            ValidationError::new("execution.invalid_shape", path)
+        );
+    };
+    for tag in ["applied", "not_applied", "partial"] {
+        let mut result = json(RESULT);
+        result["receipt"]["payload"]["outcome"] = json!(tag);
+        result["receipt"]["payload"]["recorded_at_ms"] = json!(-1);
+        result["receipt"]["payload"]["quiescence_sha256"] = Value::Null;
+        result["receipt"]["payload"]["readback_sha256"] = Value::Null;
+        check(&result, "/receipt/payload/readback_sha256");
+        result["receipt"]["payload"]["attempt_id"] = json!(65);
+        check(&result, "/receipt/payload/attempt_id");
+        result["receipt"]["payload"]["target_revision_after_sha256"] = Value::Null;
+        check(&result, "/receipt/payload/target_revision_after_sha256");
+        result["receipt"]["payload"]["project_resource_id"] = Value::Null;
+        check(&result, "/receipt/payload/project_resource_id");
+    }
+    let mut applied = json(RESULT);
+    applied["receipt"]["payload"]["recorded_at_ms"] = json!(-1);
+    applied["receipt"]["payload"]["quiescence_sha256"] = Value::Null;
+    check(&applied, "/receipt/payload/quiescence_sha256");
+    applied["receipt"]["payload"]["outcome"] = json!("partial");
+    check(&applied, "/receipt/payload/recorded_at_ms");
+}
+
+#[test]
+fn required_result_ids_precede_a_later_shape_failure() {
+    let mut doc = json(RESULT);
+    doc["operation_id"] = Value::Null;
+    doc["intent_sha256"] = json!("invalid");
+    assert_eq!(
+        ExecutionResultV1::parse(&wire(&doc)).unwrap_err(),
+        ValidationError::new("execution.invalid_shape", "/operation_id")
+    );
+    for tag in ["ready", "not_applied", "partial", "dispatching", "unknown"] {
+        doc["outcome"] = json!(tag);
+        assert_eq!(
+            ExecutionResultV1::parse(&wire(&doc)).unwrap_err(),
+            ValidationError::new("execution.invalid_shape", "/operation_id")
+        );
+    }
+    doc["outcome"] = json!("rejected");
+    assert_eq!(
+        ExecutionResultV1::parse(&wire(&doc)).unwrap_err(),
+        ValidationError::new("execution.invalid_shape", "/intent_sha256")
+    );
+}
+
+#[test]
+fn invalid_outcomes_do_not_invent_evidence_requirements() {
+    let mut result = json(RESULT);
+    let payload = &mut result["receipt"]["payload"];
+    payload["outcome"] = json!("invalid");
+    payload["target_revision_after_sha256"] = Value::Null;
+    payload["readback_sha256"] = Value::Null;
+    payload["quiescence_sha256"] = Value::Null;
+    payload["recorded_at_ms"] = json!(-1);
+    assert_eq!(
+        ExecutionResultV1::parse(&wire(&result)).unwrap_err(),
+        ValidationError::new("execution.invalid_shape", "/receipt/payload/outcome")
+    );
+    result["operation_id"] = Value::Null;
+    result["intent_sha256"] = Value::Null;
+    result["outcome"] = json!({"ready": null});
+    assert_eq!(
+        ExecutionResultV1::parse(&wire(&result)).unwrap_err(),
+        ValidationError::new("execution.invalid_shape", "/outcome")
+    );
+}
