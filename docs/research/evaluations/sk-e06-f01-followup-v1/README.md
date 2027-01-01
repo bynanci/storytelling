@@ -40,7 +40,7 @@ python3 scripts/sk_e06_f01_followup.py
 python3 scripts/test_sk_e06_f01_followup.py
 ```
 
-The checker validates bounded UTF-8 JSON, duplicate keys and non-finite numbers, the bilingual case structure, each source map and the pending decision. It requires four shared invariants and five distinct, case-specific failure conditions in every locale. Each adjudication finding needs nonblank text and a reference to a pinned original record. The excerpt itself still requires human review. Passing establishes packet integrity only, not answer quality or policy conformance.
+The checker validates UTF-8 JSON up to 64 nested levels, duplicate keys and non-finite numbers, the bilingual case structure, each source map and the pending decision. It requires four shared invariants and five distinct, case-specific failure conditions in every locale. Each adjudication finding needs nonblank text and a reference to a pinned original record. The excerpt itself still requires human review. Passing establishes packet integrity only, not answer quality or policy conformance.
 
 ## Test-first receipt and rollback
 

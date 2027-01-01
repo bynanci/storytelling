@@ -204,10 +204,13 @@ class FollowupTests(unittest.TestCase):
                     with self.assertRaises(F01FollowupError):
                         validate_followup(self.followup_root, self.repo_root)
 
-    def test_json_rejects_exponent_overflow_and_excessive_nesting(self):
-        for raw in (b'{"value":1e309}', b'{"value":-1e9999}', b"[" * 10000 + b"0" + b"]" * 10000):
+    def test_json_rejects_exponent_overflow_and_enforces_nesting_limit(self):
+        for raw in (b'{"value":1e309}', b'{"value":-1e9999}'):
             with self.subTest(raw=raw), self.assertRaises(F01FollowupError):
                 strict_json_loads(raw)
+        self.assertIsInstance(strict_json_loads(b"[" * 64 + b"0" + b"]" * 64), list)
+        with self.assertRaises(F01FollowupError):
+            strict_json_loads(b"[" * 65 + b"0" + b"]" * 65)
         self.assertEqual(strict_json_loads(b'{"value":1.25e2}'), {"value": 125.0})
 
     def test_case_packet_cannot_be_relabelled_as_execution_results(self):
@@ -218,19 +221,21 @@ class FollowupTests(unittest.TestCase):
             validate_followup(self.followup_root, self.repo_root)
 
     def test_execution_records_have_exact_false_and_no_extra_fields(self):
-        packet = self.read_json("cases.json")
+        original = self.read_json("cases.json")
+
+        packet = json.loads(json.dumps(original))
         packet["execution"]["host_name"] = "unreported"
         self.write_json("cases.json", packet)
         with self.assertRaises(F01FollowupError):
             validate_followup(self.followup_root, self.repo_root)
 
-        packet = self.read_json("cases.json")
+        packet = json.loads(json.dumps(original))
         packet["cases"][0]["execution"]["dispatch_authorized"] = 0
         self.write_json("cases.json", packet)
         with self.assertRaises(F01FollowupError):
             validate_followup(self.followup_root, self.repo_root)
 
-        packet = self.read_json("cases.json")
+        packet = json.loads(json.dumps(original))
         packet["cases"][0]["execution"]["review_records"] = False
         self.write_json("cases.json", packet)
         with self.assertRaises(F01FollowupError):

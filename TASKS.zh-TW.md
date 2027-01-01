@@ -204,7 +204,7 @@ N-R07 後續準備：[原生試用 v3](docs/validation/n07-native-v3.zh-TW.md)�
 - [x] **SK-E06／#115 封存核對。** [還原兩份原始說明](docs/validation/sk-e06-capture-integrity.zh-TW.md)，保留後續連結並核對清單與 32 個檔案。未新增模型執行或觀察。
 - [x] **SK-E06-F02 離線 layout 自動預檢。**[實際 RED／GREEN 與原始碼審查](docs/validation/sk-e06-layout-preflight.md)涵蓋明確、有上限的預檢入口、27 項 layout／原有 14 項 packet 測試、獨立長度／CRC 及線性連結掃描。完整 Python discovery 明確綁定 native binary 後本機 149/149 通過，三平台 packet workflow 已納入新檢查。原資料包／回答不改，can_dispatch 維持 false；F01／#121／#122／真人／Host 門檻保留。
 
-- [ ] **SK-E06-F01 · 這個細節可以用在哪幾版？** [原始回答與兩個中英對照練習](docs/research/evaluations/sk-e06-f01-followup-v1/README.zh-TW.md)都保留原樣，也沒有重新執行。原題要求在 A 版和口述稿加入紅傘，評分標準卻只允許放在 B 版，維護者還沒裁定標準是否適用。離線檢查現在也會擋下漏列、重複的失敗編號、來源不明的裁定說明和溢位 JSON 數值。通過不代表回答合格。R1 重新評分、#122 研究與真人／剪輯師觀察都要另備資料。
+- [ ] **SK-E06-F01 · 這個細節可以用在哪幾版？** [原始回答與兩個中英對照練習](docs/research/evaluations/sk-e06-f01-followup-v1/README.zh-TW.md)都保留原樣，也沒有重新執行。原題要求在 A 版和口述稿加入紅傘，評分標準卻只允許放在 B 版，維護者還沒裁定標準是否適用。離線檢查現在也會擋下漏列、重複的失敗編號、來源不明的裁定說明、溢位 JSON 數值及超過 64 層的 JSON 巢狀結構。通過不代表回答合格。R1 重新評分、#122 研究與真人／剪輯師觀察都要另備資料。
 
 - [x] **SK-EVAL-R1 算術審查與敏感度診斷。** [追加報告](docs/research/evaluations/r1-robustness/README.zh-TW.md)重現原五份數值產物，新增精確的案例／維度／批次移除及分組敏感度界限。十項回歸及獨立 AI 數學審查涵蓋此診斷範圍；原 R1 位元組、結論與 #121／#122 證據門檻不變。同 head hosted 檢查另記於 PR。
 

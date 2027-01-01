@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FOLLOWUP_ROOT = ROOT / "docs/research/evaluations/sk-e06-f01-followup-v1"
 BASE_COMMIT = "26602d37d849d06ceac1d4a09f7ca19d2949c990"
+MAX_JSON_DEPTH = 64
 
 EXPECTED_ORIGINAL_ARTIFACTS = {
     "docs/research/evaluations/sk-e06/cases/variant_scope.json": {
@@ -69,14 +70,38 @@ def _finite_float(token):
     return value
 
 
+def _check_json_depth(text):
+    depth = 0
+    in_string = False
+    escaped = False
+    for char in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            in_string = True
+        elif char in "[{":
+            depth += 1
+            if depth > MAX_JSON_DEPTH:
+                raise F01FollowupError("JSON nesting limit exceeded.")
+        elif char in "]}":
+            if depth:
+                depth -= 1
+
+
 def strict_json_loads(raw):
-    """Decode bounded UTF-8 JSON; reject duplicate fields and NaN/Infinity."""
+    """Decode bounded UTF-8 JSON with an explicit depth limit and strict values."""
     if not isinstance(raw, bytes) or len(raw) > 1_048_576:
         raise F01FollowupError("Invalid or oversized JSON input.")
     try:
-        return json.loads(raw.decode("utf-8", errors="strict"),
-                          object_pairs_hook=_duplicate_keys, parse_constant=_nonfinite,
-                          parse_float=_finite_float)
+        text = raw.decode("utf-8", errors="strict")
+        _check_json_depth(text)
+        return json.loads(text, object_pairs_hook=_duplicate_keys,
+                          parse_constant=_nonfinite, parse_float=_finite_float)
     except F01FollowupError:
         raise
     except (UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError,
