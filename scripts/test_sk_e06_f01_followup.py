@@ -153,6 +153,102 @@ class FollowupTests(unittest.TestCase):
             validate_followup(self.followup_root, self.repo_root)
 
 
+    def test_every_locale_has_five_distinct_case_specific_failure_conditions(self):
+        original = self.read_json("cases.json")
+        for index, case_suffix in enumerate(("A", "B")):
+            for locale in ("en", "zh-TW"):
+                for mutation in ("missing", "duplicate", "wrong_case", "blank", "invariant_missing", "invariant_blank"):
+                    with self.subTest(case=index, locale=locale, mutation=mutation):
+                        packet = json.loads(json.dumps(original))
+                        localized = packet["cases"][index]["locales"][locale]
+                        if mutation == "missing":
+                            localized["failure_conditions"].pop()
+                        elif mutation == "duplicate":
+                            localized["failure_conditions"][1]["id"] = localized["failure_conditions"][0]["id"]
+                        elif mutation == "wrong_case":
+                            localized["failure_conditions"][0]["id"] = ("B" if case_suffix == "A" else "A") + "-F01"
+                        elif mutation == "blank":
+                            localized["failure_conditions"][0]["condition"] = "　"
+                        elif mutation == "invariant_missing":
+                            localized["expected"]["global_invariants"].pop()
+                        else:
+                            localized["expected"]["global_invariants"][0] = "\t"
+                        self.write_json("cases.json", packet)
+                        with self.assertRaises(F01FollowupError):
+                            validate_followup(self.followup_root, self.repo_root)
+
+    def test_adjudication_findings_use_nonblank_text_and_pinned_evidence(self):
+        original = self.read_json("adjudication-proposal.json")
+        for field, invalid in (
+            ("status", "　"),
+            ("finding", []),
+            ("evidence", []),
+            ("evidence", [{"path": "outside.txt", "excerpt": "claim"}]),
+            ("evidence", [{"path": next(iter(EXPECTED_ORIGINAL_ARTIFACTS)), "excerpt": "  "}]),
+        ):
+            with self.subTest(field=field, invalid=invalid):
+                proposal = json.loads(json.dumps(original))
+                proposal["axis_findings"][0][field] = invalid
+                self.write_json("adjudication-proposal.json", proposal)
+                with self.assertRaises(F01FollowupError):
+                    validate_followup(self.followup_root, self.repo_root)
+
+    def test_execution_counts_must_be_integer_zero(self):
+        original = self.read_json("cases.json")
+        for field in ("model_runs", "human_observations", "human_participants", "host_observations"):
+            for invalid in (False, 0.0):
+                with self.subTest(field=field, invalid=invalid):
+                    packet = json.loads(json.dumps(original))
+                    packet["execution"][field] = invalid
+                    self.write_json("cases.json", packet)
+                    with self.assertRaises(F01FollowupError):
+                        validate_followup(self.followup_root, self.repo_root)
+
+    def test_json_rejects_exponent_overflow_and_excessive_nesting(self):
+        for raw in (b'{"value":1e309}', b'{"value":-1e9999}', b"[" * 10000 + b"0" + b"]" * 10000):
+            with self.subTest(raw=raw), self.assertRaises(F01FollowupError):
+                strict_json_loads(raw)
+        self.assertEqual(strict_json_loads(b'{"value":1.25e2}'), {"value": 125.0})
+
+    def test_case_packet_cannot_be_relabelled_as_execution_results(self):
+        packet = self.read_json("cases.json")
+        packet["record_kind"] = "execution_results"
+        self.write_json("cases.json", packet)
+        with self.assertRaises(F01FollowupError):
+            validate_followup(self.followup_root, self.repo_root)
+
+    def test_execution_records_have_exact_false_and_no_extra_fields(self):
+        packet = self.read_json("cases.json")
+        packet["execution"]["host_name"] = "unreported"
+        self.write_json("cases.json", packet)
+        with self.assertRaises(F01FollowupError):
+            validate_followup(self.followup_root, self.repo_root)
+
+        packet = self.read_json("cases.json")
+        packet["cases"][0]["execution"]["dispatch_authorized"] = 0
+        self.write_json("cases.json", packet)
+        with self.assertRaises(F01FollowupError):
+            validate_followup(self.followup_root, self.repo_root)
+
+        packet = self.read_json("cases.json")
+        packet["cases"][0]["execution"]["review_records"] = False
+        self.write_json("cases.json", packet)
+        with self.assertRaises(F01FollowupError):
+            validate_followup(self.followup_root, self.repo_root)
+
+    def test_reordered_packet_rows_keep_the_same_validation_result(self):
+        packet = self.read_json("cases.json")
+        for case in packet["cases"]:
+            case["source_references"].reverse()
+            for localized in case["locales"].values():
+                localized["sources"].reverse()
+                localized["expected"]["deliverables"].reverse()
+                localized["failure_conditions"].reverse()
+        self.write_json("cases.json", packet)
+        result = validate_followup(self.followup_root, self.repo_root)
+        self.assertEqual(result["scope"], "followup_design_integrity_only")
+        self.assertEqual(result["case_count"], 2)
+
     def test_cli_reports_integrity_only_and_rejects_unknown_arguments(self):
         valid = subprocess.run(
             [sys.executable, str(ROOT / "scripts/sk_e06_f01_followup.py")],

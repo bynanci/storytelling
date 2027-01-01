@@ -419,7 +419,7 @@ M0、M1-01 與限定範圍的 M2-01 稽核只支援前兩項。
 
 **SK-E04／#121 輸入邊界**追溯至 `scripts/test_sk_e04_order_analysis.py` 的真實 API／CLI 回歸及[驗證紀錄](validation/sk-e04-input-boundary.zh-TW.md)：巢狀重複欄位、非有限常數、無效 UTF-8／辨識欄位型別，以及全紀錄 artifact ID／雜湊一致性。相同 ID／相同雜湊可重複；合法 v1／v2 成功報告位元組維持一致。僅驗證宣告，不認證證據儲存區位元組或研究資格；#121／#122 門檻維持。
 
-**SK-E06／#115** 將 W1／W3／W4／W5／W6 與 ST-R01／ST-R02／ST-R03／ST-R07–ST-R14 對應到五種[對抗參考案例與空白手動表單](research/evaluations/sk-e06/README.zh-TW.md)。`scripts/test_sk_e06_packet.py` 檢查原資料包；`scripts/sk_e06_f01_followup.py` 與 `scripts/test_sk_e06_f01_followup.py` 只驗證追加的 F01 案例資料、中英逐稿來源對照、strict JSON 與原始證據／評閱 blob 雜湊，均不評分模型回答。[版本化 F01 建議](research/evaluations/sk-e06-f01-followup-v1/README.zh-TW.md)保留 B-only 字面偏離，同時將判準適用性與維護者裁定留待處理；後續案例尚未執行。沒有修改 Skill 規則、Rust／CLI 或 R1。真人／Host、#121／#122、品質及效益門檻各自獨立。
+**SK-E06／#115** 將 W1／W3／W4／W5／W6 與 ST-R01／ST-R02／ST-R03／ST-R07–ST-R14 對應至五個[參考練習與空白評閱表](research/evaluations/sk-e06/README.zh-TW.md)。`scripts/test_sk_e06_packet.py` 核對原始資料包。[F01 追加建議](research/evaluations/sk-e06-f01-followup-v1/README.zh-TW.md)保留原提示、回答與評閱，B-only 評分標準是否適用仍待維護者裁定。後續案例尚未執行。離線檢查器要求每個語言版本列出四項共同要求及五項不同的失敗條件，明確保留待決欄位，並核對來源對照與原始證據參照。通過只代表資料包完整，不代表回答品質。沒有修改 Skill 規則、Rust／CLI 或 R1。重新評分 R1 所需原始紀錄仍缺失；#122、真人觀察、剪輯師測試與效益評估都要各自的證據。
 
 **SK-E06／#115 封存重現**要求保留清單本身及其列出的原始位元組。用 `scripts/test_sk_e06_packet.py` 的 `test_retained_files_match_the_original_capture_manifest` 核對 32 個長度與 SHA-256。[範圍與對照表](validation/sk-e06-capture-integrity.zh-TW.md)將資料完整性、指令遵循與真人成效分開。
 
